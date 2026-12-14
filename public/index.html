@@ -50,14 +50,12 @@ h2{margin:0;font-size:20px}.head small{color:var(--muted);font-weight:500;font-s
 footer{margin-top:34px;background:var(--n);color:#b9c6ee;padding:22px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
-/* Banner */
 .banner{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;padding:40px 48px;border-radius:14px;background:radial-gradient(420px 220px at 95% 0%,rgba(255,107,26,.45),transparent 65%),linear-gradient(120deg,#0b1b33,#16305c);color:#fff;min-height:220px}
 .banner b{display:block;font-size:clamp(24px,3.5vw,38px);line-height:1.15;letter-spacing:-.8px;margin-bottom:6px}
 .banner span{display:block;color:rgba(255,255,255,.92);margin-bottom:18px;max-width:600px;font-size:16px}
 .banner .btn{background:#fff;border-color:#fff;color:#0b1b33;padding:11px 22px}.banner .btn:hover{background:#fff1e8}
 .banner i{font-style:normal;font-size:130px;line-height:1;opacity:.9;margin-left:20px}
 
-/* Modal (Giriş Yap & İlan Ver Pencereleri) */
 .modal-bg{position:fixed;inset:0;background:rgba(11,27,51,.75);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-bg.open{display:flex}
 .modal{background:var(--card);color:var(--text);width:100%;max-width:460px;border-radius:14px;border:1px solid var(--line);padding:24px;position:relative;max-height:90vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.3)}
@@ -85,7 +83,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <header><div class="wrap nav">
   <a class="logo" href="#"><b>moto</b>mototo</a>
   <div id="authArea">
-    <button class="btn" id="openLoginBtn">Giriş yap</button>
+    <button class="btn" id="openLoginBtn" onclick="openModal('loginModal')">Giriş yap</button>
   </div>
   <button class="btn p" id="openPostBtn">＋ İlan ver</button>
 </div></header>
@@ -121,7 +119,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <footer><div class="wrap"><span>© 2026 Motomototo. Tüm hakları saklıdır.</span><span>Yardım · Nasıl çalışır? · Güvenlik ipuçları</span></div></footer>
 
-<!-- GİRİŞ YAP / ÜYE OL MODALI -->
 <div class="modal-bg" id="loginModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('loginModal')">×</button>
@@ -130,15 +127,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <button class="tab" id="tabReg" onclick="switchAuthTab('reg')">Üye Ol</button>
     </div>
 
-    <!-- Giriş Formu -->
     <form id="loginForm">
       <div class="field"><label>E-posta Adresi</label><input type="email" id="loginEmail" required placeholder="ornek@mail.com"></div>
       <div class="field"><label>Şifre</label><input type="password" id="loginPass" required placeholder="••••••••"></div>
       <button type="submit" class="btn p">Giriş Yap</button>
     </form>
 
-    <!-- Kayıt Formu -->
     <form id="regForm" style="display:none">
       <div class="field"><label>Ad Soyad</label><input type="text" id="regName" required placeholder="Ahmet Yılmaz"></div>
       <div class="field"><label>E-posta Adresi</label><input type="email" id="regEmail" required placeholder="ornek@mail.com"></div>
+      <div class="field"><label>Şifre</label><input type="password" id="regPass" required placeholder="En az 6 karakter"></div>
+      <button type="submit" class="btn p">Ücretsiz Üye Ol</button>
+    </form>
+  </div>
 
