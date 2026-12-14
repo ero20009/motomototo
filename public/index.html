@@ -2,113 +2,92 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motomototo | Araç İlanları</title>
 <style>
-:root{--n:#0b1b33;--b:#ff6b1a;--bg:#f4f6fb;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e3e7ef;--chip:#eef1f8;--link:#d9480f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1220;--card:#161d30;--text:#eef1fa;--muted:#9aa5bd;--line:#27304a;--chip:#1e2740;--link:#ff8a4c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1220;--card:#161d30;--text:#eef1fa;--muted:#9aa5bd;--line:#27304a;--chip:#1e2740;--link:#ff8a4c;color-scheme:dark}
+:root{--n:#0b1b33;--b:#ff6b1a;--bg:#f4f6fb;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e3e7ef;--chip:#eef1f8;--link:#d9480f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1320px;margin:0 auto;padding:0 16px}
 header{background:var(--n);color:#fff;position:sticky;top:0;z-index:5}
 .nav{display:flex;align-items:center;gap:12px;height:56px}
 .logo{font-weight:900;font-size:23px;letter-spacing:-1px;flex:1}.logo b{color:#ff6b1a}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;padding:8px 15px;border-radius:8px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
-.btn:hover{border-color:#fff}
-.btn.p{background:var(--b);border-color:var(--b)}.btn.p:hover{background:#e5540a}
+.btn.p{background:var(--b);border-color:var(--b)}
 .bar{background:var(--n);padding:4px 0 18px}
 .search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px}
-.search input,.search select{width:100%;height:46px;border:0;background:#fff;color:#111827;border-radius:8px;padding:0 14px;font:inherit;outline:none}
-.search .btn{height:46px;padding:0 30px;font-size:15px}
-.pills{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
-.pill{white-space:nowrap;border:0;background:rgba(255,255,255,.12);color:#fff;padding:7px 15px;border-radius:99px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.search input,.search select{width:100%;height:46px;border:0;background:#fff;color:#111827;border-radius:8px;padding:0 14px;font:inherit}
+.pills{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.pill{border:0;background:rgba(255,255,255,.12);color:#fff;padding:7px 15px;border-radius:99px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pill.on{background:#fff;color:var(--n)}
-.head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}
 h2{margin:0;font-size:20px}.head small{color:var(--muted);font-weight:500;font-size:14px;margin-left:6px}
-.head select{height:36px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:0 10px;font:inherit;font-size:14px}
+.head select{height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:block}
-.card:hover{border-color:var(--b);box-shadow:0 6px 18px rgba(255,107,26,.16)}
-.img{aspect-ratio:4/3;background:var(--chip);display:grid;place-items:center;font-size:46px;position:relative;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.img{aspect-ratio:4/3;background:var(--chip);display:grid;place-items:center;font-size:46px;position:relative}
 .img img{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;left:8px;top:8px;background:var(--b);color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px}
-.fav{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--card);color:var(--muted);font-size:16px;cursor:pointer}
+.fav{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:#6b7280;font-size:16px;cursor:pointer}
 .fav.on{color:#e0201b}
 .body{padding:10px 12px 12px}
 .loc{color:var(--muted);font-size:12.5px}
-.body h3{margin:2px 0 6px;font-size:15px;line-height:1.3}
+.body h3{margin:2px 0 6px;font-size:15px}
 .price{font-weight:800;font-size:17px;color:var(--link)}
 .sp{color:var(--muted);font-size:12.5px;margin-top:2px}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
-.cities{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.cities button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 15px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer}
-.cities button:hover{border-color:var(--b);color:var(--link)}
+.cities{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cities button{border:1px solid var(--line);background:#fff;padding:7px 15px;border-radius:99px;cursor:pointer}
 footer{margin-top:34px;background:var(--n);color:#b9c6ee;padding:22px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.banner{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;padding:36px 44px;border-radius:14px;background:radial-gradient(420px 220px at 95% 0%,rgba(255,107,26,.45),transparent 65%),linear-gradient(120deg,#0b1b33,#16305c);color:#fff;min-height:200px}
-.banner b{display:block;font-size:clamp(22px,3.5vw,36px);line-height:1.15;margin-bottom:6px}
-.banner span{display:block;color:rgba(255,255,255,.92);margin-bottom:18px;max-width:600px;font-size:16px}
-.banner .btn{background:#fff;border-color:#fff;color:#0b1b33;padding:11px 22px}
-.banner i{font-style:normal;font-size:120px;line-height:1;opacity:.9;margin-left:20px}
+.banner{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;padding:32px 40px;border-radius:14px;background:linear-gradient(120deg,#0b1b33,#16305c);color:#fff}
+.banner b{display:block;font-size:32px;margin-bottom:6px}
+.banner span{display:block;margin-bottom:16px;opacity:.9}
+.banner .btn{background:#fff;color:#0b1b33;border-color:#fff}
+.banner i{font-style:normal;font-size:100px}
 .modal-bg{position:fixed;inset:0;background:rgba(11,27,51,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-bg.open{display:flex}
-.modal{background:var(--card);color:var(--text);width:100%;max-width:440px;border-radius:14px;border:1px solid var(--line);padding:24px;position:relative;max-height:90vh;overflow-y:auto}
-.modal-close{position:absolute;right:16px;top:16px;background:var(--chip);border:0;color:var(--text);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
-.modal h3{margin:0 0 16px;font-size:19px}
-.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.tab{background:transparent;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:6px 12px;border-radius:6px}
-.tab.active{background:var(--chip);color:var(--b)}
+.modal{background:#fff;width:100%;max-width:440px;border-radius:14px;padding:24px;position:relative;max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;right:16px;top:16px;background:#eef1f8;border:0;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid #e3e7ef;padding-bottom:10px}
+.tab{background:none;border:0;color:#6b7280;font-weight:700;cursor:pointer;padding:6px 12px}
+.tab.active{background:#eef1f8;color:#ff6b1a;border-radius:6px}
 .field{margin-bottom:12px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--muted)}
-.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;font:inherit;outline:none}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:#6b7280}
+.field input,.field select{width:100%;padding:10px;border:1px solid #e3e7ef;border-radius:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.modal .btn.p{width:100%;height:44px;margin-top:8px;font-size:15px}
-.user-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:600}
-.logout-btn{background:none;border:0;color:#ff8a4c;cursor:pointer;font-weight:700;font-size:13px;padding-left:6px}
+.modal .btn.p{width:100%;height:44px;margin-top:8px}
+.user-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:8px;font-size:13.5px}
+.logout-btn{background:none;border:0;color:#ff8a4c;cursor:pointer;font-weight:700}
 @media(max-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:700px){.banner{padding:24px 20px;min-height:0}.banner i{display:none}.grid{grid-template-columns:repeat(2,1fr)}.search{grid-template-columns:1fr 1fr}.search input,.search .btn{grid-column:1/-1}}
+@media(max-width:700px){.banner i{display:none}.grid{grid-template-columns:repeat(2,1fr)}.search{grid-template-columns:1fr 1fr}.search input,.search .btn{grid-column:1/-1}}
 </style>
 </head>
 <body>
-
 <header><div class="wrap nav">
   <a class="logo" href="#"><b>moto</b>mototo</a>
   <div id="authArea"><button class="btn" onclick="openModal('loginModal')">Giriş yap</button></div>
   <button class="btn p" id="openPostBtn">＋ İlan ver</button>
 </div></header>
-
 <div class="bar"><div class="wrap">
   <div class="banner">
-    <div>
-      <b>Hayalindeki aracı hemen bul veya ücretsiz sat!</b>
-      <span>Otomobil ve motosiklet ilan platformu Motomototo'da komisyonsuz ilan verin.</span>
-      <button class="btn" onclick="document.getElementById('openPostBtn').click()">Hemen İlan Ver</button>
-    </div>
+    <div><b>Hayalindeki aracı bul veya ücretsiz sat!</b><span>Otomobil ve motosiklet ilan platformu Motomototo'da komisyonsuz ilan verin.</span><button class="btn" onclick="document.getElementById('openPostBtn').click()">Hemen İlan Ver</button></div>
     <i>🏍️</i>
   </div>
   <div class="search">
-    <input id="q" placeholder="Marka veya model ara (örn. BMW, Yamaha)">
+    <input id="q" placeholder="Marka veya model ara">
     <select id="cat"><option value="">Tüm kategoriler</option><option>Otomobil</option><option>Motosiklet</option><option>Ticari</option><option>Karavan</option></select>
     <select id="city"><option value="">Tüm şehirler</option></select>
     <button class="btn p" id="go">Ara</button>
   </div>
   <div class="pills" id="pills"></div>
 </div></div>
-
 <main class="wrap">
-  <div class="head">
-    <h2>Yeni eklenen ilanlar<small id="count"></small></h2>
-    <select id="sort"><option value="">En yeni</option><option value="asc">Fiyat: artan</option><option value="desc">Fiyat: azalan</option><option value="yr">Model yılı</option></select>
-  </div>
+  <div class="head"><h2>Yeni eklenen ilanlar<small id="count"></small></h2><select id="sort"><option value="">En yeni</option><option value="asc">Fiyat: artan</option><option value="desc">Fiyat: azalan</option><option value="yr">Model yılı</option></select></div>
   <div class="grid" id="grid"></div>
   <div class="head"><h2>Popüler şehirler</h2></div>
   <div class="cities" id="cities"></div>
 </main>
-
-<footer><div class="wrap"><span>© 2026 Motomototo. Tüm hakları saklıdır.</span><span>Yardım · Nasıl çalışır? · Güvenlik ipuçları</span></div></footer>
-
+<footer><div class="wrap"><span>© 2026 Motomototo. Tüm hakları saklıdır.</span></div></footer>
 <div class="modal-bg" id="loginModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('loginModal')">×</button>
@@ -117,14 +96,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <button class="tab" id="tabReg" onclick="switchAuth('reg')">Üye Ol</button>
     </div>
     <form id="loginForm">
-      <div class="field"><label>E-posta</label><input type="email" id="loginEmail" required placeholder="ornek@mail.com"></div>
-      <div class="field"><label>Şifre</label><input type="password" id="loginPass" required placeholder="••••••"></div>
+      <div class="field"><label>E-posta</label><input type="email" id="loginEmail" required></div>
+      <div class="field"><label>Şifre</label><input type="password" id="loginPass" required></div>
       <button type="submit" class="btn p">Giriş Yap</button>
     </form>
     <form id="regForm" style="display:none">
-      <div class="field"><label>Ad Soyad</label><input type="text" id="regName" required placeholder="Adınız Soyadınız"></div>
-      <div class="field"><label>E-posta</label><input type="email" id="regEmail" required placeholder="ornek@mail.com"></div>
-      <div class="field"><label>Şifre</label><input type="password" id="regPass" required placeholder="Şifre belirleyin"></div>
+      <div class="field"><label>Ad Soyad</label><input type="text" id="regName" required></div>
+      <div class="field"><label>E-posta</label><input type="email" id="regEmail" required></div>
+      <div class="field"><label>Şifre</label><input type="password" id="regPass" required></div>
       <button type="submit" class="btn p">Ücretsiz Üye Ol</button>
     </form>
   </div>
@@ -137,3 +116,126 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <form id="postForm">
       <div class="row2">
         <div class="field"><label>Kategori</label><select id="pCat"><option>Otomobil</option><option>Motosiklet</option><option>Ticari</option><option>Karavan</option></select></div>
+        <div class="field"><label>Şehir</label><select id="pCity"></select></div>
+      </div>
+      <div class="field"><label>İlan Başlığı</label><input type="text" id="pTitle" required placeholder="Örn: Yamaha MT-07"></div>
+      <div class="row2">
+        <div class="field"><label>Fiyat (TL)</label><input type="number" id="pPrice" required></div>
+        <div class="field"><label>Model Yılı</label><input type="number" id="pYear" value="2022" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Kilometre</label><input type="number" id="pKm" required></div>
+        <div class="field"><label>Yakıt</label><select id="pFuel"><option>Benzin</option><option>Dizel</option><option>Hibrit</option><option>Elektrik</option></select></div>
+      </div>
+      <div class="field"><label>Fotoğraf</label><input type="file" id="pImg" accept="image/*"></div>
+      <button type="submit" class="btn p">İlanı Yayınla</button>
+    </form>
+  </div>
+</div>
+
+<script>
+var CITIES=["İstanbul","Ankara","İzmir","Bursa","Antalya","Konya","Adana"];
+var DEF=[
+{t:"BMW 320i M Sport",c:"Otomobil",y:2021,km:48500,city:"İstanbul",p:2190000,f:"Benzin",e:"🚘",tag:"Öne çıkan"},
+{t:"Mercedes-Benz C 200",c:"Otomobil",y:2020,km:62000,city:"Ankara",p:1985000,f:"Benzin",e:"🚗"},
+{t:"Volkswagen Golf 1.5 TSI",c:"Otomobil",y:2022,km:31500,city:"İzmir",p:1475000,f:"Benzin",e:"🚙",tag:"Yeni"},
+{t:"Toyota Corolla Hybrid",c:"Otomobil",y:2023,km:18500,city:"Bursa",p:1725000,f:"Hibrit",e:"🚘"},
+{t:"Honda CB 650R",c:"Motosiklet",y:2022,km:9200,city:"Antalya",p:465000,f:"Benzin",e:"🏍️",tag:"Yeni"},
+{t:"Ford Transit Custom",c:"Ticari",y:2021,km:78000,city:"Konya",p:1125000,f:"Dizel",e:"🚐"},
+{t:"Renault Clio 1.0 TCe",c:"Otomobil",y:2022,km:27000,city:"İstanbul",p:780000,f:"Benzin",e:"🚗"},
+{t:"Yamaha MT-07",c:"Motosiklet",y:2023,km:6400,city:"İzmir",p:410000,f:"Benzin",e:"🏍️",tag:"Yeni"}
+];
+var D=JSON.parse(localStorage.getItem("moto_d"))||DEF;
+var user=JSON.parse(localStorage.getItem("moto_u"))||null;
+var favs=JSON.parse(localStorage.getItem("moto_f"))||[];
+
+var cS=document.getElementById("city"),pS=document.getElementById("pCity"),cD=document.getElementById("cities");
+for(var i=0;i<CITIES.length;i++){
+  cS.innerHTML+="<option>"+CITIES[i]+"</option>";
+  pS.innerHTML+="<option>"+CITIES[i]+"</option>";
+  cD.innerHTML+="<button onclick=\"setCity('"+CITIES[i]+"')\">"+CITIES[i]+"</button>";
+}
+var cats=["Tümü","Otomobil","Motosiklet","Ticari","Karavan"],pD=document.getElementById("pills");
+for(var j=0;j<cats.length;j++){
+  var v=cats[j]==="Tümü"?"":cats[j];
+  pD.innerHTML+="<button class='pill "+(j===0?"on":"")+"' onclick=\"setCat(this,'"+v+"')\">"+cats[j]+"</button>";
+}
+function setCat(el,v){
+  document.querySelectorAll(".pill").forEach(function(p){p.classList.remove("on")});
+  el.classList.add("on");
+  document.getElementById("cat").value=v;
+  render();
+}
+function setCity(c){document.getElementById("city").value=c;render();}
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function switchAuth(m){
+  document.getElementById("tabLogin").classList.toggle("active",m==="login");
+  document.getElementById("tabReg").classList.toggle("active",m==="reg");
+  document.getElementById("loginForm").style.display=m==="login"?"block":"none";
+  document.getElementById("regForm").style.display=m==="reg"?"block":"none";
+}
+function updateUI(){
+  var a=document.getElementById("authArea");
+  a.innerHTML=user?"<div class='user-badge'>👤 "+user.name+" <button class='logout-btn' onclick='logout()'>Çıkış</button></div>":"<button class='btn' onclick=\"openModal('loginModal')\">Giriş yap</button>";
+}
+function logout(){user=null;localStorage.removeItem("moto_u");updateUI();}
+document.getElementById("loginForm").onsubmit=function(e){
+  e.preventDefault();
+  var em=document.getElementById("loginEmail").value;
+  user={name:em.split("@")[0],email:em};
+  localStorage.setItem("moto_u",JSON.stringify(user));
+  updateUI();closeModal("loginModal");
+};
+document.getElementById("regForm").onsubmit=function(e){
+  e.preventDefault();
+  user={name:document.getElementById("regName").value,email:document.getElementById("regEmail").value};
+  localStorage.setItem("moto_u",JSON.stringify(user));
+  updateUI();closeModal("loginModal");
+};
+document.getElementById("openPostBtn").onclick=function(){
+  if(!user){alert("Önce giriş yapın veya üye olun.");openModal("loginModal");}
+  else{openModal("postModal");}
+};
+document.getElementById("postForm").onsubmit=function(e){
+  e.preventDefault();
+  var cat=document.getElementById("pCat").value;
+  var fi=document.getElementById("pImg");
+  var em=cat==="Motosiklet"?"🏍️":(cat==="Ticari"?"🚐":"🚘");
+  function save(img){
+    D.unshift({t:document.getElementById("pTitle").value,c:cat,y:parseInt(document.getElementById("pYear").value),km:parseInt(document.getElementById("pKm").value),city:document.getElementById("pCity").value,p:parseInt(document.getElementById("pPrice").value),f:document.getElementById("pFuel").value,e:em,img:img||null,tag:"Yeni İlan"});
+    localStorage.setItem("moto_d",JSON.stringify(D));
+    document.getElementById("postForm").reset();
+    closeModal("postModal");
+    render();
+  }
+  if(fi.files&&fi.files[0]){var r=new FileReader();r.onload=function(ev){save(ev.target.result);};r.readAsDataURL(fi.files[0]);}
+  else{save(null);}
+};
+function toggleFav(t){
+  var i=favs.indexOf(t);if(i>-1)favs.splice(i,1);else favs.push(t);
+  localStorage.setItem("moto_f",JSON.stringify(favs));render();
+}
+function render(){
+  var q=document.getElementById("q").value.toLowerCase(),cat=document.getElementById("cat").value,city=document.getElementById("city").value,sort=document.getElementById("sort").value;
+  var list=D.filter(function(x){return(!q||x.t.toLowerCase().indexOf(q)>-1)&&(!cat||x.c===cat)&&(!city||x.city===city);});
+  if(sort==="asc")list.sort(function(a,b){return a.p-b.p;});
+  if(sort==="desc")list.sort(function(a,b){return b.p-a.p;});
+  if(sort==="yr")list.sort(function(a,b){return b.y-a.y;});
+  document.getElementById("count").textContent="("+list.length+" ilan)";
+  var g=document.getElementById("grid"),h="";
+  for(var i=0;i<list.length;i++){
+    var x=list[i],im=x.img?"<img src='"+x.img+"'>":x.e,tg=x.tag?"<span class='tag'>"+x.tag+"</span>":"",fc=favs.indexOf(x.t)>-1?"on":"";
+    h+="<div class='card'><div class='img'>"+im+tg+"<button class='fav "+fc+"' onclick=\"toggleFav('"+x.t+"')\">♥</button></div><div class='body'><div class='loc'>"+x.city+" · "+x.c+"</div><h3>"+x.t+"</h3><div class='price'>"+x.p.toLocaleString("tr-TR")+" TL</div><div class='sp'>"+x.y+" · "+x.km.toLocaleString("tr-TR")+" km · "+x.f+"</div></div></div>";
+  }
+  g.innerHTML=h||"<p>İlan bulunamadı.</p>";
+}
+document.getElementById("go").onclick=render;
+document.getElementById("q").oninput=render;
+document.getElementById("cat").onchange=render;
+document.getElementById("city").onchange=render;
+document.getElementById("sort").onchange=render;
+updateUI();render();
+</script>
+</body>
+</html>
