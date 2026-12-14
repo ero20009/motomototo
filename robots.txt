@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://motomototo.com.tr/sitemap.xml
