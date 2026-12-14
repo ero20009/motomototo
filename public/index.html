@@ -237,6 +237,82 @@ document.getElementById("city").onchange=render;
 document.getElementById("sort").onchange=render;
 updateUI();render();
 </script>
+<script src="https://jsdelivr.net"></script>
+<script>
+const SB_URL = "https://supabase.co";
+const SB_KEY = "sb_publishable_PAlVifdvX6UY2vSj2626bQ_a-P1uw29";
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+async function canliIlanlariYukle() {
+  const { data, error } = await sb.from('ilanlar').select('*').order('id', { ascending: false });
+  if (!error && data && data.length > 0) {
+    const canliList = data.map(x => ({
+      id: x.id, t: x.baslik, c: x.kategori, city: x.sehir, p: x.fiyat,
+      y: x.yil, km: x.km, f: x.yakit,
+      phone: x.telefon || "05XX XXX XX XX",
+      desc: x.aciklama || "Satıcı açıklama girmedi.",
+      seller: x.satici || "Üye",
+      img: x.gorsel || null,
+      e: x.kategori === 'Motosiklet' ? '🏍️' : (x.kategori === 'Ticari' ? '🚐' : '🚘'),
+      tag: 'Canlı İlan'
+    }));
+    D = [...canliList, ...DEF];
+    render();
+  }
+}
+
+const eskiForm = document.getElementById("postForm");
+if (eskiForm) {
+  eskiForm.onsubmit = async function(e) {
+    e.preventDefault();
+    const btn = eskiForm.querySelector("button[type='submit']");
+    btn.textContent = "Yayınlanıyor...";
+    btn.disabled = true;
+
+    const cat = document.getElementById("pCat").value;
+    const fi = document.getElementById("pImg");
+
+    async function veritabaninaYaz(imgBase64) {
+      const yeniKayit = {
+        baslik: document.getElementById("pTitle").value,
+        kategori: cat,
+        sehir: document.getElementById("pCity").value,
+        fiyat: parseInt(document.getElementById("pPrice").value),
+        yil: parseInt(document.getElementById("pYear").value),
+        km: parseInt(document.getElementById("pKm").value),
+        yakit: document.getElementById("pFuel").value,
+        telefon: document.getElementById("pPhone") ? document.getElementById("pPhone").value : "",
+        aciklama: document.getElementById("pDesc") ? document.getElementById("pDesc").value : "",
+        satici: user ? user.name : "Üye",
+        gorsel: imgBase64 || null
+      };
+
+      const { error } = await sb.from('ilanlar').insert([yeniKayit]);
+      btn.textContent = "İlanı Yayınla";
+      btn.disabled = false;
+
+      if (error) {
+        alert("Kayıt hatası: " + error.message);
+      } else {
+        eskiForm.reset();
+        closeModal("postModal");
+        await canliIlanlariYukle();
+      }
+    }
+
+    if (fi && fi.files && fi.files[0]) {
+      const r = new FileReader();
+      r.onload = function(ev) { veritabaninaYaz(ev.target.result); };
+      r.readAsDataURL(fi.files[0]);
+    } else {
+      await veritabaninaYaz(null);
+    }
+  };
+}
+
+canliIlanlariYukle();
+</script>
+
 </body>
 </html><!DOCTYPE html>
 <html lang="tr">
