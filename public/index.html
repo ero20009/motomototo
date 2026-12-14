@@ -131,8 +131,8 @@ $("city").onchange=$("sort").onchange=render;
 $("q").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
 var S=[
 {b:"Aradığın araç, doğru yerde.",s:"Otomobil, motosiklet ve ticari araç ilanları tek yerde.",a:"＋ Ücretsiz ilan ver",e:"🚘",g:"linear-gradient(120deg,#ff6b1a,#ff9a55)"},
-{b:"Aracını dakikalar içinde sat.",s:"İlanını oluştur, binlerce alıcıya ulaş.",a:"Hemen ilan ver",e:"🔑",g:"linear-gradient(120deg,#2a2f3a,#4b5563)"},
-{b:"Ekspertizle güvenle al.",s:"Satın almadan önce aracı uzmanlara kontrol ettir.",a:"Detaylı bilgi",e:"🛠️",g:"linear-gradient(120deg,#d9480f,#ff7a33)"}];
+{b:"Aracını dakikalar içinde sat.",s:"İlanını oluştur, binlerce alıcıya ulaş.",a:"Hemen ilan ver",e:"🔑",g:"linear-gradient(120deg,#ff6b1a,#ff9a55)"},
+{b:"Ekspertizle güvenle al.",s:"Satın almadan önce aracı uzmanlara kontrol ettir.",a:"Detaylı bilgi",e:"🛠️",g:"linear-gradient(120deg,#ff6b1a,#ff9a55)"}];
 var si=0,tm;
 function slide(n){si=n;var x=S[n];
   $("bt").innerHTML='<b>'+x.b+'</b><span>'+x.s+'</span><a class="btn p" href="#">'+x.a+'</a>';
@@ -144,6 +144,10 @@ function slide(n){si=n;var x=S[n];
 function next(){slide((si+1)%S.length)}
 slide(0);tm=setInterval(next,5000);
 render();
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
