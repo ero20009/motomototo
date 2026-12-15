@@ -167,4 +167,32 @@ function HomePage() {
             <input type="text" placeholder="Marka *" value={yeni.marka} onChange={(e) => setYeni({ ...yeni, marka: e.target.value })} style={inp} />
             <input type="text" placeholder="Model" value={yeni.model} onChange={(e) => setYeni({ ...yeni, model: e.target.value })} style={inp} />
             <input type="text" placeholder="Şehir *" value={yeni.sehir} onChange={(e) => setYeni({ ...yeni, sehir: e.target.value })} style={inp} />
+            <input type="number" placeholder="Yıl" value={yeni.yil} onChange={(e) => setYeni({ ...yeni, yil: Number(e.target.value) })} style={inp} />
+            <input type="number" placeholder="Kilometre" value={yeni.km} onChange={(e) => setYeni({ ...yeni, km: Number(e.target.value) })} style={inp} />
+            <input type="number" placeholder="Fiyat (TL) *" value={yeni.fiyat} onChange={(e) => setYeni({ ...yeni, fiyat: Number(e.target.value) })} style={inp} />
+            <textarea rows={3} placeholder="Açıklama" value={yeni.aciklama} onChange={(e) => setYeni({ ...yeni, aciklama: e.target.value })} style={inp} />
+            <button type="button" onClick={ilanEkle} disabled={kaydediliyor} style={{ ...btn, width: "100%" }}>{kaydediliyor ? "Yayınlanıyor..." : "İlanı Yayınla"}</button>
+          </div>
+        </div>
+      )}
+
+      {seciliIlan && (
+        <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", zIndex: 50 }}>
+          <div style={{ backgroundColor: "#fff", borderRadius: "10px", padding: "20px", width: "100%", maxWidth: "460px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+              <strong>{seciliIlan.baslik}</strong>
+              <button type="button" onClick={() => setSeciliIlan(null)} style={{ border: "none", background: "none", cursor: "pointer" }}>Kapat</button>
+            </div>
+            <div style={{ fontSize: "20px", fontWeight: 800, color: "#1d4ed8", marginBottom: "10px" }}>{Number(seciliIlan.fiyat).toLocaleString("tr-TR")} {seciliIlan.para_birimi || "TL"}</div>
+            <p><strong>Araç:</strong> {seciliIlan.marka} {seciliIlan.model} ({seciliIlan.yil || "-"})</p>
+            <p><strong>KM / Şehir:</strong> {seciliIlan.km?.toLocaleString("tr-TR") || "-"} km • {seciliIlan.sehir}</p>
+            <p>{seciliIlan.aciklama || "Açıklama yok."}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default HomePage;
 
