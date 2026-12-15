@@ -31,7 +31,6 @@ export default function HomePage() {
   const [yukleniyor, setYukleniyor] = useState<boolean>(true);
   const [hata, setHata] = useState<string>("");
 
-  // Arama & Filtreleme State'leri
   const [aramaKelimesi, setAramaKelimesi] = useState<string>("");
   const [seciliKategori, setSeciliKategori] = useState<string>("Tümü");
   const [seciliMarka, setSeciliMarka] = useState<string>("");
@@ -39,7 +38,6 @@ export default function HomePage() {
   const [minFiyat, setMinFiyat] = useState<string>("");
   const [maxFiyat, setMaxFiyat] = useState<string>("");
 
-  // İlan Ekleme Modal State'i
   const [modalAcik, setModalAcik] = useState<boolean>(false);
   const [yeniIlan, setYeniIlan] = useState({
     baslik: "",
@@ -53,8 +51,6 @@ export default function HomePage() {
     aciklama: "",
   });
   const [kaydediliyor, setKaydediliyor] = useState<boolean>(false);
-
-  // Detay Modal State'i
   const [seciliIlan, setSeciliIlan] = useState<Ilan | null>(null);
 
   useEffect(() => {
@@ -126,7 +122,6 @@ export default function HomePage() {
     }
   }
 
-  // Filtrelenmiş İlanlar
   const filtrelenmisIlanlar = ilanlar.filter((ilan) => {
     const kelimeUyumu =
       !aramaKelimesi ||
@@ -160,7 +155,6 @@ export default function HomePage() {
 
   return (
     <div style={styles.page}>
-      {/* ÜST MENÜ (HEADER) */}
       <header style={styles.header}>
         <div style={styles.headerContainer}>
           <div style={styles.logoArea}>
@@ -187,9 +181,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* ANA İÇERİK */}
       <main style={styles.mainContainer}>
-        {/* SOL FİLTRE PANELİ */}
         <aside style={styles.sidebar}>
           <h3 style={styles.sidebarTitle}>Kategoriler</h3>
           <ul style={styles.categoryList}>
@@ -267,7 +259,6 @@ export default function HomePage() {
           </button>
         </aside>
 
-        {/* SAĞ İLAN LİSTESİ */}
         <section style={styles.contentArea}>
           <div style={styles.listHeader}>
             <h2 style={styles.listTitle}>
@@ -325,7 +316,15 @@ export default function HomePage() {
         </section>
       </main>
 
-      {/* İLAN VERME MODALI */}
       {modalAcik && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalBox}>
+            <div style={styles.modalHeader}>
+              <h3 style={{ margin: 0 }}>Yeni Vasıta İlanı Ver</h3>
+              <button
+                onClick={() => setModalAcik(false)}
+                style={styles.closeBtn}
+              >
+                ✕
+              </button>
+
