@@ -93,6 +93,20 @@ export default function HomePage() {
           <span>✓ Doğrudan Satıcıyla İletişim</span>
         </div>
       </div>
+      {/* KURUMSAL VİTRİN BANNER */}
+      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)", color: "#fff", padding: "32px 20px", borderBottom: "3px solid #facc15" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20 }}>
+          <div style={{ maxWidth: 620 }}>
+            <span style={{ background: "#facc15", color: "#0f172a", fontSize: 11, fontWeight: 800, padding: "4px 10px", borderRadius: 20, textTransform: "uppercase" }}>Türkiye'nin Yeni Nesil Vasıta Vitrini</span>
+            <h1 style={{ margin: "12px 0 8px", fontSize: 28, fontWeight: 800, lineHeight: 1.25 }}>Hayalinizdeki Araca Güvenle Ulaşın, İlanınızı Ücretsiz Yayınlayın</h1>
+            <p style={{ margin: 0, fontSize: 14, color: "#cbd5e1", lineHeight: 1.5 }}>Otomobil, motosiklet, SUV ve ticari araç ilanlarını komisyonsuz inceleyin; aracınızı dakikalar içinde binlerce alıcıyla buluşturun.</p>
+          </div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <button type="button" onClick={() => setModal(true)} style={{ background: "#facc15", color: "#0f172a", border: "none", padding: "12px 22px", borderRadius: 8, fontWeight: 800, fontSize: 14, cursor: "pointer" }}>+ Hemen Ücretsiz İlan Ver</button>
+            <button type="button" onClick={() => setKategori("Otomobil")} style={{ background: "rgba(255,255,255,0.12)", color: "#fff", border: "1px solid rgba(255,255,255,0.25)", padding: "12px 18px", borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: "pointer" }}>Vitrin İlanlarını İncele</button>
+          </div>
+        </div>
+      </div>
 
       <main style={{ maxWidth: 1200, margin: "24px auto", padding: "0 20px", display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
         <aside style={{ width: 250, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16 }}>
