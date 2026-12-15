@@ -5,10 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-const supabase =
-  supabaseUrl && supabaseAnonKey
-    ? createClient(supabaseUrl, supabaseAnonKey)
-    : null;
+const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
 interface Ilan {
   id: number | string;
@@ -23,35 +20,30 @@ interface Ilan {
   kategori?: string;
   aciklama?: string;
   resim_url?: string;
-  created_at?: string;
 }
 
-export default function HomePage() {
+function HomePage() {
   const [ilanlar, setIlanlar] = useState<Ilan[]>([]);
-  const [yukleniyor, setYukleniyor] = useState<boolean>(true);
-  const [hata, setHata] = useState<string>("");
-
-  const [aramaKelimesi, setAramaKelimesi] = useState<string>("");
-  const [seciliKategori, setSeciliKategori] = useState<string>("Tümü");
-  const [seciliMarka, setSeciliMarka] = useState<string>("");
-  const [seciliSehir, setSeciliSehir] = useState<string>("");
-  const [minFiyat, setMinFiyat] = useState<string>("");
-  const [maxFiyat, setMaxFiyat] = useState<string>("");
-
-  const [modalAcik, setModalAcik] = useState<boolean>(false);
-  const [yeniIlan, setYeniIlan] = useState({
+  const [yukleniyor, setYukleniyor] = useState(true);
+  const [hata, setHata] = useState("");
+  const [arama, setArama] = useState("");
+  const [kategori, setKategori] = useState("Tümü");
+  const [marka, setMarka] = useState("");
+  const [sehir, setSehir] = useState("");
+  const [modalAcik, setModalAcik] = useState(false);
+  const [seciliIlan, setSeciliIlan] = useState<Ilan | null>(null);
+  const [kaydediliyor, setKaydediliyor] = useState(false);
+  const [yeni, setYeni] = useState({
     baslik: "",
     marka: "",
     model: "",
-    yil: new Date().getFullYear(),
+    yil: 2022,
     km: 0,
     fiyat: 0,
     sehir: "",
     kategori: "Otomobil",
     aciklama: "",
   });
-  const [kaydediliyor, setKaydediliyor] = useState<boolean>(false);
-  const [seciliIlan, setSeciliIlan] = useState<Ilan | null>(null);
 
   useEffect(() => {
     ilanlariGetir();
@@ -60,259 +52,96 @@ export default function HomePage() {
   async function ilanlariGetir() {
     setYukleniyor(true);
     setHata("");
-
     if (!supabase) {
-      setHata(
-        "Supabase bağlantı bilgileri (NEXT_PUBLIC_SUPABASE_URL / ANON_KEY) Vercel ortam değişkenlerinde tanımlı değil."
-      );
+      setHata("Supabase ortam değişkenleri (NEXT_PUBLIC_SUPABASE_URL / ANON_KEY) tanımlı değil.");
       setYukleniyor(false);
       return;
     }
-
-    const { data, error } = await supabase
-      .from("ilanlar")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      setHata("İlanlar yüklenirken bir hata oluştu: " + error.message);
-    } else {
-      setIlanlar(data || []);
-    }
+    const { data, error } = await supabase.from("ilanlar").select("*").order("created_at", { ascending: false });
+    if (error) setHata("Hata: " + error.message);
+    else setIlanlar(data || []);
     setYukleniyor(false);
   }
 
   async function ilanEkle() {
     if (!supabase) return;
-    if (!yeniIlan.baslik || !yeniIlan.marka || !yeniIlan.sehir || !yeniIlan.fiyat) {
+    if (!yeni.baslik || !yeni.marka || !yeni.sehir || !yeni.fiyat) {
       alert("Lütfen Başlık, Marka, Şehir ve Fiyat alanlarını doldurun.");
       return;
     }
-
     setKaydediliyor(true);
     const { error } = await supabase.from("ilanlar").insert([
-      {
-        baslik: yeniIlan.baslik,
-        marka: yeniIlan.marka,
-        model: yeniIlan.model,
-        yil: Number(yeniIlan.yil),
-        km: Number(yeniIlan.km),
-        fiyat: Number(yeniIlan.fiyat),
-        sehir: yeniIlan.sehir,
-        kategori: yeniIlan.kategori,
-        aciklama: yeniIlan.aciklama,
-      },
+      { ...yeni, yil: Number(yeni.yil), km: Number(yeni.km), fiyat: Number(yeni.fiyat) },
     ]);
-
     setKaydediliyor(false);
-
     if (error) {
       alert("İlan eklenemedi: " + error.message);
     } else {
       setModalAcik(false);
-      setYeniIlan({
-        baslik: "",
-        marka: "",
-        model: "",
-        yil: new Date().getFullYear(),
-        km: 0,
-        fiyat: 0,
-        sehir: "",
-        kategori: "Otomobil",
-        aciklama: "",
-      });
+      setYeni({ baslik: "", marka: "", model: "", yil: 2022, km: 0, fiyat: 0, sehir: "", kategori: "Otomobil", aciklama: "" });
       ilanlariGetir();
     }
   }
 
-  const filtrelenmisIlanlar = ilanlar.filter((ilan) => {
-    const kelimeUyumu =
-      !aramaKelimesi ||
-      ilan.baslik?.toLowerCase().includes(aramaKelimesi.toLowerCase()) ||
-      ilan.marka?.toLowerCase().includes(aramaKelimesi.toLowerCase()) ||
-      ilan.model?.toLowerCase().includes(aramaKelimesi.toLowerCase());
-
-    const kategoriUyumu =
-      seciliKategori === "Tümü" || ilan.kategori === seciliKategori;
-
-    const markaUyumu =
-      !seciliMarka ||
-      ilan.marka?.toLowerCase().includes(seciliMarka.toLowerCase());
-
-    const sehirUyumu =
-      !seciliSehir ||
-      ilan.sehir?.toLowerCase().includes(seciliSehir.toLowerCase());
-
-    const minUyumu = !minFiyat || Number(ilan.fiyat) >= Number(minFiyat);
-    const maxUyumu = !maxFiyat || Number(ilan.fiyat) <= Number(maxFiyat);
-
-    return (
-      kelimeUyumu &&
-      kategoriUyumu &&
-      markaUyumu &&
-      sehirUyumu &&
-      minUyumu &&
-      maxUyumu
-    );
+  const liste = ilanlar.filter((i) => {
+    const k = !arama || [i.baslik, i.marka, i.model].some((x) => x?.toLowerCase().includes(arama.toLowerCase()));
+    const kat = kategori === "Tümü" || i.kategori === kategori;
+    const m = !marka || i.marka?.toLowerCase().includes(marka.toLowerCase());
+    const s = !sehir || i.sehir?.toLowerCase().includes(sehir.toLowerCase());
+    return k && kat && m && s;
   });
 
+  const inp: React.CSSProperties = { width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", marginTop: "4px", marginBottom: "10px", boxSizing: "border-box" };
+  const btn: React.CSSProperties = { backgroundColor: "#1d4ed8", color: "#fff", border: "none", padding: "10px 16px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" };
+
   return (
-    <div style={styles.page}>
-      <header style={styles.header}>
-        <div style={styles.headerContainer}>
-          <div style={styles.logoArea}>
-            <span style={styles.logoBadge}>motomototo</span>
-            <span style={styles.logoSub}>Vasıta İlan Platformu</span>
+    <div style={{ minHeight: "100vh", backgroundColor: "#f8fafc", fontFamily: "system-ui, sans-serif", color: "#0f172a" }}>
+      <header style={{ backgroundColor: "#fff", borderBottom: "1px solid #e2e8f0", padding: "14px 20px" }}>
+        <div style={{ maxWidth: "1150px", margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span style={{ backgroundColor: "#facc15", fontWeight: 800, fontSize: "20px", padding: "6px 12px", borderRadius: "6px" }}>motomototo</span>
+            <span style={{ fontSize: "13px", color: "#64748b" }}>Vasıta İlan Platformu</span>
           </div>
-
-          <div style={styles.searchBarTop}>
-            <input
-              type="text"
-              placeholder="Kelime, marka veya model ara..."
-              value={aramaKelimesi}
-              onChange={(e) => setAramaKelimesi(e.target.value)}
-              style={styles.searchInputTop}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setModalAcik(true)}
-            style={styles.primaryButton}
-          >
-            + Ücretsiz İlan Ver
-          </button>
+          <input type="text" placeholder="Marka, model veya kelime ara..." value={arama} onChange={(e) => setArama(e.target.value)} style={{ ...inp, maxWidth: "380px", margin: 0 }} />
+          <button type="button" onClick={() => setModalAcik(true)} style={btn}>+ Ücretsiz İlan Ver</button>
         </div>
       </header>
 
-      <main style={styles.mainContainer}>
-        <aside style={styles.sidebar}>
-          <h3 style={styles.sidebarTitle}>Kategoriler</h3>
-          <ul style={styles.categoryList}>
-            {["Tümü", "Otomobil", "Motosiklet", "SUV & Pick-up", "Ticari"].map(
-              (kat) => (
-                <li
-                  key={kat}
-                  onClick={() => setSeciliKategori(kat)}
-                  style={{
-                    ...styles.categoryItem,
-                    backgroundColor:
-                      seciliKategori === kat ? "#eef4ff" : "transparent",
-                    color: seciliKategori === kat ? "#1d4ed8" : "#334155",
-                    fontWeight: seciliKategori === kat ? 600 : 400,
-                  }}
-                >
-                  {kat}
-                </li>
-              )
-            )}
-          </ul>
-
-          <hr style={styles.divider} />
-
-          <h3 style={styles.sidebarTitle}>Filtrele</h3>
-
-          <span style={styles.label}>Marka</span>
-          <input
-            type="text"
-            placeholder="Örn: BMW, Honda"
-            value={seciliMarka}
-            onChange={(e) => setSeciliMarka(e.target.value)}
-            style={styles.input}
-          />
-
-          <span style={styles.label}>Şehir</span>
-          <input
-            type="text"
-            placeholder="Örn: İstanbul, Ankara"
-            value={seciliSehir}
-            onChange={(e) => setSeciliSehir(e.target.value)}
-            style={styles.input}
-          />
-
-          <span style={styles.label}>Fiyat Aralığı</span>
-          <div style={styles.priceRow}>
-            <input
-              type="number"
-              placeholder="Min"
-              value={minFiyat}
-              onChange={(e) => setMinFiyat(e.target.value)}
-              style={styles.inputHalf}
-            />
-            <input
-              type="number"
-              placeholder="Max"
-              value={maxFiyat}
-              onChange={(e) => setMaxFiyat(e.target.value)}
-              style={styles.inputHalf}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setAramaKelimesi("");
-              setSeciliKategori("Tümü");
-              setSeciliMarka("");
-              setSeciliSehir("");
-              setMinFiyat("");
-              setMaxFiyat("");
-            }}
-            style={styles.resetButton}
-          >
-            Filtreleri Temizle
-          </button>
+      <main style={{ maxWidth: "1150px", margin: "24px auto", padding: "0 20px", display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
+        <aside style={{ width: "240px", backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "16px" }}>
+          <h3 style={{ margin: "0 0 10px 0", fontSize: "15px" }}>Kategoriler</h3>
+          {["Tümü", "Otomobil", "Motosiklet", "SUV & Pick-up", "Ticari"].map((k) => (
+            <div key={k} onClick={() => setKategori(k)} style={{ padding: "8px", borderRadius: "6px", cursor: "pointer", backgroundColor: kategori === k ? "#eef4ff" : "transparent", color: kategori === k ? "#1d4ed8" : "#334155", fontWeight: kategori === k ? 600 : 400 }}>{k}</div>
+          ))}
+          <hr style={{ border: "none", borderTop: "1px solid #e2e8f0", margin: "14px 0" }} />
+          <small style={{ fontWeight: 600 }}>Marka</small>
+          <input type="text" placeholder="Örn: BMW, Honda" value={marka} onChange={(e) => setMarka(e.target.value)} style={inp} />
+          <small style={{ fontWeight: 600 }}>Şehir</small>
+          <input type="text" placeholder="Örn: İstanbul, Ankara" value={sehir} onChange={(e) => setSehir(e.target.value)} style={inp} />
+          <button type="button" onClick={() => { setArama(""); setKategori("Tümü"); setMarka(""); setSehir(""); }} style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", backgroundColor: "#f1f5f9", cursor: "pointer" }}>Temizle</button>
         </aside>
 
-        <section style={styles.contentArea}>
-          <div style={styles.listHeader}>
-            <h2 style={styles.listTitle}>
-              Vitrin İlanları ({filtrelenmisIlanlar.length})
-            </h2>
+        <section style={{ flex: 1, minWidth: "280px" }}>
+          <div style={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "14px", marginBottom: "16px", fontWeight: 700 }}>
+            Vitrin İlanları ({liste.length})
           </div>
-
-          {hata && <div style={styles.errorBox}>{hata}</div>}
-
+          {hata && <div style={{ backgroundColor: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: "14px", borderRadius: "8px", marginBottom: "16px" }}>{hata}</div>}
           {yukleniyor ? (
-            <div style={styles.infoBox}>İlanlar yükleniyor...</div>
-          ) : filtrelenmisIlanlar.length === 0 ? (
-            <div style={styles.infoBox}>
-              Aradığınız kriterlere uygun ilan bulunamadı. İlk ilanı siz
-              ekleyebilirsiniz.
-            </div>
+            <div style={{ backgroundColor: "#fff", padding: "30px", borderRadius: "8px", textAlign: "center", color: "#64748b" }}>İlanlar yükleniyor...</div>
+          ) : liste.length === 0 ? (
+            <div style={{ backgroundColor: "#fff", padding: "30px", borderRadius: "8px", textAlign: "center", color: "#64748b" }}>İlan bulunamadı. İlk ilanı siz ekleyebilirsiniz.</div>
           ) : (
-            <div style={styles.grid}>
-              {filtrelenmisIlanlar.map((ilan) => (
-                <div
-                  key={ilan.id}
-                  onClick={() => setSeciliIlan(ilan)}
-                  style={styles.card}
-                >
-                  <div style={styles.cardImagePlaceholder}>
-                    {ilan.resim_url ? (
-                      <img
-                        src={ilan.resim_url}
-                        alt={ilan.baslik}
-                        style={styles.cardImage}
-                      />
-                    ) : (
-                      <span>{ilan.marka || "Vasıta"}</span>
-                    )}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "16px" }}>
+              {liste.map((ilan) => (
+                <div key={ilan.id} onClick={() => setSeciliIlan(ilan)} style={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", overflow: "hidden", cursor: "pointer" }}>
+                  <div style={{ height: "140px", backgroundColor: "#e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: "#64748b" }}>
+                    {ilan.resim_url ? <img src={ilan.resim_url} alt={ilan.baslik} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : ilan.marka}
                   </div>
-                  <div style={styles.cardBody}>
-                    <span style={styles.cardCategory}>
-                      {ilan.kategori || "Otomobil"} • {ilan.sehir}
-                    </span>
-                    <h4 style={styles.cardTitle}>{ilan.baslik}</h4>
-                    <p style={styles.cardMeta}>
-                      {ilan.marka} {ilan.model}{" "}
-                      {ilan.yil ? `• ${ilan.yil}` : ""}{" "}
-                      {ilan.km ? `• ${ilan.km.toLocaleString("tr-TR")} km` : ""}
-                    </p>
-                    <div style={styles.cardPrice}>
-                      {Number(ilan.fiyat).toLocaleString("tr-TR")}{" "}
-                      {ilan.para_birimi || "TL"}
-                    </div>
+                  <div style={{ padding: "12px" }}>
+                    <div style={{ fontSize: "12px", color: "#64748b" }}>{ilan.kategori || "Otomobil"} • {ilan.sehir}</div>
+                    <h4 style={{ margin: "6px 0", fontSize: "15px" }}>{ilan.baslik}</h4>
+                    <div style={{ fontSize: "13px", color: "#475569", marginBottom: "8px" }}>{ilan.marka} {ilan.model} {ilan.yil ? `• ${ilan.yil}` : ""}</div>
+                    <div style={{ fontSize: "16px", fontWeight: 700, color: "#1d4ed8" }}>{Number(ilan.fiyat).toLocaleString("tr-TR")} {ilan.para_birimi || "TL"}</div>
                   </div>
                 </div>
               ))}
@@ -322,7 +151,20 @@ export default function HomePage() {
       </main>
 
       {modalAcik && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modalBox}>
-            <div style={styles.modalHeader}>
+        <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", zIndex: 50 }}>
+          <div style={{ backgroundColor: "#fff", borderRadius: "10px", padding: "20px", width: "100%", maxWidth: "460px", maxHeight: "90vh", overflowY: "auto" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+              <strong>Yeni Vasıta İlanı Ver</strong>
+              <button type="button" onClick={() => setModalAcik(false)} style={{ border: "none", background: "none", cursor: "pointer" }}>Kapat</button>
+            </div>
+            <input type="text" placeholder="İlan Başlığı *" value={yeni.baslik} onChange={(e) => setYeni({ ...yeni, baslik: e.target.value })} style={inp} />
+            <select value={yeni.kategori} onChange={(e) => setYeni({ ...yeni, kategori: e.target.value })} style={inp}>
+              <option value="Otomobil">Otomobil</option>
+              <option value="Motosiklet">Motosiklet</option>
+              <option value="SUV & Pick-up">SUV & Pick-up</option>
+              <option value="Ticari">Ticari</option>
+            </select>
+            <input type="text" placeholder="Marka *" value={yeni.marka} onChange={(e) => setYeni({ ...yeni, marka: e.target.value })} style={inp} />
+            <input type="text" placeholder="Model" value={yeni.model} onChange={(e) => setYeni({ ...yeni, model: e.target.value })} style={inp} />
+            <input type="text" placeholder="Şehir *" value={yeni.sehir} onChange={(e) => setYeni({ ...yeni, sehir: e.target.value })} style={inp} />
 
