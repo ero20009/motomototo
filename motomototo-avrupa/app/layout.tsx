@@ -1,16 +1,109 @@
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
 
-import type { Metadata } from "next";
+const SITE_URL = "https://motomototo.com.tr";
+const SITE_NAME = "Motomototo";
+const DESCRIPTION =
+  "Motomototo'da satılık otomobil, SUV ve ticari araç ilanlarını keşfedin, karşılaştırın ve satıcılarla güvenle iletişime geçin.";
+
+// Türkçe karakterler (ğ, ş, ı, İ) için latin-ext şart. Font kendi domaininizden sunulur, ek istek yok.
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
-  title: "Motomototo | Türkiye'nin Otomobil Pazaryeri",
-  description: "Aradığınız otomobili kolayca bulun, ilanları keşfedin ve satıcılarla güvenle iletişime geçin.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Motomototo | Güvenilir Araç İlanları Platformu",
+    template: "%s | Motomototo",
+  },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "satılık araç",
+    "araç ilanları",
+    "otomobil ilanları",
+    "sıfır ve ikinci el araç",
+    "SUV ilanları",
+    "ticari araç ilanları",
+    "Motomototo",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Motomototo | Güvenilir Araç İlanları Platformu",
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Motomototo | Güvenilir Araç İlanları Platformu",
+    description: DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
+  colorScheme: "light",
+};
+
+// Yapılandırılmış veri: Google'a kurumsal kimliği tanıtır.
+// Telefon/adres/sosyal medya eklemek için sameAs ve contactPoint alanlarını doldurun.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: DESCRIPTION,
+      areaServed: { "@type": "Country", name: "Türkiye" },
+      // logo: `${SITE_URL}/logo.png`,
+      // sameAs: ["https://www.instagram.com/...", "https://www.linkedin.com/company/..."],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: "tr-TR",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr">
-      <body style={{ margin: 0, backgroundColor: "#f6f5f2", color: "#16181d", fontFamily: "system-ui, sans-serif" }}>
+    <html lang="tr" className={inter.variable}>
+      <body>
         {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
       </body>
     </html>
   );
