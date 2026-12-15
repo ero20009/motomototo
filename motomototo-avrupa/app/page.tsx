@@ -134,7 +134,61 @@ export default function HomePage() {
             <span style={{ display: "inline-block", animation: "aracZiplama 0.7s ease-in-out infinite" }}>🚙</span>
             <span style={{ display: "inline-block", animation: "aracZiplama 0.6s ease-in-out infinite" }}>🚗</span>
             <span style={{ display: "inline-block", animation: "aracZiplama 0.8s ease-in-out infinite" }}>🚐</span>
+          </div>        <section style={{ flex: 1, minWidth: 280 }}>
+          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: "14px 16px", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <div><strong>{kategori} Vitrin İlanları</strong> <span style={{ fontSize: 13, color: "#64748b" }}>({liste.length} ilan)</span></div>
+            <select value={siralama} onChange={(e) => setSiralama(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff", cursor: "pointer" }}>
+              <option value="yeni">Sıralama: En Yeniler</option>
+              <option value="artan">Fiyat: Düşükten Yükseğe</option>
+              <option value="azalan">Fiyat: Yüksekten Düşüğe</option>
+              <option value="yil_yeni">Yıl: Yeniden Eskiye</option>
+              <option value="yil_eski">Yıl: Eskiden Yeniye</option>
+              <option value="km_az">Kilometre: En Düşük KM</option>
+            </select>
           </div>
+
+          {hata && (
+            <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: 16, borderRadius: 10, marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 14 }}>⚠️ {hata}</span>
+              <button type="button" onClick={getir} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Tekrar Dene</button>
+            </div>
+          )}
+
+          {yukleniyor ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 16 }}>
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, height: 240, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                  <div style={{ height: 130, background: "#e2e8f0", borderRadius: 8 }} />
+                  <div style={{ height: 16, width: "70%", background: "#e2e8f0", borderRadius: 4 }} />
+                  <div style={{ height: 20, width: "45%", background: "#cbd5e1", borderRadius: 4 }} />
+                </div>
+              ))}
+            </div>
+          ) : liste.length === 0 ? (
+            <div style={{ background: "#fff", padding: 40, borderRadius: 12, textAlign: "center", border: "1px solid #e2e8f0" }}>
+              <h4 style={{ margin: "0 0 8px" }}>Henüz bu kriterde ilan bulunmuyor</h4>
+              <button type="button" onClick={() => setModal(true)} style={{ background: "#2563eb", color: "#fff", border: "none", padding: "10px 18px", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>+ İlk İlanı Ekle</button>
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 16 }}>
+              {liste.map((i) => (
+                <div key={i.id} onClick={() => setDetay(i)} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden", cursor: "pointer", position: "relative" }}>
+                  <button type="button" onClick={(e) => favToggle(i.id, e)} style={{ position: "absolute", top: 10, right: 10, background: "#fff", border: "none", borderRadius: "50%", width: 30, height: 30, cursor: "pointer", color: fav.includes(i.id) ? "#eab308" : "#94a3b8" }}>★</button>
+                  <div style={{ height: 150, background: "#e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, color: "#64748b" }}>
+                    {i.resim_url ? <img src={i.resim_url} alt={i.baslik} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : i.marka}
+                  </div>
+                  <div style={{ padding: 14 }}>
+                    <div style={{ fontSize: 12, color: "#64748b" }}>{i.kategori || "Otomobil"} • {i.sehir}</div>
+                    <h4 style={{ margin: "6px 0", fontSize: 15 }}>{i.baslik}</h4>
+                    <div style={{ fontSize: 13, color: "#475569", marginBottom: 10 }}>{i.marka} {i.model} {i.yil ? `• ${i.yil}` : ""} {i.km ? `• ${Number(i.km).toLocaleString("tr-TR")} km` : ""}</div>
+                    <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: 8, fontSize: 16, fontWeight: 800, color: "#1d4ed8" }}>{Number(i.fiyat).toLocaleString("tr-TR")} TL</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         </div>
       </div>
 
