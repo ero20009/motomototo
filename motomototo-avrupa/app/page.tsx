@@ -202,4 +202,77 @@ export default async function Home({ searchParams }: Props) {
                       loading="lazy"
                     />
                   )}
+                  {i.etiket && <span className="rozet">{i.etiket}</span>}
+                </div>
+                <div className="kart-ic">
+                  <small>{i.marka}</small>
+                  <h3>{i.model}</h3>
+                  <p className="ozet">
+                    {i.yil} · {sayi(i.km)} km
+                  </p>
+                  <p className="ozet">
+                    {i.yakit} · {i.vites} · {i.sehir}
+                  </p>
+                  <p className="fiyat">{sayi(i.fiyat)} ₺</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="kurumsal" id="kurumsal">
+          <div>
+            <p className="etiket">MOTOMOTOTO KURUMSAL</p>
+            <h2>
+              İşinizi büyüten <em>dijital vitrin.</em>
+            </h2>
+            <p>
+              Otomotiv profesyonelleri için markanızı öne çıkaran, ilanlarınızı
+              daha görünür kılan kurumsal çözümler.
+            </p>
+            <a className="btn" href="mailto:kurumsal@motomototo.com.tr">
+              Kurumsal çözümleri keşfedin
+            </a>
+          </div>
+        </section>
+
+        <section className="yakinda" id="ilanver">
+          <h2>İlan verme çok yakında açılıyor</h2>
+          <p>
+            Haberdar olmak için bize yazın:{" "}
+            <a href="mailto:info@motomototo.com.tr">info@motomototo.com.tr</a>
+          </p>
+        </section>
+      </main>
+
+      <footer id="yardim">
+        <div className="foot-grid">
+          <div>
+            <b>Motomototo</b>
+            <p>Türkiye&apos;nin yeni nesil otomobil pazaryeri.</p>
+          </div>
+          <div>
+            <b>Keşfet</b>
+            <a href="#ilanlar">Otomobil ilanları</a>
+            <a href="#ilanlar">SUV &amp; 4x4</a>
+            <a href="#ilanlar">Ticari araçlar</a>
+          </div>
+          <div>
+            <b>Motomototo</b>
+            <a href="#kurumsal">Hakkımızda</a>
+            <a href="#guven">Güvenli alışveriş</a>
+            <a href="mailto:info@motomototo.com.tr">İletişim</a>
+          </div>
+          <div>
+            <b>Satıcılar</b>
+            <a href="#ilanver">Ücretsiz ilan ver</a>
+            <a href="#kurumsal">Kurumsal üyelik</a>
+            <a href="mailto:info@motomototo.com.tr">Yardım merkezi</a>
+          </div>
+        </div>
+        <p className="telif">© 2026 Motomototo. Tüm hakları saklıdır. · Türkiye</p>
+      </footer>
+    </>
+  );
+}
 
