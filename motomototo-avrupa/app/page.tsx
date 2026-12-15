@@ -26,3 +26,46 @@ export default function Home() {
     (`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase()))
   ), [brand, city, query]);
   const toggleFav = (id: number) => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
+import { supabase, type Ilan } from "../lib/supabase";
+
+export const dynamic = "force-dynamic";
+
+type Props = { searchParams: Promise<{ marka?: string; sehir?: string; q?: string }> };
+
+export default async function Home({ searchParams }: Props) {
+  const { marka = "", sehir = "", q = "" } = await searchParams;
+  let sorgu = supabase.from("ilanlar").select("*").eq("aktif", true).order("olusturma_tarihi", { ascending: false });
+  if (marka) sorgu = sorgu.eq("marka", marka);
+  if (sehir) sorgu = sorgu.eq("sehir", sehir);
+  if (q.trim()) sorgu = sorgu.ilike("model", `%${q.trim()}%`);
+
+  const { data, error } = await sorgu;
+  const ilanlar = (data ?? []) as Ilan[];
+
+  return (
+    <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1100, margin: "0 auto", padding: 20 }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #ddd", paddingBottom: 15, marginBottom: 20 }}>
+        <h1 style={{ margin: 0, fontSize: 24, color: "#c8321e" }}>Motomototo</h1>
+        <form method="get" style={{ display: "flex", gap: 8 }}>
+          <input name="marka" defaultValue={marka} placeholder="Marka" style={{ padding: 8, border: "1px solid #ccc", borderRadius: 6 }} />
+          <input name="q" defaultValue={q} placeholder="Model" style={{ padding: 8, border: "1px solid #ccc", borderRadius: 6 }} />
+          <input name="sehir" defaultValue={sehir} placeholder="Şehir" style={{ padding: 8, border: "1px solid #ccc", borderRadius: 6 }} />
+          <button type="submit" style={{ padding: "8px 16px", background: "#c8321e", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>Ara</button>
+        </form>
+      </header>
+      {error && <p style={{ color: "red" }}>İlanlar yüklenemedi.</p>}
+      {!error && ilanlar.length === 0 && <p>Henüz aktif ilan bulunmuyor.</p>}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>
+        {ilanlar.map((i) => (
+          <div key={i.id} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
+            {i.gorsel_url && <img src={i.gorsel_url} alt={i.model} style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 6, marginBottom: 10 }} />}
+            <div style={{ fontSize: 12, color: "#64748b" }}>{i.marka} • {i.sehir}</div>
+            <h3 style={{ margin: "4px 0" }}>{i.model} ({i.yil})</h3>
+            <div style={{ fontSize: 13, color: "#475569" }}>{Number(i.km).toLocaleString("tr-TR")} km • {i.yakit} • {i.vites}</div>
+            <div style={{ marginTop: 10, fontSize: 18, fontWeight: 700, color: "#c8321e" }}>{Number(i.fiyat).toLocaleString("tr-TR")} ₺</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
