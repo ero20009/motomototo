@@ -53,6 +53,21 @@ export default function HomePage() {
       getir();
     }
   }
+  const [siralama, setSiralama] = useState("yeni");
+
+  const liste = ilanlar
+    .filter((i) => (!arama || [i.baslik, i.marka, i.model, i.sehir].some((x) => x?.toLowerCase().includes(arama.toLowerCase())))
+      && (kategori === "Tümü" || (kategori === "Favoriler" ? fav.includes(i.id) : i.kategori === kategori))
+      && (!marka || i.marka?.toLowerCase().includes(marka.toLowerCase()))
+      && (!sehir || i.sehir?.toLowerCase().includes(sehir.toLowerCase())))
+    .sort((a, b) => {
+      if (siralama === "artan") return Number(a.fiyat) - Number(b.fiyat);
+      if (siralama === "azalan") return Number(b.fiyat) - Number(a.fiyat);
+      if (siralama === "yil_yeni") return Number(b.yil || 0) - Number(a.yil || 0);
+      if (siralama === "yil_eski") return Number(a.yil || 0) - Number(b.yil || 0);
+      if (siralama === "km_az") return Number(a.km || 0) - Number(b.km || 0);
+      return 0;
+    });
 
   function favToggle(id: any, e: React.MouseEvent) {
     e.stopPropagation();
