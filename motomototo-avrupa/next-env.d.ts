@@ -1,3 +1,3 @@
-/// <reference types="next" />
-/// <reference types="next/image-types/global" />
-import "./.next/types/routes.d.ts";
+import type { NextConfig } from "next";
+const nextConfig: NextConfig = {};
+export default nextConfig;
