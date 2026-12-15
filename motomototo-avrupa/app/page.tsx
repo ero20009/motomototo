@@ -66,3 +66,4 @@ export default async function Home({ searchParams }: Props) {
           <div><b>Motomototo</b><p>Türkiye&apos;nin yeni nesil otomobil pazaryeri.</p></div>
           <div><b>Keşfet</b><a href="#ilanlar">Otomobil ilanları</a><a href="#ilanlar">SUV &amp; 4x4</a><a href="#ilanlar">Ticari araçlar</a></div>
 
+
