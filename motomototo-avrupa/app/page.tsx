@@ -1,52 +1,151 @@
-import { supabase, type Ilan } from "../lib/supabase";
+// Bu dosya artık bir SUNUCU bileşenidir ('use client' yok):
+// statik bölümler tarayıcıya JavaScript olarak gönderilmez.
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, BadgeCheck, ChevronDown, Heart, Menu, Plus, Search, ShieldCheck } from "lucide-react";
+import { ExplorerProvider } from "./components/ExplorerProvider";
+import SearchPanel from "./components/SearchPanel";
+import Listings from "./components/Listings";
 
-export const dynamic = "force-dynamic";
-
-type Props = { searchParams: Promise<{ marka?: string; sehir?: string; q?: string }> };
-
-export default async function Home({ searchParams }: Props) {
-  const { marka = "", sehir = "", q = "" } = await searchParams;
-  let sorgu = supabase.from("ilanlar").select("*").eq("aktif", true).order("olusturma_tarihi", { ascending: false });
-  if (marka) sorgu = sorgu.eq("marka", marka);
-  if (sehir) sorgu = sorgu.eq("sehir", sehir);
-  if (q.trim()) sorgu = sorgu.ilike("model", `%${q.trim()}%`);
-
-  const { data, error } = await sorgu;
-  const ilanlar = (data ?? []) as Ilan[];
-
+export default function Home() {
   return (
-    <div style={{ maxWidth: 1140, margin: "0 auto", padding: "24px 16px" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, background: "#fff", padding: 20, borderRadius: 12, border: "1px solid #e3e1dc", marginBottom: 24 }}>
-        <div>
-          <strong style={{ fontSize: 24, color: "#c8321e", display: "block" }}>Motomototo</strong>
-          <small style={{ color: "#5d6470", letterSpacing: 1 }}>TÜRKİYE&apos;NİN ARAÇ PAZARYERİ</small>
+    <>
+      <div className="topline">
+        <div className="wrap topline-inner">
+          <span>Türkiye’nin araç ilan platformu</span>
+          <div>
+            <a href="#guven">Güvenli alışveriş</a>
+            <a href="#yardim">Yardım</a>
+            <span>TR <ChevronDown size={12} aria-hidden /></span>
+          </div>
         </div>
-        <form method="get" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input name="marka" defaultValue={marka} placeholder="Marka (Örn. Toyota)" style={{ padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 8 }} />
-          <input name="q" defaultValue={q} placeholder="Model" style={{ padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 8 }} />
-          <input name="sehir" defaultValue={sehir} placeholder="Şehir" style={{ padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 8 }} />
-          <button type="submit" style={{ padding: "10px 20px", background: "#c8321e", color: "#fff", border: "none", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>Araçları Bul</button>
-        </form>
+      </div>
+
+      <header className="header">
+        <div className="wrap nav">
+          <Link className="logo" href="/" aria-label="Motomototo ana sayfa">
+            <span className="logo-mark">M</span>
+            <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+          </Link>
+          <nav aria-label="Ana menü">
+            <a className="active" href="#ilanlar">Araç bul</a>
+            <a href="#ilanlar">Vitrin ilanları</a>
+            <a href="#kurumsal">Kurumsal</a>
+            <a href="#guven">Nasıl çalışır?</a>
+          </nav>
+          <div className="nav-actions">
+            <button type="button" className="login">Giriş yap</button>
+            <a className="sell" href="#ilanver"><Plus size={17} aria-hidden /> Ücretsiz ilan ver</a>
+            <button type="button" className="mobile-menu" aria-label="Menüyü aç"><Menu aria-hidden /></button>
+          </div>
+        </div>
       </header>
 
-      {error && <p style={{ padding: 20, background: "#fee2e2", color: "#991b1b", borderRadius: 8 }}>İlanlar şu an yüklenemedi. Lütfen tekrar deneyin.</p>}
-      {!error && ilanlar.length === 0 && <p style={{ padding: 32, textAlign: "center", background: "#fff", borderRadius: 12, border: "1px solid #e3e1dc" }}>Aramanıza uygun aktif ilan bulunamadı.</p>}
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 20 }}>
-        {ilanlar.map((i) => (
-          <article key={i.id} style={{ background: "#fff", borderRadius: 12, overflow: "hidden", border: "1px solid #e3e1dc" }}>
-            {i.gorsel_url && <img src={i.gorsel_url} alt={`${i.marka} ${i.model}`} style={{ width: "100%", height: 170, objectFit: "cover", display: "block" }} />}
-            <div style={{ padding: 16 }}>
-              <small style={{ color: "#5d6470", textTransform: "uppercase", fontWeight: 600 }}>{i.marka}</small>
-              <h3 style={{ margin: "4px 0 8px", fontSize: 18 }}>{i.model}</h3>
-              <p style={{ margin: "0 0 4px", fontSize: 13, color: "#5d6470" }}>{i.yil} · {Number(i.km).toLocaleString("tr-TR")} km</p>
-              <p style={{ margin: "0 0 12px", fontSize: 13, color: "#5d6470" }}>{i.yakit} · {i.vites} · {i.sehir}</p>
-              <strong style={{ fontSize: 19, color: "#c8321e" }}>{Number(i.fiyat).toLocaleString("tr-TR")} ₺</strong>
+      <main id="icerik">
+        <ExplorerProvider>
+          <section className="hero">
+            <div className="hero-bg" />
+            <div className="wrap hero-content">
+              <div className="eyebrow"><span /> YENİ NESİL ARAÇ İLAN PLATFORMU</div>
+              <h1>Doğru araç,<br /><em>doğru yerde.</em></h1>
+              <p>
+                Türkiye genelindeki araç ilanlarını tek platformda inceleyin, karşılaştırın
+                ve satıcılarla güvenle iletişime geçin.
+              </p>
+              <div className="hero-note"><ShieldCheck size={17} aria-hidden /> Şeffaf ilan. Kolay arama. Güvenli iletişim.</div>
             </div>
-          </article>
-        ))}
+            <div className="wrap search-wrap">
+              <SearchPanel />
+            </div>
+          </section>
+
+          <section className="wrap trust-row" id="guven" aria-label="Neden Motomototo">
+            <div>
+              <span className="trust-icon"><ShieldCheck aria-hidden /></span>
+              <span><b>Şeffaf ilanlar</b><small>Fiyat, kilometre ve araç bilgileri net</small></span>
+            </div>
+            <div>
+              <span className="trust-icon"><Search aria-hidden /></span>
+              <span><b>Hızlı arama</b><small>Marka, model ve şehre göre filtreleyin</small></span>
+            </div>
+            <div>
+              <span className="trust-icon"><BadgeCheck aria-hidden /></span>
+              <span><b>Kurumsal vitrin</b><small>Galeriler için profesyonel mağaza sayfası</small></span>
+            </div>
+            <div>
+              <span className="trust-icon"><Heart aria-hidden /></span>
+              <span><b>Favori listesi</b><small>Beğendiğiniz ilanları kaydedin</small></span>
+            </div>
+          </section>
+
+          <Listings />
+        </ExplorerProvider>
+
+        <section className="dealer" id="kurumsal">
+          <div className="wrap dealer-inner">
+            <div>
+              <div className="eyebrow">MOTOMOTOTO KURUMSAL</div>
+              <h2>Galeriniz için<br /><em>dijital vitrin.</em></h2>
+              <p>
+                Otomotiv profesyonelleri için markanızı öne çıkaran ve ilanlarınızın
+                görünürlüğünü artıran kurumsal çözümler sunuyoruz.
+              </p>
+              <a href="#ilanver" className="dealer-link">Kurumsal çözümleri inceleyin <ArrowRight size={16} aria-hidden /></a>
+            </div>
+            <div className="dealer-art">
+              <div className="dealer-stat"><strong>360°</strong><span>Markanıza özel mağaza sayfası</span></div>
+              <div className="dealer-car">
+                <Image
+                  src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80"
+                  alt="Kurumsal vitrin için premium otomobil"
+                  width={1100}
+                  height={800}
+                  sizes="(min-width: 900px) 550px, 100vw"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer id="yardim">
+        <div className="wrap footer-main">
+          <div className="footer-brand">
+            <Link className="logo light" href="/" aria-label="Motomototo ana sayfa">
+              <span className="logo-mark">M</span>
+              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+            </Link>
+            <p>Türkiye’nin yeni nesil araç ilan platformu.</p>
+          </div>
+          <div>
+            <b>Keşfet</b>
+            <a href="#ilanlar">Otomobil ilanları</a>
+            <a href="#ilanlar">SUV &amp; 4x4</a>
+            <a href="#ilanlar">Ticari araçlar</a>
+          </div>
+          <div>
+            <b>Motomototo</b>
+            <a href="#kurumsal">Hakkımızda</a>
+            <a href="#guven">Güvenli alışveriş</a>
+            <a href="#yardim">İletişim</a>
+          </div>
+          <div>
+            <b>Satıcılar</b>
+            <a href="#ilanver">Ücretsiz ilan ver</a>
+            <a href="#kurumsal">Kurumsal üyelik</a>
+            <a href="#yardim">Yardım merkezi</a>
+          </div>
+        </div>
+        <div className="wrap footer-bottom">
+          <span>© 2026 Motomototo. Tüm hakları saklıdır.</span>
+          <span>Türkiye · TL / EUR</span>
+        </div>
+      </footer>
+
+      <div id="ilanver" className="floating-note">
+        <span><Plus size={16} aria-hidden /></span> İlan verme ve üyelik özellikleri çok yakında hizmetinizde.
       </div>
-    </div>
+    </>
   );
 }
 
