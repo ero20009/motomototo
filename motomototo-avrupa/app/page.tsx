@@ -1,285 +1,131 @@
-import { supabase, type Ilan } from "../lib/supabase";
+"use client";
 
-export const dynamic = "force-dynamic";
+import { useMemo, useState } from "react";
+import {
+  Search, MapPin, ChevronDown, Heart, SlidersHorizontal, ShieldCheck,
+  CarFront, Menu, ArrowRight, BadgeCheck, Gauge, CalendarDays, Fuel,
+  Plus, Bike, Truck, Caravan, Tractor, Grid2X2, Headphones, Globe2
+} from "lucide-react";
 
-type Props = {
-  searchParams: Promise<{ marka?: string; sehir?: string; q?: string }>;
-};
+const cars = [
+  { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=85", tag: "Öne çıkan" },
+  { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1000&q=85", tag: "Yeni ilan" },
+  { id: 3, brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1000&q=85", tag: "Fiyatı düştü" },
+  { id: 4, brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=85", tag: "Yeni ilan" },
+  { id: 5, brand: "Volvo", model: "XC60 B4", year: 2022, km: "35.000", fuel: "Dizel", gear: "Otomatik", city: "Antalya", price: "3.150.000", image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1000&q=85", tag: "Kurumsal" },
+  { id: 6, brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "1.675.000", image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1000&q=85", tag: "Öne çıkan" },
+];
 
-const sayi = (n: number) => n.toLocaleString("tr-TR");
+const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota"];
+const categories = [
+  { name: "Otomobil", detail: "12.450 ilan", icon: CarFront },
+  { name: "Motosiklet", detail: "2.180 ilan", icon: Bike },
+  { name: "Ticari araç", detail: "1.640 ilan", icon: Truck },
+  { name: "Kamyon & çekici", detail: "860 ilan", icon: Truck },
+  { name: "Karavan", detail: "420 ilan", icon: Caravan },
+  { name: "Tarım traktörü", detail: "315 ilan", icon: Tractor },
+  { name: "Diğer araçlar", detail: "750 ilan", icon: Grid2X2 },
+];
 
-export default async function Home({ searchParams }: Props) {
-  const { marka = "", sehir = "", q = "" } = await searchParams;
+export default function Home() {
+  const [brand, setBrand] = useState("Tüm markalar");
+  const [city, setCity] = useState("Tüm şehirler");
+  const [query, setQuery] = useState("");
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const [currency, setCurrency] = useState("TL");
 
-  let sorgu = supabase
-    .from("ilanlar")
-    .select("*")
-    .eq("aktif", true)
-    .order("olusturma_tarihi", { ascending: false });
+  const filtered = useMemo(() => cars.filter((car) =>
+    (brand === "Tüm markalar" || car.brand === brand) &&
+    (city === "Tüm şehirler" || car.city === city) &&
+    (`${car.brand} ${car.model}`.toLowerCase().includes(query.toLowerCase()))
+  ), [brand, city, query]);
 
-  if (marka) sorgu = sorgu.eq("marka", marka);
-  if (sehir) sorgu = sorgu.eq("sehir", sehir);
-  const temiz = q.replace(/[%,_()]/g, " ").trim();
-  if (temiz) sorgu = sorgu.ilike("model", `%${temiz}%`);
+  const toggleFav = (id: number) => setFavorites((old) =>
+    old.includes(id) ? old.filter((item) => item !== id) : [...old, id]
+  );
 
-  const [{ data, error }, { data: secenekler }] = await Promise.all([
-    sorgu,
-    supabase.from("ilanlar").select("marka, sehir").eq("aktif", true),
-  ]);
-
-  const ilanlar = (data ?? []) as Ilan[];
-  const markalar = [...new Set((secenekler ?? []).map((s) => s.marka))].sort();
-  const sehirler = [...new Set((secenekler ?? []).map((s) => s.sehir))].sort();
+  const displayPrice = (price: string) => currency === "TL"
+    ? `${price} ₺`
+    : `€${Math.round(Number(price.replaceAll(".", "")) / 35).toLocaleString("tr-TR")}`;
 
   return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-
-      <div className="ust-serit">
-        <span>Türkiye&apos;nin otomobil pazaryeri</span>
-        <span>
-          <a href="#guven">Güvenli alışveriş</a>
-          <a href="#yardim">Yardım</a>
-        </span>
+    <main>
+      <div className="topline">
+        <div className="wrap topline-inner">
+          <span>Türkiye ve Avrupa'da araç alım satımının yeni adresi</span>
+          <div><a href="#guven">Güvenli alışveriş</a><a href="#yardim">Yardım merkezi</a><span><Globe2 size={13}/> TR <ChevronDown size={12}/></span></div>
+        </div>
       </div>
 
-      <header className="nav">
-        <a href="#" className="logo">
-          <b>Motomototo</b>
-          <small>ARAÇ PAZARYERİ</small>
-        </a>
-        <nav>
-          <a href="#ara">Araç bul</a>
-          <a href="#ilanlar">Vitrin ilanları</a>
-          <a href="#kurumsal">Kurumsal</a>
-          <a href="#guven">Nasıl çalışır?</a>
-        </nav>
-        <div className="nav-sag">
-          <a href="#ilanver" className="btn-ince">Giriş yap</a>
-          <a href="#ilanver" className="btn">Ücretsiz ilan ver</a>
+      <header className="header">
+        <div className="wrap nav">
+          <a className="logo" href="#" aria-label="Motomototo ana sayfa">
+            <span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+          </a>
+          <nav><a className="active" href="#">Ana sayfa</a><a href="#ilanlar">Tüm ilanlar</a><a href="#kategoriler">Kategoriler</a><a href="#kurumsal">Kurumsal</a><a href="#yardim">İletişim</a></nav>
+          <div className="nav-actions"><button className="login">Giriş yap</button><a className="sell" href="#ilanver"><Plus size={17}/> İlan ver</a><button className="mobile-menu" aria-label="Menü"><Menu/></button></div>
         </div>
       </header>
 
-      <main>
-        <section className="hero" id="ara">
-          <p className="etiket">YENİ NESİL ARAÇ PAZARYERİ</p>
-          <h1>
-            Doğru araç, <em>doğru yerde.</em>
-          </h1>
-          <p className="alt">
-            Aradığınız otomobili kolayca bulun. İlanları keşfedin, karşılaştırın
-            ve satıcılarla güvenle iletişime geçin.
-          </p>
-
-          <form className="arama" method="get" action="#ilanlar">
-            <label>
-              Marka
-              <select name="marka" defaultValue={marka}>
-                <option value="">Tüm markalar</option>
-                {markalar.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Model / anahtar kelime
-              <input name="q" defaultValue={q} placeholder="Örn. Corolla" />
-            </label>
-            <label>
-              Şehir
-              <select name="sehir" defaultValue={sehir}>
-                <option value="">Tüm şehirler</option>
-                {sehirler.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className="btn">Araçları bul</button>
-          </form>
-        </section>
-
-        <section className="ozellikler" id="guven">
-          <div><b>Güven odaklı</b><span>Şeffaf ilan deneyimi</span></div>
-          <div><b>Kolay keşif</b><span>Aradığınız araca hızlı ulaşın</span></div>
-          <div><b>Kurumsal vitrin</b><span>Profesyonel satıcı alanı</span></div>
-          <div><b>Favorileriniz</b><span>Beğendiklerinizi kaydedin</span></div>
-        </section>
-
-        <section className="bolum" id="ilanlar">
-          <div className="baslik">
-            <div>
-              <p className="etiket">SİZİN İÇİN SEÇTİKLERİMİZ</p>
-              <h2>
-                Öne çıkan <em>ilanlar</em>
-              </h2>
-            </div>
-            <span className="sayac">{ilanlar.length} ilan listeleniyor</span>
+      <section className="hero">
+        <div className="wrap hero-inner">
+          <div className="hero-copy">
+            <div className="eyebrow"><span/> MOTOMOTOTO'YA HOŞ GELDİNİZ</div>
+            <h1>Araç alım satımında<br/><em>güvenilir adres.</em></h1>
+            <p>Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin, karşılaştırın ve güvenle iletişime geçin.</p>
+            <div className="hero-points"><span><ShieldCheck size={16}/> Güvenli alışveriş</span><span><BadgeCheck size={16}/> Kolay ilan yönetimi</span></div>
           </div>
-
-          {error && (
-            <p className="bos">
-              İlanlar şu anda yüklenemedi. Lütfen biraz sonra tekrar deneyin.
-            </p>
-          )}
-
-          {!error && ilanlar.length === 0 && (
-            <p className="bos">
-              Aramanıza uygun ilan bulunamadı.{" "}
-              <a href="/#ilanlar">Tüm ilanları göster</a>
-            </p>
-          )}
-
-          <div className="grid">
-            {ilanlar.map((i) => (
-              <article key={i.id} className="kart">
-                <div className="foto">
-                  {i.gorsel_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={i.gorsel_url}
-                      alt={`${i.marka} ${i.model}`}
-                      loading="lazy"
-                    />
-                  )}
-                  {i.etiket && <span className="rozet">{i.etiket}</span>}
-                </div>
-                <div className="kart-ic">
-                  <small>{i.marka}</small>
-                  <h3>{i.model}</h3>
-                  <p className="ozet">
-                    {i.yil} · {sayi(i.km)} km
-                  </p>
-                  <p className="ozet">
-                    {i.yakit} · {i.vites} · {i.sehir}
-                  </p>
-                  <p className="fiyat">{sayi(i.fiyat)} ₺</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="kurumsal" id="kurumsal">
-          <div>
-            <p className="etiket">MOTOMOTOTO KURUMSAL</p>
-            <h2>
-              İşinizi büyüten <em>dijital vitrin.</em>
-            </h2>
-            <p>
-              Otomotiv profesyonelleri için markanızı öne çıkaran, ilanlarınızı
-              daha görünür kılan kurumsal çözümler.
-            </p>
-            <a className="btn" href="mailto:kurumsal@motomototo.com.tr">
-              Kurumsal çözümleri keşfedin
-            </a>
-          </div>
-        </section>
-
-        <section className="yakinda" id="ilanver">
-          <h2>İlan verme çok yakında açılıyor</h2>
-          <p>
-            Haberdar olmak için bize yazın:{" "}
-            <a href="mailto:info@motomototo.com.tr">info@motomototo.com.tr</a>
-          </p>
-        </section>
-      </main>
-
-      <footer id="yardim">
-        <div className="foot-grid">
-          <div>
-            <b>Motomototo</b>
-            <p>Türkiye&apos;nin yeni nesil otomobil pazaryeri.</p>
-          </div>
-          <div>
-            <b>Keşfet</b>
-            <a href="#ilanlar">Otomobil ilanları</a>
-            <a href="#ilanlar">SUV &amp; 4x4</a>
-            <a href="#ilanlar">Ticari araçlar</a>
-          </div>
-          <div>
-            <b>Motomototo</b>
-            <a href="#kurumsal">Hakkımızda</a>
-            <a href="#guven">Güvenli alışveriş</a>
-            <a href="mailto:info@motomototo.com.tr">İletişim</a>
-          </div>
-          <div>
-            <b>Satıcılar</b>
-            <a href="#ilanver">Ücretsiz ilan ver</a>
-            <a href="#kurumsal">Kurumsal üyelik</a>
-            <a href="mailto:info@motomototo.com.tr">Yardım merkezi</a>
+          <div className="hero-visual">
+            <div className="hero-glow"/>
+            <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=90" alt="Premium BMW otomobil"/>
+            <div className="hero-stamp"><b>DOĞRU ARAÇ</b><span>DOĞRU YERDE</span></div>
           </div>
         </div>
-        <p className="telif">© 2026 Motomototo. Tüm hakları saklıdır. · Türkiye</p>
-      </footer>
-    </>
+      </section>
+
+      <div className="wrap search-wrap">
+        <div className="search-panel">
+          <div className="search-heading"><div><b>Aracınızı hemen bulun</b><span>Size en uygun ilanları listeleyin</span></div><span className="search-type"><CarFront size={17}/> Otomobil</span></div>
+          <div className="search-fields">
+            <label className="field"><span>MARKA</span><select value={brand} onChange={(e) => setBrand(e.target.value)}>{brands.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="field"><span>MODEL / ANAHTAR KELİME</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Örn. 320i, Corolla..."/></label>
+            <label className="field"><span>ŞEHİR</span><select value={city} onChange={(e) => setCity(e.target.value)}>{["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya"].map((item) => <option key={item}>{item}</option>)}</select></label>
+            <button className="search-btn" onClick={() => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" })}><Search size={18}/> Ara</button>
+          </div>
+          <div className="search-bottom"><span><SlidersHorizontal size={14}/> Marka, model ve konuma göre arayın</span><span><b>{filtered.length}</b> örnek ilan eşleşiyor</span></div>
+        </div>
+      </div>
+
+      <section className="wrap categories" id="kategoriler">
+        <div className="section-mini-head"><div><span className="eyebrow dark">ARADIĞINIZ HER ARAÇ</span><h2>Kategorileri <em>keşfedin</em></h2></div><a className="all-link" href="#ilanlar">Tüm kategoriler <ArrowRight size={16}/></a></div>
+        <div className="category-grid">{categories.map(({ name, detail, icon: Icon }) => <a className="category-card" href="#ilanlar" key={name}><span className="category-icon"><Icon size={22}/></span><b>{name}</b><small>{detail}</small></a>)}</div>
+      </section>
+
+      <section className="wrap trust-row" id="guven">
+        <div><span className="trust-icon"><ShieldCheck/></span><span><b>Güvenli alışveriş</b><small>Şeffaf ilan deneyimi</small></span></div>
+        <div><span className="trust-icon"><Search/></span><span><b>Hızlı ve kolay</b><small>Aradığınız araca kolay ulaşın</small></span></div>
+        <div><span className="trust-icon"><Headphones/></span><span><b>7/24 destek</b><small>Her zaman yanınızdayız</small></span></div>
+        <div><span className="trust-icon"><Globe2/></span><span><b>Türkiye ve Avrupa</b><small>Geniş ilan ağı</small></span></div>
+      </section>
+
+      <section className="wrap listings" id="ilanlar">
+        <div className="section-head"><div><span className="eyebrow dark">SİZİN İÇİN SEÇTİKLERİMİZ</span><h2>Öne çıkan <em>ilanlar</em></h2><p>Özenle seçilmiş araç ilanlarını keşfedin.</p></div><a className="all-link" href="#ilanlar">Tüm ilanları gör <ArrowRight size={16}/></a></div>
+        <div className="listing-tools"><span>{filtered.length} ilan listeleniyor</span><div><button className="currency" onClick={() => setCurrency(currency === "TL" ? "EUR" : "TL")}>{currency} <ChevronDown size={14}/></button><button className="filter" onClick={() => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" })}><SlidersHorizontal size={15}/> Filtrele</button></div></div>
+        <div className="listing-layout">
+          <div className="car-grid">{filtered.map((car) => <article className="car-card" key={car.id}>
+            <div className="car-image"><img src={car.image} alt={`${car.brand} ${car.model}`}/><span className="car-tag">{car.tag}</span><button className={`fav ${favorites.includes(car.id) ? "saved" : ""}`} onClick={() => toggleFav(car.id)} aria-label="Favorilere ekle"><Heart size={18} fill={favorites.includes(car.id) ? "currentColor" : "none"}/></button></div>
+            <div className="car-info"><div className="car-brand">{car.brand}</div><h3>{car.model}</h3><div className="specs"><span><CalendarDays size={14}/>{car.year}</span><span><Gauge size={14}/>{car.km} km</span></div><div className="specs second"><span><Fuel size={14}/>{car.fuel}</span><span><MapPin size={14}/>{car.city}</span></div><div className="car-foot"><b>{displayPrice(car.price)}</b><span>{car.gear}</span></div></div>
+          </article>)}</div>
+          <aside className="seller-card" id="kurumsal"><div className="seller-kicker">MOTOMOTOTO'DA SATIŞA BAŞLAYIN</div><h3>Aracınızı kolayca <em>satın.</em></h3><p>İlanınızı birkaç adımda yayınlayın, binlerce potansiyel alıcıya ulaşın.</p><a href="#ilanver" className="seller-button">Ücretsiz ilan ver <ArrowRight size={16}/></a><div className="seller-art"><img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85" alt="Satışa hazır otomobil"/></div></aside>
+        </div>
+        {filtered.length === 0 && <div className="empty">Aramanızla eşleşen örnek ilan bulunamadı. Filtreleri değiştirebilirsiniz.</div>}
+        <p className="disclaimer">Not: Bu ekrandaki araçlar tasarım örneğidir; gerçek satılık ilan değildir. Canlı ilan sistemi bağlandığında veritabanındaki ilanlar gösterilecektir.</p>
+      </section>
+
+      <section className="bottom-cta" id="ilanver"><div className="wrap bottom-cta-inner"><div><span className="eyebrow">MOTOMOTOTO KURUMSAL</span><h2>Aracınızı doğru alıcıyla<br/><em>buluşturun.</em></h2><p>Otomotiv profesyonelleri için güçlü dijital vitrin ve kurumsal çözümler.</p></div><a href="#yardim" className="sell"><Plus size={17}/> Hemen başlayın</a></div></section>
+
+      <footer id="yardim"><div className="wrap footer-main"><div className="footer-brand"><a className="logo light" href="#"><span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span></a><p>Türkiye ve Avrupa'nın yeni nesil araç pazaryeri.</p></div><div><b>Keşfet</b><a href="#ilanlar">Otomobil ilanları</a><a href="#kategoriler">Araç kategorileri</a><a href="#ilanlar">Öne çıkan ilanlar</a></div><div><b>Motomototo</b><a href="#kurumsal">Kurumsal çözümler</a><a href="#guven">Güvenli alışveriş</a><a href="#yardim">İletişim</a></div><div><b>Satıcılar</b><a href="#ilanver">Ücretsiz ilan ver</a><a href="#kurumsal">Kurumsal üyelik</a><a href="#yardim">Yardım merkezi</a></div></div><div className="wrap footer-bottom"><span>© 2026 Motomototo. Tüm hakları saklıdır.</span><span>Türkiye · TL / EUR</span></div></footer>
+      <div className="floating-note"><span><Plus size={15}/></span> İlan verme, üyelik ve veritabanı bağlantısı sonraki aşamada etkinleştirilecek.</div>
+    </main>
   );
 }
-
-const css = `
-:root{--bg:#f6f5f2;--yuzey:#fff;--yazi:#16181d;--soluk:#5d6470;--cizgi:#e3e1dc;--vurgu:#c8321e}
-@media (prefers-color-scheme:dark){:root{--bg:#101215;--yuzey:#181b20;--yazi:#f2f2f0;--soluk:#a3a9b3;--cizgi:#2a2e35;--vurgu:#ff6a4d}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--yazi);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
-a{color:inherit}
-em{font-style:italic;color:var(--vurgu)}
-.ust-serit{display:flex;justify-content:space-between;gap:12px;padding:8px 5vw;font-size:13px;color:var(--soluk);border-bottom:1px solid var(--cizgi)}
-.ust-serit a{margin-left:16px;text-decoration:none}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 5vw;background:var(--yuzey);border-bottom:1px solid var(--cizgi);position:sticky;top:0;z-index:10}
-.logo{text-decoration:none;display:flex;flex-direction:column;line-height:1}
-.logo b{font-size:22px;letter-spacing:-.5px}
-.logo small{font-size:10px;letter-spacing:2px;color:var(--soluk);margin-top:4px}
-.nav nav{display:flex;gap:22px}
-.nav nav a{text-decoration:none;font-size:15px}
-.nav nav a:hover{color:var(--vurgu)}
-.nav-sag{display:flex;gap:10px;align-items:center}
-.btn,.btn-ince{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:0;cursor:pointer}
-.btn{background:var(--vurgu);color:#fff}
-.btn:hover{filter:brightness(1.08)}
-.btn-ince{background:transparent;color:var(--yazi)}
-.etiket{font-size:12px;letter-spacing:2px;color:var(--vurgu);font-weight:700;margin:0 0 10px}
-.hero{padding:72px 5vw 40px;max-width:1200px;margin:0 auto}
-.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.05;margin:0 0 16px;letter-spacing:-1.5px}
-.hero .alt{font-size:18px;color:var(--soluk);max-width:620px;margin:0 0 32px}
-.arama{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:14px;align-items:end;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:16px;padding:18px}
-.arama label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--soluk);letter-spacing:.5px;text-transform:uppercase}
-.arama select,.arama input{font:inherit;font-size:15px;padding:12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--bg);color:var(--yazi);text-transform:none;letter-spacing:0;font-weight:400}
-.ozellikler{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1200px;margin:0 auto;padding:16px 5vw 40px}
-.ozellikler div{padding:18px;border-left:3px solid var(--vurgu);background:var(--yuzey);border-radius:0 12px 12px 0}
-.ozellikler b{display:block}
-.ozellikler span{font-size:14px;color:var(--soluk)}
-.bolum{max-width:1200px;margin:0 auto;padding:40px 5vw}
-.baslik{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-.baslik h2,.kurumsal h2,.yakinda h2{font-size:clamp(28px,4vw,42px);margin:0;letter-spacing:-1px;line-height:1.1}
-.sayac{color:var(--soluk);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
-.kart{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.kart:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
-.foto{position:relative;aspect-ratio:4/3;background:var(--cizgi)}
-.foto img{width:100%;height:100%;object-fit:cover;display:block}
-.rozet{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:4px 10px;border-radius:999px}
-.kart-ic{padding:18px}
-.kart-ic small{color:var(--soluk);text-transform:uppercase;letter-spacing:1.5px;font-size:11px}
-.kart-ic h3{margin:2px 0 8px;font-size:20px}
-.ozet{margin:0;color:var(--soluk);font-size:14px}
-.fiyat{margin:14px 0 0;font-size:22px;font-weight:700}
-.bos{padding:40px;text-align:center;color:var(--soluk);background:var(--yuzey);border:1px dashed var(--cizgi);border-radius:16px}
-.kurumsal{margin:40px 5vw;padding:56px 5vw;background:var(--yazi);color:var(--bg);border-radius:24px}
-.kurumsal>div{max-width:640px}
-.kurumsal p{opacity:.85}
-.yakinda{text-align:center;padding:64px 5vw}
-.yakinda p{color:var(--soluk)}
-footer{background:var(--yuzey);border-top:1px solid var(--cizgi);padding:48px 5vw 24px}
-.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;max-width:1200px;margin:0 auto}
-.foot-grid b{display:block;margin-bottom:10px}
-.foot-grid a{display:block;text-decoration:none;color:var(--soluk);padding:3px 0;font-size:14px}
-.foot-grid a:hover{color:var(--vurgu)}
-.foot-grid p{color:var(--soluk);font-size:14px;margin:0}
-.telif{max-width:1200px;margin:32px auto 0;color:var(--soluk);font-size:13px;border-top:1px solid var(--cizgi);padding-top:18px}
-@media (max-width:860px){
-  .nav nav{display:none}
-  .arama{grid-template-columns:1fr}
-  .ozellikler{grid-template-columns:1fr 1fr}
-  .foot-grid{grid-template-columns:1fr 1fr}
-}
-`;
