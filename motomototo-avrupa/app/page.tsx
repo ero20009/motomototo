@@ -82,9 +82,12 @@ export default function HomePage() {
     setYukleniyor(false);
   }
 
-  async function ilanEkle(e: React.FormEvent) {
-    e.preventDefault();
+  async function ilanEkle() {
     if (!supabase) return;
+    if (!yeniIlan.baslik || !yeniIlan.marka || !yeniIlan.sehir || !yeniIlan.fiyat) {
+      alert("Lütfen Başlık, Marka, Şehir ve Fiyat alanlarını doldurun.");
+      return;
+    }
 
     setKaydediliyor(true);
     const { error } = await supabase.from("ilanlar").insert([
@@ -173,6 +176,7 @@ export default function HomePage() {
           </div>
 
           <button
+            type="button"
             onClick={() => setModalAcik(true)}
             style={styles.primaryButton}
           >
@@ -208,7 +212,7 @@ export default function HomePage() {
 
           <h3 style={styles.sidebarTitle}>Filtrele</h3>
 
-          <label style={styles.label}>Marka</label>
+          <span style={styles.label}>Marka</span>
           <input
             type="text"
             placeholder="Örn: BMW, Honda"
@@ -217,7 +221,7 @@ export default function HomePage() {
             style={styles.input}
           />
 
-          <label style={styles.label}>Şehir</label>
+          <span style={styles.label}>Şehir</span>
           <input
             type="text"
             placeholder="Örn: İstanbul, Ankara"
@@ -226,7 +230,7 @@ export default function HomePage() {
             style={styles.input}
           />
 
-          <label style={styles.label}>Fiyat Aralığı</label>
+          <span style={styles.label}>Fiyat Aralığı</span>
           <div style={styles.priceRow}>
             <input
               type="number"
@@ -245,6 +249,7 @@ export default function HomePage() {
           </div>
 
           <button
+            type="button"
             onClick={() => {
               setAramaKelimesi("");
               setSeciliKategori("Tümü");
@@ -320,11 +325,4 @@ export default function HomePage() {
         <div style={styles.modalOverlay}>
           <div style={styles.modalBox}>
             <div style={styles.modalHeader}>
-              <h3 style={{ margin: 0 }}>Yeni Vasıta İlanı Ver</h3>
-              <button
-                onClick={() => setModalAcik(false)}
-                style={styles.closeBtn}
-              >
-                ✕
-              </button>
 
