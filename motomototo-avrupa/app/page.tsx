@@ -82,7 +82,20 @@ export default function HomePage() {
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" onClick={() => setKategori("Favoriler")} style={{ background: "#1e293b", color: "#fff", border: "1px solid #334155", padding: "10px 14px", borderRadius: 8, cursor: "pointer" }}>★ Favoriler ({fav.length})</button>
             <button type="button" onClick={() => setModal(true)} style={{ background: "#2563eb", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 8, fontWeight: 700, cursor: "pointer" }}>+ Ücretsiz İlan Ver</button>
-          </div>
+          </div>      {/* 1. BURADAKİ GÜVEN ŞERİDİNİN BİTİŞİ (Yaklaşık 84. satır) */}
+      <div style={{ background: "#fff", borderBottom: "1px solid #e2e8f0", padding: "8px 20px", fontSize: 12, color: "#475569" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <span>✓ Hızlı ve Ücretsiz İlan Yayınlama</span>
+          <span>✓ Şeffaf Araç ve Fiyat Karşılaştırma</span>
+          <span>✓ Doğrudan Satıcıyla İletişim</span>
+        </div>
+      </div>
+
+      {/* 👉 2. HAREKETLİ ARAÇ BANNER KODUNU TAM BURAYA (İKİSİNİN ARASINA) YAPIŞTIRIN 👈 */}
+
+      {/* 3. ANA İÇERİK BAŞLANGICI (Yaklaşık 86. satır) */}
+      <main style={{ maxWidth: 1200, margin: "24px auto", padding: "0 20px", display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
+
         </div>
       </header>
 
