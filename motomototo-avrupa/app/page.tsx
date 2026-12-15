@@ -53,8 +53,6 @@ export default function HomePage() {
       getir();
     }
   }
-  const [siralama, setSiralama] = useState("yeni");
-
   const liste = ilanlar
     .filter((i) => (!arama || [i.baslik, i.marka, i.model, i.sehir].some((x) => x?.toLowerCase().includes(arama.toLowerCase())))
       && (kategori === "Tümü" || (kategori === "Favoriler" ? fav.includes(i.id) : i.kategori === kategori))
