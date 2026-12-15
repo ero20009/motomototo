@@ -1,140 +1,28 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+'use client';
 
-const sb = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
-  : null;
+import { useMemo, useState } from "react";
+import { Search, MapPin, ChevronDown, Heart, SlidersHorizontal, ShieldCheck, CarFront, Menu, ArrowRight, BadgeCheck, Gauge, CalendarDays, Fuel, Plus } from "lucide-react";
 
-export default function HomePage() {
-  const [ilanlar, setIlanlar] = useState<any[]>([]);
-  const [yukleniyor, setYukleniyor] = useState(true);
-  const [hata, setHata] = useState("");
-  const [arama, setArama] = useState("");
-  const [kategori, setKategori] = useState("Tümü");
-  const [marka, setMarka] = useState("");
-  const [sehir, setSehir] = useState("");
-  const [siralama, setSiralama] = useState("yeni");
-  const [fav, setFav] = useState<any[]>([]);
-  const [modal, setModal] = useState(false);
-  const [detay, setDetay] = useState<any>(null);
-  const [kayit, setKayit] = useState(false);
-  const [yeni, setYeni] = useState({ baslik: "", marka: "", model: "", yil: 2023, km: 0, fiyat: 0, sehir: "", kategori: "Otomobil", resim_url: "", aciklama: "" });
+const cars = [
+  { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=85", tag: "Öne çıkan" },
+  { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1000&q=85", tag: "Yeni ilan" },
+  { id: 3, brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1000&q=85", tag: "Fiyatı düştü" },
+  { id: 4, brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=85", tag: "Yeni ilan" },
+  { id: 5, brand: "Volvo", model: "XC60 B4", year: 2022, km: "35.000", fuel: "Dizel", gear: "Otomatik", city: "Antalya", price: "3.150.000", image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1000&q=85", tag: "Kurumsal" },
+  { id: 6, brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "1.675.000", image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1000&q=85", tag: "Öne çıkan" },
+];
 
-  useEffect(() => {
-    getir();
-    const f = localStorage.getItem("mm_fav");
-    if (f) setFav(JSON.parse(f));
-  }, []);
+const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota"];
 
-  async function getir() {
-    setYukleniyor(true);
-    setHata("");
-    if (!sb) {
-      setHata("Supabase bağlantısı bekleniyor (Vercel Environment Variables kontrol edilmeli).");
-      setYukleniyor(false);
-      return;
-    }
-    const { data, error } = await sb.from("ilanlar").select("*").order("created_at", { ascending: false });
-    if (error) setHata("Veri hatası: " + error.message);
-    else setIlanlar(data || []);
-    setYukleniyor(false);
-  }
-
-  async function ekle() {
-    if (!sb || !yeni.baslik || !yeni.marka || !yeni.sehir || !yeni.fiyat) return alert("Başlık, Marka, Şehir ve Fiyat zorunludur.");
-    setKayit(true);
-    const { error } = await sb.from("ilanlar").insert([{ ...yeni, yil: Number(yeni.yil), km: Number(yeni.km), fiyat: Number(yeni.fiyat) }]);
-    setKayit(false);
-    if (error) alert("Hata: " + error.message);
-    else {
-      setModal(false);
-      setYeni({ baslik: "", marka: "", model: "", yil: 2023, km: 0, fiyat: 0, sehir: "", kategori: "Otomobil", resim_url: "", aciklama: "" });
-      getir();
-    }
-  }
-
-  function favToggle(id: any, e: React.MouseEvent) {
-    e.stopPropagation();
-    const g = fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id];
-    setFav(g);
-    localStorage.setItem("mm_fav", JSON.stringify(g));
-  }
-
-  const liste = ilanlar
-    .filter((i) => (!arama || [i.baslik, i.marka, i.model, i.sehir].some((x) => x?.toLowerCase().includes(arama.toLowerCase())))
-      && (kategori === "Tümü" || (kategori === "Favoriler" ? fav.includes(i.id) : i.kategori === kategori))
-      && (!marka || i.marka?.toLowerCase().includes(marka.toLowerCase()))
-      && (!sehir || i.sehir?.toLowerCase().includes(sehir.toLowerCase())))
-    .sort((a, b) => (siralama === "artan" ? a.fiyat - b.fiyat : siralama === "azalan" ? b.fiyat - a.fiyat : 0));
-
-  const inp: React.CSSProperties = { width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", marginBottom: "10px", boxSizing: "border-box" };
-
-  return (
-    <div style={{ minHeight: "100vh", background: "#f1f5f9", fontFamily: "system-ui, sans-serif", color: "#0f172a" }}>
-      <header style={{ background: "#0f172a", color: "#fff", padding: "14px 20px", position: "sticky", top: 0, zIndex: 30 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => setKategori("Tümü")}>
-            <span style={{ background: "#facc15", color: "#0f172a", fontWeight: 900, fontSize: 20, padding: "6px 12px", borderRadius: 8 }}>motomototo</span>
-            <span style={{ fontSize: 13, color: "#94a3b8" }}>Kurumsal Vasıta Pazaryeri</span>
-          </div>
-          <input placeholder="Marka, model, şehir veya ilan ara..." value={arama} onChange={(e) => setArama(e.target.value)} style={{ flex: 1, minWidth: 200, maxWidth: 420, padding: "10px 14px", borderRadius: 8, border: "none", background: "#1e293b", color: "#fff" }} />
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" onClick={() => setKategori("Favoriler")} style={{ background: "#1e293b", color: "#fff", border: "1px solid #334155", padding: "10px 14px", borderRadius: 8, cursor: "pointer" }}>★ Favoriler ({fav.length})</button>
-            <button type="button" onClick={() => setModal(true)} style={{ background: "#2563eb", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 8, fontWeight: 700, cursor: "pointer" }}>+ Ücretsiz İlan Ver</button>
-          </div>
-        </div>
-      </header>
-
-      <div style={{ background: "#fff", borderBottom: "1px solid #e2e8f0", padding: "8px 20px", fontSize: 12, color: "#475569" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-          <span>✓ Hızlı ve Ücretsiz İlan Yayınlama</span>
-          <span>✓ Şeffaf Araç ve Fiyat Karşılaştırma</span>
-          <span>✓ Doğrudan Satıcıyla İletişim</span>
-        </div>
-      </div>
-
-      <main style={{ maxWidth: 1200, margin: "24px auto", padding: "0 20px", display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <aside style={{ width: 250, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16 }}>
-          <h3 style={{ margin: "0 0 10px", fontSize: 15 }}>Kategoriler</h3>
-          {["Tümü", "Otomobil", "Motosiklet", "SUV & Pick-up", "Ticari"].map((k) => (
-            <div key={k} onClick={() => setKategori(k)} style={{ padding: "9px 12px", borderRadius: 8, cursor: "pointer", marginBottom: 4, background: kategori === k ? "#eff6ff" : "transparent", color: kategori === k ? "#1d4ed8" : "#334155", fontWeight: kategori === k ? 700 : 500, fontSize: 14 }}>{k}</div>
-          ))}
-          <hr style={{ border: "none", borderTop: "1px solid #e2e8f0", margin: "14px 0" }} />
-          <input placeholder="Marka (BMW, Honda...)" value={marka} onChange={(e) => setMarka(e.target.value)} style={inp} />
-          <input placeholder="Şehir (Ankara, İstanbul...)" value={sehir} onChange={(e) => setSehir(e.target.value)} style={inp} />
-          <button type="button" onClick={() => { setArama(""); setKategori("Tümü"); setMarka(""); setSehir(""); }} style={{ width: "100%", padding: 9, borderRadius: 8, border: "1px solid #cbd5e1", background: "#f8fafc", fontWeight: 600, cursor: "pointer" }}>Filtreleri Sıfırla</button>
-        </aside>
-
-        <section style={{ flex: 1, minWidth: 280 }}>
-          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: "14px 16px", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <div><strong>{kategori} Vitrin İlanları</strong> <span style={{ fontSize: 13, color: "#64748b" }}>({liste.length} ilan)</span></div>
-            <select value={siralama} onChange={(e) => setSiralama(e.target.value)} style={{ padding: 8, borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}>
-              <option value="yeni">En Yeniler</option>
-              <option value="artan">Fiyat: Düşükten Yükseğe</option>
-              <option value="azalan">Fiyat: Yüksekten Düşüğe</option>
-            </select>
-          </div>
-
-          {hata && <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: 14, borderRadius: 10, marginBottom: 16 }}>{hata}</div>}
-          {yukleniyor ? (
-            <div style={{ background: "#fff", padding: 40, borderRadius: 12, textAlign: "center", color: "#64748b" }}>İlanlar yükleniyor...</div>
-          ) : liste.length === 0 ? (
-            <div style={{ background: "#fff", padding: 40, borderRadius: 12, textAlign: "center", border: "1px solid #e2e8f0" }}>
-              <h4 style={{ margin: "0 0 8px" }}>Henüz bu kriterde ilan bulunmuyor</h4>
-              <button type="button" onClick={() => setModal(true)} style={{ background: "#2563eb", color: "#fff", border: "none", padding: "10px 18px", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>+ İlk İlanı Ekle</button>
-            </div>
-          ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 16 }}>
-              {liste.map((i) => (
-                <div key={i.id} onClick={() => setDetay(i)} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden", cursor: "pointer", position: "relative" }}>
-                  <button type="button" onClick={(e) => favToggle(i.id, e)} style={{ position: "absolute", top: 10, right: 10, background: "#fff", border: "none", borderRadius: "50%", width: 30, height: 30, cursor: "pointer", color: fav.includes(i.id) ? "#eab308" : "#94a3b8" }}>★</button>
-                  <div style={{ height: 150, background: "#e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, color: "#64748b" }}>
-                    {i.resim_url ? <img src={i.resim_url} alt={i.baslik} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : i.marka}
-                  </div>
-                  <div style={{ padding: 14 }}>
-                    <div style={{ fontSize: 12, color: "#64748b" }}>{i.kategori || "Otomobil"} • {i.sehir}</div>
-                    <h4 style={{ margin: "6px 0", fontSize: 15 }}>{i.baslik}</h4>
-                    <div style={{ fontSize: 13, color: "#475569", marginBottom: 10 }}>{i.marka} {i.model} {i.yil ? `• ${i.yil}` : ""}</div>
-                    <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: 8, fontSize: 16, fontWeight: 800, color: "#1d4ed8" }}>{Number(i.fiyat).toLocaleString("tr-TR")} TL</div>
-
+export default function Home() {
+  const [brand, setBrand] = useState("Tüm markalar");
+  const [city, setCity] = useState("Tüm şehirler");
+  const [query, setQuery] = useState("");
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const [currency, setCurrency] = useState("TL");
+  const filtered = useMemo(() => cars.filter(c =>
+    (brand === "Tüm markalar" || c.brand === brand) &&
+    (city === "Tüm şehirler" || c.city === city) &&
+    (`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase()))
+  ), [brand, city, query]);
+  const toggleFav = (id: number) => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
