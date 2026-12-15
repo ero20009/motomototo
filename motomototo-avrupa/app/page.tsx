@@ -1,4 +1,4 @@
-import { supabase, type Ilan } from "../../lib/supabase";
+import { supabase, type Ilan } from "../lib/supabase";
 
 export const dynamic = "force-dynamic";
 
