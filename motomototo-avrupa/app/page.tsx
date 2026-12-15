@@ -1,152 +1,331 @@
-// Bu dosya artık bir SUNUCU bileşenidir ('use client' yok):
-// statik bölümler tarayıcıya JavaScript olarak gönderilmez.
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, BadgeCheck, ChevronDown, Heart, Menu, Plus, Search, ShieldCheck } from "lucide-react";
-import { ExplorerProvider } from "./components/ExplorerProvider";
-import SearchPanel from "./components/SearchPanel";
-import Listings from "./components/Listings";
+"use client";
 
-export default function Home() {
+import React, { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const supabase =
+  supabaseUrl && supabaseAnonKey
+    ? createClient(supabaseUrl, supabaseAnonKey)
+    : null;
+
+interface Ilan {
+  id: number | string;
+  baslik: string;
+  marka: string;
+  model?: string;
+  yil?: number;
+  km?: number;
+  fiyat: number;
+  para_birimi?: string;
+  sehir: string;
+  kategori?: string;
+  aciklama?: string;
+  resim_url?: string;
+  created_at?: string;
+}
+
+export default function HomePage() {
+  const [ilanlar, setIlanlar] = useState<Ilan[]>([]);
+  const [yukleniyor, setYukleniyor] = useState<boolean>(true);
+  const [hata, setHata] = useState<string>("");
+
+  // Arama & Filtreleme State'leri
+  const [aramaKelimesi, setAramaKelimesi] = useState<string>("");
+  const [seciliKategori, setSeciliKategori] = useState<string>("Tümü");
+  const [seciliMarka, setSeciliMarka] = useState<string>("");
+  const [seciliSehir, setSeciliSehir] = useState<string>("");
+  const [minFiyat, setMinFiyat] = useState<string>("");
+  const [maxFiyat, setMaxFiyat] = useState<string>("");
+
+  // İlan Ekleme Modal State'i
+  const [modalAcik, setModalAcik] = useState<boolean>(false);
+  const [yeniIlan, setYeniIlan] = useState({
+    baslik: "",
+    marka: "",
+    model: "",
+    yil: new Date().getFullYear(),
+    km: 0,
+    fiyat: 0,
+    sehir: "",
+    kategori: "Otomobil",
+    aciklama: "",
+  });
+  const [kaydediliyor, setKaydediliyor] = useState<boolean>(false);
+
+  // Detay Modal State'i
+  const [seciliIlan, setSeciliIlan] = useState<Ilan | null>(null);
+
+  useEffect(() => {
+    ilanlariGetir();
+  }, []);
+
+  async function ilanlariGetir() {
+    setYukleniyor(true);
+    setHata("");
+
+    if (!supabase) {
+      setHata(
+        "Supabase bağlantı bilgileri (NEXT_PUBLIC_SUPABASE_URL / ANON_KEY) Vercel ortam değişkenlerinde tanımlı değil."
+      );
+      setYukleniyor(false);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("ilanlar")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setHata("İlanlar yüklenirken bir hata oluştu: " + error.message);
+    } else {
+      setIlanlar(data || []);
+    }
+    setYukleniyor(false);
+  }
+
+  async function ilanEkle(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase) return;
+
+    setKaydediliyor(true);
+    const { error } = await supabase.from("ilanlar").insert([
+      {
+        baslik: yeniIlan.baslik,
+        marka: yeniIlan.marka,
+        model: yeniIlan.model,
+        yil: Number(yeniIlan.yil),
+        km: Number(yeniIlan.km),
+        fiyat: Number(yeniIlan.fiyat),
+        sehir: yeniIlan.sehir,
+        kategori: yeniIlan.kategori,
+        aciklama: yeniIlan.aciklama,
+      },
+    ]);
+
+    setKaydediliyor(false);
+
+    if (error) {
+      alert("İlan eklenemedi: " + error.message);
+    } else {
+      setModalAcik(false);
+      setYeniIlan({
+        baslik: "",
+        marka: "",
+        model: "",
+        yil: new Date().getFullYear(),
+        km: 0,
+        fiyat: 0,
+        sehir: "",
+        kategori: "Otomobil",
+        aciklama: "",
+      });
+      ilanlariGetir();
+    }
+  }
+
+  // Filtrelenmiş İlanlar
+  const filtrelenmisIlanlar = ilanlar.filter((ilan) => {
+    const kelimeUyumu =
+      !aramaKelimesi ||
+      ilan.baslik?.toLowerCase().includes(aramaKelimesi.toLowerCase()) ||
+      ilan.marka?.toLowerCase().includes(aramaKelimesi.toLowerCase()) ||
+      ilan.model?.toLowerCase().includes(aramaKelimesi.toLowerCase());
+
+    const kategoriUyumu =
+      seciliKategori === "Tümü" || ilan.kategori === seciliKategori;
+
+    const markaUyumu =
+      !seciliMarka ||
+      ilan.marka?.toLowerCase().includes(seciliMarka.toLowerCase());
+
+    const sehirUyumu =
+      !seciliSehir ||
+      ilan.sehir?.toLowerCase().includes(seciliSehir.toLowerCase());
+
+    const minUyumu = !minFiyat || Number(ilan.fiyat) >= Number(minFiyat);
+    const maxUyumu = !maxFiyat || Number(ilan.fiyat) <= Number(maxFiyat);
+
+    return (
+      kelimeUyumu &&
+      kategoriUyumu &&
+      markaUyumu &&
+      sehirUyumu &&
+      minUyumu &&
+      maxUyumu
+    );
+  });
+
   return (
-    <>
-      <div className="topline">
-        <div className="wrap topline-inner">
-          <span>Türkiye’nin araç ilan platformu</span>
-          <div>
-            <a href="#guven">Güvenli alışveriş</a>
-            <a href="#yardim">Yardım</a>
-            <span>TR <ChevronDown size={12} aria-hidden /></span>
+    <div style={styles.page}>
+      {/* ÜST MENÜ (HEADER) */}
+      <header style={styles.header}>
+        <div style={styles.headerContainer}>
+          <div style={styles.logoArea}>
+            <span style={styles.logoBadge}>motomototo</span>
+            <span style={styles.logoSub}>Vasıta İlan Platformu</span>
           </div>
-        </div>
-      </div>
 
-      <header className="header">
-        <div className="wrap nav">
-          <Link className="logo" href="/" aria-label="Motomototo ana sayfa">
-            <span className="logo-mark">M</span>
-            <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
-          </Link>
-          <nav aria-label="Ana menü">
-            <a className="active" href="#ilanlar">Araç bul</a>
-            <a href="#ilanlar">Vitrin ilanları</a>
-            <a href="#kurumsal">Kurumsal</a>
-            <a href="#guven">Nasıl çalışır?</a>
-          </nav>
-          <div className="nav-actions">
-            <button type="button" className="login">Giriş yap</button>
-            <a className="sell" href="#ilanver"><Plus size={17} aria-hidden /> Ücretsiz ilan ver</a>
-            <button type="button" className="mobile-menu" aria-label="Menüyü aç"><Menu aria-hidden /></button>
+          <div style={styles.searchBarTop}>
+            <input
+              type="text"
+              placeholder="Kelime, marka veya model ara..."
+              value={aramaKelimesi}
+              onChange={(e) => setAramaKelimesi(e.target.value)}
+              style={styles.searchInputTop}
+            />
           </div>
+
+          <button
+            onClick={() => setModalAcik(true)}
+            style={styles.primaryButton}
+          >
+            + Ücretsiz İlan Ver
+          </button>
         </div>
       </header>
 
-      <main id="icerik">
-        <ExplorerProvider>
-          <section className="hero">
-            <div className="hero-bg" />
-            <div className="wrap hero-content">
-              <div className="eyebrow"><span /> YENİ NESİL ARAÇ İLAN PLATFORMU</div>
-              <h1>Doğru araç,<br /><em>doğru yerde.</em></h1>
-              <p>
-                Türkiye genelindeki araç ilanlarını tek platformda inceleyin, karşılaştırın
-                ve satıcılarla güvenle iletişime geçin.
-              </p>
-              <div className="hero-note"><ShieldCheck size={17} aria-hidden /> Şeffaf ilan. Kolay arama. Güvenli iletişim.</div>
-            </div>
-            <div className="wrap search-wrap">
-              <SearchPanel />
-            </div>
-          </section>
+      {/* ANA İÇERİK */}
+      <main style={styles.mainContainer}>
+        {/* SOL FİLTRE PANELİ */}
+        <aside style={styles.sidebar}>
+          <h3 style={styles.sidebarTitle}>Kategoriler</h3>
+          <ul style={styles.categoryList}>
+            {["Tümü", "Otomobil", "Motosiklet", "SUV & Pick-up", "Ticari"].map(
+              (kat) => (
+                <li
+                  key={kat}
+                  onClick={() => setSeciliKategori(kat)}
+                  style={{
+                    ...styles.categoryItem,
+                    backgroundColor:
+                      seciliKategori === kat ? "#eef4ff" : "transparent",
+                    color: seciliKategori === kat ? "#1d4ed8" : "#334155",
+                    fontWeight: seciliKategori === kat ? 600 : 400,
+                  }}
+                >
+                  {kat}
+                </li>
+              )
+            )}
+          </ul>
 
-          <section className="wrap trust-row" id="guven" aria-label="Neden Motomototo">
-            <div>
-              <span className="trust-icon"><ShieldCheck aria-hidden /></span>
-              <span><b>Şeffaf ilanlar</b><small>Fiyat, kilometre ve araç bilgileri net</small></span>
-            </div>
-            <div>
-              <span className="trust-icon"><Search aria-hidden /></span>
-              <span><b>Hızlı arama</b><small>Marka, model ve şehre göre filtreleyin</small></span>
-            </div>
-            <div>
-              <span className="trust-icon"><BadgeCheck aria-hidden /></span>
-              <span><b>Kurumsal vitrin</b><small>Galeriler için profesyonel mağaza sayfası</small></span>
-            </div>
-            <div>
-              <span className="trust-icon"><Heart aria-hidden /></span>
-              <span><b>Favori listesi</b><small>Beğendiğiniz ilanları kaydedin</small></span>
-            </div>
-          </section>
+          <hr style={styles.divider} />
 
-          <Listings />
-        </ExplorerProvider>
+          <h3 style={styles.sidebarTitle}>Filtrele</h3>
 
-        <section className="dealer" id="kurumsal">
-          <div className="wrap dealer-inner">
-            <div>
-              <div className="eyebrow">MOTOMOTOTO KURUMSAL</div>
-              <h2>Galeriniz için<br /><em>dijital vitrin.</em></h2>
-              <p>
-                Otomotiv profesyonelleri için markanızı öne çıkaran ve ilanlarınızın
-                görünürlüğünü artıran kurumsal çözümler sunuyoruz.
-              </p>
-              <a href="#ilanver" className="dealer-link">Kurumsal çözümleri inceleyin <ArrowRight size={16} aria-hidden /></a>
-            </div>
-            <div className="dealer-art">
-              <div className="dealer-stat"><strong>360°</strong><span>Markanıza özel mağaza sayfası</span></div>
-              <div className="dealer-car">
-                <Image
-                  src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80"
-                  alt="Kurumsal vitrin için premium otomobil"
-                  width={1100}
-                  height={800}
-                  sizes="(min-width: 900px) 550px, 100vw"
-                />
-              </div>
-            </div>
+          <label style={styles.label}>Marka</label>
+          <input
+            type="text"
+            placeholder="Örn: BMW, Honda"
+            value={seciliMarka}
+            onChange={(e) => setSeciliMarka(e.target.value)}
+            style={styles.input}
+          />
+
+          <label style={styles.label}>Şehir</label>
+          <input
+            type="text"
+            placeholder="Örn: İstanbul, Ankara"
+            value={seciliSehir}
+            onChange={(e) => setSeciliSehir(e.target.value)}
+            style={styles.input}
+          />
+
+          <label style={styles.label}>Fiyat Aralığı</label>
+          <div style={styles.priceRow}>
+            <input
+              type="number"
+              placeholder="Min"
+              value={minFiyat}
+              onChange={(e) => setMinFiyat(e.target.value)}
+              style={styles.inputHalf}
+            />
+            <input
+              type="number"
+              placeholder="Max"
+              value={maxFiyat}
+              onChange={(e) => setMaxFiyat(e.target.value)}
+              style={styles.inputHalf}
+            />
           </div>
+
+          <button
+            onClick={() => {
+              setAramaKelimesi("");
+              setSeciliKategori("Tümü");
+              setSeciliMarka("");
+              setSeciliSehir("");
+              setMinFiyat("");
+              setMaxFiyat("");
+            }}
+            style={styles.resetButton}
+          >
+            Filtreleri Temizle
+          </button>
+        </aside>
+
+        {/* SAĞ İLAN LİSTESİ */}
+        <section style={styles.contentArea}>
+          <div style={styles.listHeader}>
+            <h2 style={styles.listTitle}>
+              Vitrin İlanları ({filtrelenmisIlanlar.length})
+            </h2>
+          </div>
+
+          {hata && <div style={styles.errorBox}>{hata}</div>}
+
+          {yukleniyor ? (
+            <div style={styles.infoBox}>İlanlar yükleniyor...</div>
+          ) : filtrelenmisIlanlar.length === 0 ? (
+            <div style={styles.infoBox}>
+              Aradığınız kriterlere uygun ilan bulunamadı. İlk ilanı siz
+              ekleyebilirsiniz.
+            </div>
+          ) : (
+            <div style={styles.grid}>
+              {filtrelenmisIlanlar.map((ilan) => (
+                <div
+                  key={ilan.id}
+                  onClick={() => setSeciliIlan(ilan)}
+                  style={styles.card}
+                >
+                  <div style={styles.cardImagePlaceholder}>
+                    {ilan.resim_url ? (
+                      <img
+                        src={ilan.resim_url}
+                        alt={ilan.baslik}
+                        style={styles.cardImage}
+                      />
+                    ) : (
+                      <span>{ilan.marka || "Vasıta"}</span>
+                    )}
+                  </div>
+                  <div style={styles.cardBody}>
+                    <span style={styles.cardCategory}>
+                      {ilan.kategori || "Otomobil"} • {ilan.sehir}
+                    </span>
+                    <h4 style={styles.cardTitle}>{ilan.baslik}</h4>
+                    <p style={styles.cardMeta}>
+                      {ilan.marka} {ilan.model}{" "}
+                      {ilan.yil ? `• ${ilan.yil}` : ""}{" "}
+                      {ilan.km ? `• ${ilan.km.toLocaleString("tr-TR")} km` : ""}
+                    </p>
+                    <div style={styles.cardPrice}>
+                      {Number(ilan.fiyat).toLocaleString("tr-TR")}{" "}
+                      {ilan.para_birimi || "TL"}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
 
-      <footer id="yardim">
-        <div className="wrap footer-main">
-          <div className="footer-brand">
-            <Link className="logo light" href="/" aria-label="Motomototo ana sayfa">
-              <span className="logo-mark">M</span>
-              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
-            </Link>
-            <p>Türkiye’nin yeni nesil araç ilan platformu.</p>
-          </div>
-          <div>
-            <b>Keşfet</b>
-            <a href="#ilanlar">Otomobil ilanları</a>
-            <a href="#ilanlar">SUV &amp; 4x4</a>
-            <a href="#ilanlar">Ticari araçlar</a>
-          </div>
-          <div>
-            <b>Motomototo</b>
-            <a href="#kurumsal">Hakkımızda</a>
-            <a href="#guven">Güvenli alışveriş</a>
-            <a href="#yardim">İletişim</a>
-          </div>
-          <div>
-            <b>Satıcılar</b>
-            <a href="#ilanver">Ücretsiz ilan ver</a>
-            <a href="#kurumsal">Kurumsal üyelik</a>
-            <a href="#yardim">Yardım merkezi</a>
-          </div>
-        </div>
-        <div className="wrap footer-bottom">
-          <span>© 2026 Motomototo. Tüm hakları saklıdır.</span>
-          <span>Türkiye · TL / EUR</span>
-        </div>
-      </footer>
-
-      <div id="ilanver" className="floating-note">
-        <span><Plus size={16} aria-hidden /></span> İlan verme ve üyelik özellikleri çok yakında hizmetinizde.
-      </div>
-    </>
-  );
-}
-
-
+      {/* İLAN VERME MODALI */}
+      {modalAcik && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalBox}>
