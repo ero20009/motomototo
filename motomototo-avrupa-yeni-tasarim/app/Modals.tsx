@@ -113,3 +113,22 @@ export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClos
       h("div", { style: { background: "#fff", borderRadius: 16, padding: 28, boxShadow: "0 4px 20px rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between" } },
         h("div", null,
           h("span", { style: { background: "#dbeafe", color: "#1d4ed8", padding: "4px 12px", borderRadius: 20, fontSize: 12, fontWeight: "bold" } }, car.tag || "Onaylı İlan"),
+          h("h1", { style: { fontSize: 28, marginTop: 12, marginBottom: 4 } }, `${car.brand} ${car.model}`),
+          h("div", { style: { fontSize: 30, fontWeight: "bold", color: "#1d4ed8", marginBottom: 24 } }, `${car.price} ₺`),
+          h("div", { style: { display: "flex", flexDirection: "column", gap: 12, borderTop: "1px solid #e2e8f0", paddingTop: 16, fontSize: 15 } },
+            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Marka"), h("b", null, car.brand)),
+            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Model"), h("b", null, car.model)),
+            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Yıl / KM"), h("b", null, `${car.year} · ${car.km} km`)),
+            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Yakıt / Vites"), h("b", null, `${car.fuel} · ${car.gear}`)),
+            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Konum"), h("b", null, car.city)),
+            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8 } }, h("span", { style: { color: "#64748b" } }, "Satıcı Telefon"), h("b", { style: { color: "#059669" } }, car.phone || "Belirtilmemiş"))
+          )
+        ),
+        h("div", { style: { marginTop: 24, display: "flex", flexDirection: "column", gap: 10 } },
+          car.phone && h("a", { href: `tel:${car.phone}`, className: "sell", style: { justifyContent: "center", padding: 14, fontSize: 16, textDecoration: "none" } }, `Hemen Ara: ${car.phone}`),
+          h("button", { onClick: onClose, style: { padding: 12, background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, cursor: "pointer", fontWeight: "bold" } }, "Listeye Geri Dön")
+        )
+      )
+    )
+  );
+}
