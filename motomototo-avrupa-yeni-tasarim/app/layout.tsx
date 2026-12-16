@@ -4,11 +4,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://motomototo.com.tr"),
   title: {
-    default: "Motomototo | Türkiye ve Avrupa İkinci El & Sıfır Araç İlanları",
+    default: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
     template: "%s | Motomototo",
   },
   description:
-    "Türkiye ve Avrupa'dan binlerce onaylı otomobil, motosiklet, ticari araç ve karavan ilanını keşfedin. Güvenli alışveriş ve ücretsiz ilan verme avantajıyla aracınızı hemen alın veya satın.",
+    "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.",
   alternates: {
     canonical: "/",
     languages: {
@@ -29,9 +29,9 @@ export const metadata: Metadata = {
     locale: "tr_TR",
     url: "https://motomototo.com.tr",
     siteName: "Motomototo",
-    title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım Pazaryeri",
+    title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
     description:
-      "Türkiye ve Avrupa'dan binlerce onaylı otomobil, motosiklet, ticari araç ve karavan ilanını keşfedin. Güvenli alışveriş ve ücretsiz ilan verme avantajıyla aracınızı kolayca alın veya satın.",
+      "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.",
     images: [
       {
         url: "/og-banner.jpg",
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım Pazaryeri",
+    title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
     description:
-      "Türkiye ve Avrupa'dan binlerce onaylı araç ilanını keşfedin. Güvenli alışveriş ve ücretsiz ilan verme avantajıyla aracınızı alın veya satın.",
+      "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.",
     images: ["/og-banner.jpg"],
   },
 };
