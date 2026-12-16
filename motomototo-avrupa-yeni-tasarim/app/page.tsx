@@ -54,7 +54,6 @@ export default function Home() {
   const [favorites, setFavorites] = useState<(number | string)[]>([]);
   const [currency, setCurrency] = useState("TL");
 
-  // Üyelik (Auth) State
   const [user, setUser] = useState<any>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
@@ -62,7 +61,6 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [authMessage, setAuthMessage] = useState("");
 
-  // İlan Verme Modal State
   const [showPostModal, setShowPostModal] = useState(false);
   const [newCar, setNewCar] = useState({
     brand: "BMW",
@@ -77,7 +75,6 @@ export default function Home() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  // Veritabanından ilanları ve oturumu çekme
   useEffect(() => {
     if (!supabase) return;
 
@@ -182,23 +179,40 @@ export default function Home() {
       <div className="topline">
         <div className="wrap topline-inner">
           <span>Türkiye ve Avrupa'da araç alım satımının yeni adresi</span>
-          <div><a href="#guven">Güvenli alışveriş</a><a href="#yardim">Yardım merkezi</a><span><Globe2 size={13}/> TR <ChevronDown size={12}/></span></div>
+          <div>
+            <a href="#guven">Güvenli alışveriş</a>
+            <a href="#yardim">Yardım merkezi</a>
+            <span><Globe2 size={13}/> TR <ChevronDown size={12}/></span>
+          </div>
         </div>
       </div>
 
       <header className="header">
         <div className="wrap nav">
           <a className="logo" href="#" aria-label="Motomototo ana sayfa">
-            <span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+            <span className="logo-mark">M</span>
+            <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
           </a>
-          <nav><a className="active" href="#">Ana sayfa</a><a href="#ilanlar">Tüm ilanlar</a><a href="#kategoriler">Kategoriler</a><a href="#kurumsal">Kurumsal</a><a href="#yardim">İletişim</a></nav>
+          <nav>
+            <a className="active" href="#">Ana sayfa</a>
+            <a href="#ilanlar">Tüm ilanlar</a>
+            <a href="#kategoriler">Kategoriler</a>
+            <a href="#kurumsal">Kurumsal</a>
+            <a href="#yardim">İletişim</a>
+          </nav>
           <div className="nav-actions">
             {user ? (
-              <button className="login" onClick={handleLogout} title={user.email}><LogOut size={15}/> Çıkış ({user.email?.split("@")[0]})</button>
+              <button className="login" onClick={handleLogout} title={user.email}>
+                <LogOut size={15}/> Çıkış ({user.email?.split("@")[0]})
+              </button>
             ) : (
-              <button className="login" onClick={() => setShowAuthModal(true)}><User size={15}/> Giriş yap</button>
+              <button className="login" onClick={() => setShowAuthModal(true)}>
+                <User size={15}/> Giriş yap
+              </button>
             )}
-            <button className="sell" onClick={() => setShowPostModal(true)}><Plus size={17}/> İlan ver</button>
+            <button className="sell" onClick={() => setShowPostModal(true)}>
+              <Plus size={17}/> İlan ver
+            </button>
             <button className="mobile-menu" aria-label="Menü"><Menu/></button>
           </div>
         </div>
@@ -210,7 +224,10 @@ export default function Home() {
             <div className="eyebrow"><span/> MOTOMOTOTO'YA HOŞ GELDİNİZ</div>
             <h1>Araç alım satımında<br/><em>güvenilir adres.</em></h1>
             <p>Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin, karşılaştırın ve güvenle iletişime geçin.</p>
-            <div className="hero-points"><span><ShieldCheck size={16}/> Güvenli alışveriş</span><span><BadgeCheck size={16}/> Kolay ilan yönetimi</span></div>
+            <div className="hero-points">
+              <span><ShieldCheck size={16}/> Güvenli alışveriş</span>
+              <span><BadgeCheck size={16}/> Kolay ilan yönetimi</span>
+            </div>
           </div>
           <div className="hero-visual">
             <div className="hero-glow"/>
@@ -222,6 +239,7 @@ export default function Home() {
 
       <div className="wrap search-wrap" id="arama">
         <div className="search-panel">
-          <div className="search-heading"><div><b>Aracınızı hemen bulun</b><span>Size en uygun ilanları listeleyin</span></div><span className="search-type"><CarFront size={17}/> Otomobil</span></div>
-          <div className="search-fields">
+          <div className="search-heading">
+            <div><b>Aracınızı hemen bulun</b><span>Size en uygun ilanları listeleyin</span></div>
+
 
