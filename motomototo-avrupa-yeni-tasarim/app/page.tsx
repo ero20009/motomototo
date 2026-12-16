@@ -65,12 +65,12 @@ export default function Home() {
   const vitrinList = list.slice(0, 15);
 
   useEffect(() => {
-    if (vitrinList.length <= 4) return;
+    if (vitrinList.length <= 1) return;
     const t = setInterval(() => setVitrinIdx((i) => (i + 1) % vitrinList.length), 2500);
     return () => clearInterval(t);
   }, [vitrinList.length]);
 
-  const visibleVitrin = Array.from({ length: Math.min(4, vitrinList.length) }, (_, k) => vitrinList[(vitrinIdx + k) % vitrinList.length]);
+  const currentVitrin = vitrinList[vitrinIdx] || list[0];
 
   const filtered = useMemo(() => list.filter((c) =>
     (category === "Tümü" || (c.category || "Otomobil") === category) &&
@@ -94,89 +94,6 @@ export default function Home() {
       )
     )),
     h("section", { className: "hero" }, h("div", { className: "wrap hero-inner" },
-      h("div", { className: "hero-copy" }, h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO'YA HOŞ GELDİNİZ"), h("h1", null, "Türkiye ve Avrupa İkinci El ve Sıfır ", h("em", null, "Araç İlanları.")), h("p", null, "Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce onaylı ilanı keşfedin."), h("div", { className: "hero-points" }, h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"), h("span", null, h(BadgeCheck, { size: 16 }), " Kolay ilan yönetimi"))),
-      h("div", { className: "hero-visual" }, h("div", { className: "hero-glow" }), h("img", { src: carImg("MOTOMOTOTO VİTRİN", "#1d4ed8", "#0f172a"), alt: "Motomototo Türkiye ve Avrupa Araç İlanları Vitrini" }), h("div", { className: "hero-stamp" }, h("b", null, "DOĞRU ARAÇ"), h("span", null, "DOĞRU YERDE")))
-    )),
-    h("div", { className: "wrap search-wrap", id: "arama" }, h("div", { className: "search-panel" },
-      h("div", { className: "search-heading" }, h("div", null, h("b", null, "Aracınızı hemen bulun"), h("span", null, "Size en uygun ilanları listeleyin")), h("span", { className: "search-type" }, h(CarFront, { size: 17 }), ` ${category === "Tümü" ? "Tüm Vasıtalar" : category}`)),
-      h("div", { className: "search-fields" },
-        h("label", { className: "field" }, h("span", null, "MARKA"), h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))),
-        h("label", { className: "field" }, h("span", null, "MODEL / ANAHTAR KELİME"), h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Örn. 320i, MT-07, Transit..." })),
-        h("label", { className: "field" }, h("span", null, "ŞEHİR"), h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))),
-        h("button", { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) }, h(Search, { size: 18 }), " Ara")
-      ),
-      h("div", { className: "search-bottom" }, h("span", null, h(SlidersHorizontal, { size: 14 }), " Kategori, marka ve konuma göre arayın"), h("span", null, h("b", null, filtered.length), " ilan listeleniyor"))
-    )),
-    h("section", { className: "wrap categories", id: "kategoriler" },
-      h("div", { className: "section-mini-head" }, h("div", null, h("span", { className: "eyebrow dark" }, "ARADIĞINIZ HER ARAÇ"), h("h2", null, "Kategorileri ", h("em", null, "keşfedin"))), h("a", { className: "all-link", href: "#ilanlar", onClick: () => setCategory("Tümü") }, "Tüm kategoriler ", h(ArrowRight, { size: 16 }))),
-      h("div", { className: "category-grid" }, categories.map(({ name, detail, icon: Icon }) =>
-        h("button", {
-          type: "button",
-          className: "category-card",
-          key: name,
-          onClick: () => {
-            setCategory(name);
-            setBrand("Tüm markalar");
-            document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" });
-          },
-          style: {
-            cursor: "pointer",
-            textAlign: "left",
-            border: category === name ? "2px solid #1d4ed8" : undefined,
-            background: category === name ? "#eff6ff" : undefined
-          }
-        },
-          h("span", { className: "category-icon" }, h(Icon, { size: 22 })),
-          h("b", null, name),
-          h("small", null, detail)
-        )
-      ))
-    ),
-    h("section", { className: "wrap trust-row", id: "guven" },
-      h("div", null, h("span", { className: "trust-icon" }, h(ShieldCheck)), h("span", null, h("b", null, "Güvenli alışveriş"), h("small", null, "Şeffaf ilan deneyimi"))),
-      h("div", null, h("span", { className: "trust-icon" }, h(Search)), h("span", null, h("b", null, "Hızlı ve kolay"), h("small", null, "Aradığınız araca kolay ulaşın"))),
-      h("div", null, h("span", { className: "trust-icon" }, h(Headphones)), h("span", null, h("b", null, "7/24 destek"), h("small", null, "Her zaman yanınızdayız"))),
-      h("div", null, h("span", { className: "trust-icon" }, h(Globe2)), h("span", null, h("b", null, "Türkiye ve Avrupa"), h("small", null, "Geniş ilan ağı")))
-    ),
-    visibleVitrin.length > 0 && h("section", { className: "wrap listings", style: { paddingBottom: 0 } },
-      h("div", { className: "section-mini-head" },
-        h("div", null, h("span", { className: "eyebrow dark" }, "VİTRİN İLANLARI (15 İLAN)"), h("h2", null, "Günün Hareketli ", h("em", null, "Vitrini")))
-      ),
-      h("div", { className: "car-grid" }, visibleVitrin.map((car) =>
-        h("article", { className: "car-card", key: `vitrin-${car.id}`, onClick: () => setSelectedCar(car), style: { cursor: "pointer" } },
-          h("div", { className: "car-image" }, h("img", { src: car.image, alt: `${car.year} ${car.brand} ${car.model} ${car.city}` }), h("span", { className: "car-tag" }, car.tag || "Vitrin")),
-          h("div", { className: "car-info" }, h("div", { className: "car-brand" }, car.brand), h("h3", null, car.model), h("div", { className: "car-foot" }, h("b", null, displayPrice(car.price)), h("span", null, car.city)))
-        )
-      ))
-    ),
-    h("section", { className: "wrap listings", id: "ilanlar" },
-      h("div", { className: "section-head" }, h("div", null, h("span", { className: "eyebrow dark" }, "SİZİN İÇİN SEÇTİKLERİMİZ"), h("h2", null, category === "Tümü" ? "Öne çıkan " : `${category} `, h("em", null, "ilanlar")), h("p", null, "Özenle seçilmiş araç ilanlarını keşfedin.")), h("a", { className: "all-link", href: "#ilanlar", onClick: () => setCategory("Tümü") }, "Tüm ilanları gör ", h(ArrowRight, { size: 16 }))),
-      h("div", { className: "listing-tools" }, h("span", null, `${filtered.length} ilan listeleniyor`), h("div", null, h("button", { className: "currency", onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL") }, currency, " ", h(ChevronDown, { size: 14 })), h("button", { className: "filter", onClick: () => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" }) }, h(SlidersHorizontal, { size: 15 }), " Filtrele"))),
-      h("div", { className: "listing-layout" },
-        h("div", { className: "car-grid" }, filtered.map((car) => h("article", { className: "car-card", key: car.id, onClick: () => setSelectedCar(car), style: { cursor: "pointer" } },
-          h("div", { className: "car-image" }, h("img", { src: car.image, alt: `${car.year} ${car.brand} ${car.model} ${car.city}` }), h("span", { className: "car-tag" }, car.category || car.tag || "İlan"), h("button", { className: `fav ${favorites.includes(car.id) ? "saved" : ""}`, "aria-label": "Favorilere ekle", onClick: (e: any) => { e.stopPropagation(); toggleFav(car.id); } }, h(Heart, { size: 18, fill: favorites.includes(car.id) ? "currentColor" : "none" }))),
-          h("div", { className: "car-info" }, h("div", { className: "car-brand" }, car.brand), h("h3", null, car.model), h("div", { className: "specs" }, h("span", null, h(CalendarDays, { size: 14 }), car.year), h("span", null, h(Gauge, { size: 14 }), `${car.km} km`)), h("div", { className: "specs second" }, h("span", null, h(Fuel, { size: 14 }), car.fuel), h("span", null, h(MapPin, { size: 14 }), car.city)), h("div", { className: "car-foot" }, h("b", null, displayPrice(car.price)), h("span", null, car.gear)))
-        ))),
-        h("aside", { className: "seller-card", id: "kurumsal" }, h("div", { className: "seller-kicker" }, "MOTOMOTOTO'DA SATIŞA BAŞLAYIN"), h("h3", null, "Aracınızı kolayca ", h("em", null, "satın.")), h("p", null, "İlanınızı birkaç adımda yayınlayın, binlerce potansiyel alıcıya ulaşın."), h("button", { onClick: () => setShowPost(true), className: "seller-button" }, "Ücretsiz ilan ver ", h(ArrowRight, { size: 16 })), h("div", { className: "seller-art" }, h("img", { src: carImg("ÜCRETSİZ İLAN VER", "#047857", "#064e3b"), alt: "Ücretsiz Araç İlanı Ver" })))
-      )
-    ),
-    h("section", { className: "bottom-cta", id: "ilanver" }, h("div", { className: "wrap bottom-cta-inner" }, h("div", null, h("span", { className: "eyebrow" }, "MOTOMOTOTO KURUMSAL"), h("h2", null, "Aracınızı doğru alıcıyla", h("br"), h("em", null, "buluşturun.")), h("p", null, "Otomotiv profesyonelleri için güçlü dijital vitrin.")), h("button", { onClick: () => setShowPost(true), className: "sell" }, h(Plus, { size: 17 }), " Hemen ilan ver"))),
-    h("section", { className: "wrap listings" },
-      h("div", { className: "section-head" },
-        h("div", null,
-          h("span", { className: "eyebrow dark" }, "MOTOMOTOTO HAKKINDA"),
-          h("h2", null, "Türkiye ve Avrupa İkinci El & Sıfır ", h("em", null, "Araç Pazaryeri")),
-          h("p", null, "Motomototo, Türkiye ve Avrupa genelinde otomobil, motosiklet, ticari araç ve karavan alım satım işlemlerini tek çatı altında buluşturan yeni nesil araç ilan platformudur. İstanbul, Ankara, İzmir, Bursa, Antalya ve Konya başta olmak üzere tüm şehirlerden onaylı ilanları karşılaştırın, güvenle araç alın veya ücretsiz ilan verin.")
-        )
-      )
-    ),
-    h("footer", { id: "yardim" }, h("div", { className: "wrap footer-bottom" }, h("span", null, "© 2026 Motomototo. Tüm hakları saklıdır."), h("span", null, "Türkiye · TL / EUR"))),
-    showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
-    showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) }),
-    selectedCar && h(DetailModal, { car: selectedCar, user, onClose: () => setSelectedCar(null), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)) })
-  );
-}
-
 
 
 
