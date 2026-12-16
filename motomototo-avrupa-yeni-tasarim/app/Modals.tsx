@@ -134,3 +134,35 @@ export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClos
   );
 }
 
+export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClose: () => void; user: any; onDelete: (id: any) => void }) {
+  const isOwner = user && car.user_id && user.id === car.user_id;
+
+  const remove = async () => {
+    if (!confirm("Bu ilanı silmek istediğinize emin misiniz?")) return;
+    const { error } = await supabase.from("ilanlar").delete().eq("id", car.id);
+    if (error) alert("Silinemedi: " + error.message);
+    else { onDelete(car.id); onClose(); }
+  };
+
+  return React.createElement("div", { onClick: onClose, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 } },
+    React.createElement("div", { onClick: (e: any) => e.stopPropagation(), style: { background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 540, maxHeight: "90vh", overflowY: "auto" } },
+      React.createElement("img", { src: car.image, alt: car.model, style: { width: "100%", height: 260, objectFit: "cover", borderRadius: 12, marginBottom: 16 } }),
+      React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
+        React.createElement("h2", { style: { fontSize: 22 } }, `${car.brand} ${car.model}`),
+        React.createElement("b", { style: { fontSize: 20, color: "#1d4ed8" } }, `${car.price} ₺`)
+      ),
+      React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, background: "#f8fafc", padding: 14, borderRadius: 10, fontSize: 14, marginBottom: 16 } },
+        React.createElement("div", null, "Yıl: ", React.createElement("b", null, car.year)),
+        React.createElement("div", null, "Kilometre: ", React.createElement("b", null, `${car.km} km`)),
+        React.createElement("div", null, "Yakıt: ", React.createElement("b", null, car.fuel)),
+        React.createElement("div", null, "Vites: ", React.createElement("b", null, car.gear)),
+        React.createElement("div", null, "Şehir: ", React.createElement("b", null, car.city)),
+        React.createElement("div", null, "Durum: ", React.createElement("b", null, car.tag || "Yayında"))
+      ),
+      React.createElement("div", { style: { display: "flex", gap: 10, justifyContent: "flex-end" } },
+        isOwner && React.createElement("button", { onClick: remove, style: { padding: "10px 16px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" } }, "İlanı Sil"),
+        React.createElement("button", { onClick: onClose, className: "sell", style: { padding: "10px 20px" } }, "Kapat")
+      )
+    )
+  );
+}
