@@ -99,6 +99,16 @@ export default function Home() {
       h("div", { className: "search-bottom" }, h("span", null, h(SlidersHorizontal, { size: 14 }), " Kategori, marka ve konuma göre arayın"), h("span", null, h("b", null, filtered.length), " ilan listeleniyor"))
     )),
     h("section", { className: "wrap categories", id: "kategoriler" },
+    h("section", { className: "wrap seo-about py-10 text-slate-600 text-sm" },
+      h("h2", { className: "text-xl font-bold text-slate-900 mb-3" }, "Türkiye ve Avrupa İkinci El & Sıfır Araç Pazaryeri"),
+      h("p", null, "Motomototo ile otomobil, motosiklet ve ticari araç ilanlarını karşılaştırın, güvenle alın veya ücretsiz ilan verin.")
+    ),
+    h("footer", { id: "yardim" }, h("div", { className: "wrap footer-bottom" }, h("span", null, "© 2026 Motomototo"), h("span", null, "Türkiye · TL / EUR"))),
+    showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
+    showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) }),
+    selectedCar && h(DetailModal, { car: selectedCar, user, onClose: () => setSelectedCar(null), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)) })
+  );
+}
 
 
 
