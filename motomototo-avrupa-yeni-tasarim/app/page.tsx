@@ -52,7 +52,7 @@ export default function Home() {
   const [dbCars, setDbCars] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [showAuth, setShowAuth] = useState(false);
-  const [showPost, setShowPost] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const [selectedCar, setSelectedCar] = useState<any>(null);
   const [vitrinIdx, setVitrinIdx] = useState(0);
 
@@ -89,7 +89,8 @@ export default function Home() {
 
       h("nav", null, h("a", { className: "active", href: "#", onClick: () => setCategory("Tümü") }, "Ana sayfa"), h("a", { href: "#ilanlar" }, "Tüm ilanlar"), h("a", { href: "#kategoriler" }, "Kategoriler"), h("a", { href: "#kurumsal" }, "Kurumsal"), h("a", { href: "#yardim" }, "İletişim")),
       h("div", { className: "nav-actions" },
-        user ? h("button", { className: "login", onClick: () => { supabase.auth.signOut(); setUser(null); } }, `Çıkış (${user.email?.split("@")[0]})`) : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
+       user ? h("button", { className: "login", onClick: () => setShowProfile(true) }, `Profilim (${dbCars.filter((c) => c.user_id === user.id).length}/3)`) : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
+
         h("button", { className: "sell", onClick: () => setShowPost(true) }, h(Plus, { size: 17 }), " İlan ver"),
         h("button", { className: "mobile-menu", "aria-label": "Menü" }, h(Menu))
       )
