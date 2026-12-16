@@ -6,21 +6,31 @@ import { AuthModal, PostModal } from "./Modals";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
 const h = React.createElement;
-const U = ["https:/", "https://unsplash.com", "photo-"].join("/");
-const Q = "?auto=format&fit=crop&w=1000&q=85";
+const SVG_NS = "http://" + "www.w3" + ".org/2000/svg";
+
 const carImg = (title: string, c1: string, c2: string) =>
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://w3.org" width="800" height="500" viewBox="0 0 800 500">
+    `<svg xmlns="${SVG_NS}" width="800" height="500" viewBox="0 0 800 500">
       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
       <rect width="800" height="500" fill="url(#g)"/>
-      <path d="M140 310 Q220 210 380 210 L520 210 Q610 245 660 310 L680 340 L120 340 Z" fill="rgba(255,255,255,0.18)"/>
+      <path d="M140 310 Q220 210 380 210 L520 210 Q610 245 660 310 L680 340 L120 340 Z" fill="rgba(255,255,255,0.2)"/>
       <circle cx="230" cy="345" r="42" fill="#111" stroke="#fff" stroke-width="6"/>
       <circle cx="570" cy="345" r="42" fill="#111" stroke="#fff" stroke-width="6"/>
       <text x="50%" y="120" fill="#ffffff" font-family="Arial, sans-serif" font-size="38" font-weight="bold" text-anchor="middle">${title}</text>
-      <text x="50%" y="160" fill="rgba(255,255,255,0.8)" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">MOTOMOTOTO ONAYLI İLAN</text>
+      <text x="50%" y="160" fill="rgba(255,255,255,0.85)" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">MOTOMOTOTO ONAYLI İLAN</text>
     </svg>`
   );
+
+const cars = [
+  { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: carImg("BMW 320i M Sport", "#1e3a8a", "#0f172a"), tag: "Öne çıkan" },
+  { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: carImg("Mercedes-Benz C 200", "#334155", "#090d16"), tag: "Yeni ilan" },
+  { id: 3, brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: carImg("Audi A4 2.0 TDI", "#7f1d1d", "#1f2937"), tag: "Fiyatı düştü" },
+  { id: 4, brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: carImg("VW Tiguan Elegance", "#065f46", "#064e3b"), tag: "Yeni ilan" },
+  { id: 5, brand: "Volvo", model: "XC60 B4", year: 2022, km: "35.000", fuel: "Dizel", gear: "Otomatik", city: "Antalya", price: "3.150.000", image: carImg("Volvo XC60 B4", "#3730a3", "#1e1b4b"), tag: "Kurumsal" },
+  { id: 6, brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "1.675.000", image: carImg("Toyota Corolla Hybrid", "#9a3412", "#431407"), tag: "Öne çıkan" }
+];
+
 
 const cars = [
   { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: carImg("BMW 320i M Sport", "#1e3a8a", "#0f172a"), tag: "Öne çıkan" },
