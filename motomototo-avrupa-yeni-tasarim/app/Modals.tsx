@@ -45,7 +45,7 @@ export function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSucce
 
 export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: (car: any) => void }) {
   const [form, setForm] = useState({ brand: "BMW", model: "", year: 2023, km: "", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "", phone: "", description: "" });
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -53,14 +53,14 @@ export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: 
     const { data: sessionData } = await supabase.auth.getSession();
     if (!sessionData.session?.user) { alert("İlan verebilmek için önce giriş yapmalısınız!"); return; }
     setLoading(true);
-    let imageUrl = "";
-    if (file) {
-      const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+    const urls: string[] = [];
+    for (const file of files) {
+      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
       const { error: upErr } = await supabase.storage.from("arac-resimleri").upload(fileName, file);
       if (upErr) { alert("Fotoğraf yüklenemedi: " + upErr.message); setLoading(false); return; }
-      imageUrl = supabase.storage.from("arac-resimleri").getPublicUrl(fileName).data.publicUrl;
+      urls.push(supabase.storage.from("arac-resimleri").getPublicUrl(fileName).data.publicUrl);
     }
-    const { data, error } = await supabase.from("ilanlar").insert([{ ...form, image: imageUrl, tag: "Yeni ilan", user_id: sessionData.session.user.id }]).select();
+    const { data, error } = await supabase.from("ilanlar").insert([{ ...form, image: urls[0] || "", images: urls, tag: "Yeni ilan", user_id: sessionData.session.user.id }]).select();
     setLoading(false);
     if (error) alert("Hata: " + error.message);
     else { if (data?.[0]) onAdded(data[0]); onClose(); }
@@ -78,8 +78,8 @@ export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: 
         h("input", { required: true, placeholder: "Fiyat TL (2.450.000)", value: form.price, onChange: (e: any) => setForm({ ...form, price: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
         h("input", { type: "tel", required: true, placeholder: "Telefon Numarası (05XX XXX XX XX)", value: form.phone, onChange: (e: any) => setForm({ ...form, phone: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
         h("textarea", { rows: 3, required: true, placeholder: "Araç açıklaması, hasar/boya durumu, donanım...", value: form.description, onChange: (e: any) => setForm({ ...form, description: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8, fontFamily: "inherit" } }),
-        h("label", { style: { fontSize: 13, color: "#444", marginTop: 4 } }, "Araç Fotoğrafı Seç:"),
-        h("input", { type: "file", accept: "image/*", required: true, onChange: (e: any) => setFile(e.target.files?.[0] || null), style: { padding: 6, border: "1px solid #ddd", borderRadius: 8 } }),
+        h("label", { style: { fontSize: 13, color: "#444", marginTop: 4 } }, "Araç Fotoğrafları Seç (Birden fazla seçebilirsiniz):"),
+        h("input", { type: "file", accept: "image/*", multiple: true, required: true, onChange: (e: any) => setFiles(Array.from(e.target.files || [])), style: { padding: 6, border: "1px solid #ddd", borderRadius: 8 } }),
         h("button", { type: "submit", disabled: loading, className: "sell", style: { justifyContent: "center", padding: 10, marginTop: 4 } }, loading ? "Yükleniyor..." : "İlanı Yayınla")
       ),
       h("button", { onClick: onClose, style: { marginTop: 10, background: "none", border: "none", color: "#666", cursor: "pointer" } }, "İptal")
@@ -88,7 +88,13 @@ export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: 
 }
 
 export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClose: () => void; user: any; onDelete: (id: any) => void }) {
+  const photos: string[] = Array.isArray(car.images) && car.images.length > 0 ? car.images : [car.image];
+  const [idx, setIdx] = useState(0);
+  const [zoom, setZoom] = useState(false);
   const isOwner = user && car.user_id && user.id === car.user_id;
+  const prev = (e?: any) => { e?.stopPropagation(); setIdx((i) => (i === 0 ? photos.length - 1 : i - 1)); };
+  const next = (e?: any) => { e?.stopPropagation(); setIdx((i) => (i === photos.length - 1 ? 0 : i + 1)); };
+
   const remove = async () => {
     if (!confirm("Bu ilanı silmek istediğinize emin misiniz?")) return;
     const { error } = await supabase.from("ilanlar").delete().eq("id", car.id);
@@ -96,39 +102,11 @@ export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClos
     else { onDelete(car.id); onClose(); }
   };
 
-  return h("div", { style: { position: "fixed", inset: 0, background: "#f1f5f9", zIndex: 1000, overflowY: "auto" } },
-    h("div", { style: { background: "#0f172a", color: "#fff", padding: "16px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 10 } },
-      h("button", { onClick: onClose, style: { background: "#1e293b", color: "#fff", border: "1px solid #334155", padding: "8px 16px", borderRadius: 8, cursor: "pointer", fontWeight: "bold" } }, "← İlanlara Dön"),
-      h("span", { style: { fontWeight: "bold", letterSpacing: 1 } }, "MOTOMOTOTO İLAN DETAYI"),
-      isOwner ? h("button", { onClick: remove, style: { background: "#dc2626", color: "#fff", border: "none", padding: "8px 16px", borderRadius: 8, cursor: "pointer" } }, "İlanı Sil") : h("div", { style: { width: 80 } })
+  return h("div", { style: { position: "fixed", inset: 0, background: "#f3f4f6", zIndex: 1000, overflowY: "auto", color: "#111827" } },
+    zoom && h("div", { onClick: () => setZoom(false), style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 } },
+      h("button", { onClick: () => setZoom(false), style: { position: "fixed", top: 20, right: 24, background: "#fff", color: "#000", border: "none", padding: "10px 18px", borderRadius: 8, fontWeight: "bold", cursor: "pointer" } }, "✕ Kapat"),
+      photos.length > 1 && h("button", { onClick: prev, style: { position: "fixed", left: 20, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", width: 48, height: 48, borderRadius: "50%", fontSize: 22, cursor: "pointer" } }, "‹"),
+      h("img", { onClick: (e: any) => e.stopPropagation(), src: photos[idx], alt: car.model, style: { maxWidth: "94vw", maxHeight: "92vh", objectFit: "contain" } }),
+      photos.length > 1 && h("button", { onClick: next, style: { position: "fixed", right: 20, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", width: 48, height: 48, borderRadius: "50%", fontSize: 22, cursor: "pointer" } }, "›")
     ),
-    h("div", { style: { maxWidth: 1140, margin: "28px auto", padding: "0 20px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 28 } },
-      h("div", { style: { background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.06)" } },
-        h("img", { src: car.image, alt: car.model, style: { width: "100%", height: 460, objectFit: "cover", borderRadius: 12 } }),
-        h("div", { style: { marginTop: 20, padding: 16, background: "#f8fafc", borderRadius: 12 } },
-          h("h3", { style: { marginBottom: 8, fontSize: 18 } }, "Araç Açıklaması"),
-          h("p", { style: { color: "#475569", lineHeight: 1.6, fontSize: 15, whiteSpace: "pre-line" } }, car.description || `${car.year} model ${car.brand} ${car.model} aracımız ${car.city} lokasyonunda satışa sunulmuştur.`)
-        )
-      ),
-      h("div", { style: { background: "#fff", borderRadius: 16, padding: 28, boxShadow: "0 4px 20px rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between" } },
-        h("div", null,
-          h("span", { style: { background: "#dbeafe", color: "#1d4ed8", padding: "4px 12px", borderRadius: 20, fontSize: 12, fontWeight: "bold" } }, car.tag || "Onaylı İlan"),
-          h("h1", { style: { fontSize: 28, marginTop: 12, marginBottom: 4 } }, `${car.brand} ${car.model}`),
-          h("div", { style: { fontSize: 30, fontWeight: "bold", color: "#1d4ed8", marginBottom: 24 } }, `${car.price} ₺`),
-          h("div", { style: { display: "flex", flexDirection: "column", gap: 12, borderTop: "1px solid #e2e8f0", paddingTop: 16, fontSize: 15 } },
-            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Marka"), h("b", null, car.brand)),
-            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Model"), h("b", null, car.model)),
-            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Yıl / KM"), h("b", null, `${car.year} · ${car.km} km`)),
-            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Yakıt / Vites"), h("b", null, `${car.fuel} · ${car.gear}`)),
-            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #f1f5f9" } }, h("span", { style: { color: "#64748b" } }, "Konum"), h("b", null, car.city)),
-            h("div", { style: { display: "flex", justifyContent: "space-between", paddingBottom: 8 } }, h("span", { style: { color: "#64748b" } }, "Satıcı Telefon"), h("b", { style: { color: "#059669" } }, car.phone || "Belirtilmemiş"))
-          )
-        ),
-        h("div", { style: { marginTop: 24, display: "flex", flexDirection: "column", gap: 10 } },
-          car.phone && h("a", { href: `tel:${car.phone}`, className: "sell", style: { justifyContent: "center", padding: 14, fontSize: 16, textDecoration: "none" } }, `Hemen Ara: ${car.phone}`),
-          h("button", { onClick: onClose, style: { padding: 12, background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, cursor: "pointer", fontWeight: "bold" } }, "Listeye Geri Dön")
-        )
-      )
-    )
-  );
-}
+    h("div", { style: { background: "#1e293b", color: "#fff", padding: "12px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 10 } },
