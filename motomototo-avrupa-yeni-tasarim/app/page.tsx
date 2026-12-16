@@ -88,6 +88,3 @@ export default function Home() {
       h("div", { className: "section-head" }, h("div", null, h("span", { className: "eyebrow dark" }, "SİZİN İÇİN SEÇTİKLERİMİZ"), h("h2", null, "Öne çıkan ", h("em", null, "ilanlar")), h("p", null, "Özenle seçilmiş araç ilanlarını keşfedin.")), h("a", { className: "all-link", href: "#ilanlar" }, "Tüm ilanları gör ", h(ArrowRight, { size: 16 }))),
 
 
-
-
-
