@@ -6,7 +6,7 @@ import { AuthModal, PostModal } from "./Modals";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
 const h = React.createElement;
-const U = "https://unsplash.com";
+const U = ["https:/", "https://unsplash.com", "photo-"].join("/");
 const Q = "?auto=format&fit=crop&w=1000&q=85";
 
 const cars = [
