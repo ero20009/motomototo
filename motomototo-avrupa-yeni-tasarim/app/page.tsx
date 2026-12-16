@@ -109,6 +109,15 @@ export default function Home() {
     selectedCar && h(DetailModal, { car: selectedCar, user, onClose: () => setSelectedCar(null), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)) })
   );
 }
+    h("footer", { id: "yardim" },
+      h("div", { className: "wrap footer-bottom" },
+        h("span", null, "© 2026 Motomototo"),
+        h("span", null, "Türkiye · TL / EUR")
+      )
+    ),
+    showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser })
+  );
+}
 
 
 
