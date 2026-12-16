@@ -115,6 +115,13 @@ export function ProfileModal({ user, cars, onClose, onDelete, onLogout }: { user
     )
   );
 }
+export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: (car: any) => void }) {
+  const [form, setForm] = useState({ category: "Otomobil", brand: "", model: "", year: 2023, km: "", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "", phone: "", description: "" });
+  const [files, setFiles] = useState<File[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
     const { data: sessionData } = await supabase.auth.getSession();
     const currentUser = sessionData.session?.user;
