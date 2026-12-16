@@ -47,6 +47,23 @@ export function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSucce
 
 export function ProfileModal({ user, cars, onClose, onDelete, onLogout }: { user: any; cars: any[]; onClose: () => void; onDelete: (id: any) => void; onLogout: () => void }) {
   const myCars = cars.filter((c) => c.user_id === user?.id);
+  const meta = user?.user_metadata || {};
+  const [username, setUsername] = useState(meta.username || "");
+  const [fullName, setFullName] = useState(meta.full_name || "");
+  const [displayName, setDisplayName] = useState(meta.display_name || "");
+  const [phone, setPhone] = useState(meta.phone || "");
+  const [saving, setSaving] = useState(false);
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    const { error } = await supabase.auth.updateUser({
+      data: { username, full_name: fullName, display_name: displayName, phone }
+    });
+    setSaving(false);
+    if (error) alert("Hata: " + error.message);
+    else alert("Profil bilgileriniz başarıyla kaydedildi!");
+  };
 
   const remove = async (id: any) => {
     if (!confirm("Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?")) return;
@@ -56,18 +73,29 @@ export function ProfileModal({ user, cars, onClose, onDelete, onLogout }: { user
   };
 
   return h("div", { style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 } },
-    h("div", { style: { background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 500, maxHeight: "90vh", overflowY: "auto" } },
+    h("div", { style: { background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 520, maxHeight: "90vh", overflowY: "auto" } },
       h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #e5e7eb", paddingBottom: 12, marginBottom: 14 } },
-        h("div", null,
-          h("h3", { style: { margin: 0, fontSize: 18 } }, "Üye Profilim"),
-          h("span", { style: { fontSize: 12, color: "#64748b" } }, user?.email)
-        ),
+        h("h3", { style: { margin: 0, fontSize: 18 } }, "Üye Profilim"),
         h("span", { style: { background: myCars.length >= MAX_ADS ? "#fee2e2" : "#dbeafe", color: myCars.length >= MAX_ADS ? "#dc2626" : "#1d4ed8", padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: "bold" } },
           `İlan Hakkı: ${myCars.length} / ${MAX_ADS}`
         )
       ),
+      h("form", { onSubmit: saveProfile, style: { display: "flex", flexDirection: "column", gap: 8, marginBottom: 18, paddingBottom: 16, borderBottom: "1px solid #e5e7eb" } },
+        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Kullanıcı Adı"),
+        h("input", { placeholder: "Kullanıcı adınız", value: username, onChange: (e: any) => setUsername(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
+        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Ad Soyad"),
+        h("input", { placeholder: "Adınız ve soyadınız", value: fullName, onChange: (e: any) => setFullName(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
+        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Görünen Ad Soyad (İlanlarda görünür)"),
+        h("input", { placeholder: "Örn. Ahmet Y. veya MotoGaleri", value: displayName, onChange: (e: any) => setDisplayName(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
+        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Cep Telefonu Numarası"),
+        h("input", { type: "tel", placeholder: "05XX XXX XX XX", value: phone, onChange: (e: any) => setPhone(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
+        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "E-posta Adresi"),
+        h("input", { type: "email", value: user?.email || "", disabled: true, style: { padding: 9, border: "1px solid #e2e8f0", borderRadius: 8, background: "#f8fafc", color: "#64748b" } }),
+        h("button", { type: "submit", disabled: saving, className: "sell", style: { justifyContent: "center", padding: 10, marginTop: 4 } }, saving ? "Kaydediliyor..." : "Bilgileri Kaydet")
+      ),
+      h("h4", { style: { margin: "0 0 10px", fontSize: 14, color: "#142c4b" } }, "Aktif İlanlarım"),
       myCars.length === 0
-        ? h("p", { style: { textAlign: "center", color: "#64748b", padding: "24px 0", fontSize: 13 } }, "Henüz yayınlanmış aktif ilanınız bulunmuyor.")
+        ? h("p", { style: { textAlign: "center", color: "#64748b", padding: "12px 0", fontSize: 13 } }, "Henüz yayınlanmış aktif ilanınız bulunmuyor.")
         : h("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
             myCars.map((c) => h("div", { key: c.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 10, border: "1px solid #e5e7eb", borderRadius: 10, gap: 10 } },
               h("div", { style: { display: "flex", alignItems: "center", gap: 10 } },
@@ -88,13 +116,6 @@ export function ProfileModal({ user, cars, onClose, onDelete, onLogout }: { user
   );
 }
 
-export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: (car: any) => void }) {
-  const [form, setForm] = useState({ category: "Otomobil", brand: "", model: "", year: 2023, km: "", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "", phone: "", description: "" });
-  const [files, setFiles] = useState<File[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
     const { data: sessionData } = await supabase.auth.getSession();
     const currentUser = sessionData.session?.user;
     if (!currentUser) { alert("İlan verebilmek için önce giriş yapmalısınız!"); return; }
