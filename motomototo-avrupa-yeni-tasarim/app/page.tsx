@@ -85,7 +85,8 @@ export default function Home() {
   return h("main", null,
     h("div", { className: "topline" }, h("div", { className: "wrap topline-inner" }, h("span", null, "Türkiye ve Avrupa'da araç alım satımının yeni adresi"), h("div", null, h("a", { href: "#guven" }, "Güvenli alışveriş"), h("a", { href: "#yardim" }, "Yardım merkezi"), h("span", null, h(Globe2, { size: 13 }), " TR ", h(ChevronDown, { size: 12 }))))),
     h("header", { className: "header" }, h("div", { className: "wrap nav" },
-      h("a", { className: "logo", href: "#", onClick: () => setCategory("Tümü") }, h("span", { className: "logo-mark" }, "M"), h("span", null, "MOTOMOTOTO", h("small", null, "ARAÇ PAZARYERİ"))),
+      h("a", { className: "logo", href: "#", onClick: () => setCategory("Tümü") }, h("span", { className: "logo-mark" }, "M"), h("span", null, "MOTOM", h("span", { className: "logo-oto" }, "OTO"), "TO", h("small", null, "ARAÇ PAZARYERİ"))),
+
       h("nav", null, h("a", { className: "active", href: "#", onClick: () => setCategory("Tümü") }, "Ana sayfa"), h("a", { href: "#ilanlar" }, "Tüm ilanlar"), h("a", { href: "#kategoriler" }, "Kategoriler"), h("a", { href: "#kurumsal" }, "Kurumsal"), h("a", { href: "#yardim" }, "İletişim")),
       h("div", { className: "nav-actions" },
         user ? h("button", { className: "login", onClick: () => { supabase.auth.signOut(); setUser(null); } }, `Çıkış (${user.email?.split("@")[0]})`) : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
