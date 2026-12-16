@@ -131,4 +131,7 @@ export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClos
         isOwner && React.createElement("button", { onClick: remove, style: { padding: "10px 16px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" } }, "İlanı Sil"),
         React.createElement("button", { onClick: onClose, className: "sell", style: { padding: "10px 20px" } }, "Kapat")
       )
+    )
+  );
+}
 
