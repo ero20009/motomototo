@@ -24,6 +24,7 @@ const cars = [
 ];
 
 const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota"];
+const cities = ["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya"];
 const categories = [
   { name: "Otomobil", detail: "12.450 ilan", icon: CarFront },
   { name: "Motosiklet", detail: "2.180 ilan", icon: Bike },
@@ -33,6 +34,8 @@ const categories = [
   { name: "Tarım traktörü", detail: "315 ilan", icon: Tractor },
   { name: "Diğer araçlar", detail: "750 ilan", icon: Grid2X2 }
 ];
+
+const h = React.createElement;
 
 export default function Home() {
   const [brand, setBrand] = useState("Tüm markalar");
@@ -64,83 +67,114 @@ export default function Home() {
     old.includes(id) ? old.filter((item) => item !== id) : [...old, id]
   );
 
-  const displayPrice = (price: string) => currency === "TL"
-    ? `${price} ₺`
-    : `€${Math.round(Number(String(price).replaceAll(".", "")) / 35).toLocaleString("tr-TR")}`;
+  const displayPrice = (price: string) => {
+    const num = Number(String(price).replaceAll(".", "").replaceAll(",", ""));
+    if (!num) return `${price} ₺`;
+    return currency === "TL" ? `${num.toLocaleString("tr-TR")} ₺` : `€${Math.round(num / 35).toLocaleString("tr-TR")}`;
+  };
 
-  return (
-    <main>
-      <div className="topline">
-        <div className="wrap topline-inner">
-          <span>Türkiye ve Avrupa'da araç alım satımının yeni adresi</span>
-          <div><a href="#guven">Güvenli alışveriş</a><a href="#yardim">Yardım merkezi</a><span><Globe2 size={13}/> TR <ChevronDown size={12}/></span></div>
-        </div>
-      </div>
+  return h("main", null,
+    h("div", { className: "topline" },
+      h("div", { className: "wrap topline-inner" },
+        h("span", null, "Türkiye ve Avrupa'da araç alım satımının yeni adresi"),
+        h("div", null,
+          h("a", { href: "#guven" }, "Güvenli alışveriş"),
+          h("a", { href: "#yardim" }, "Yardım merkezi"),
+          h("span", null, h(Globe2, { size: 13 }), " TR ", h(ChevronDown, { size: 12 }))
+        )
+      )
+    ),
+    h("header", { className: "header" },
+      h("div", { className: "wrap nav" },
+        h("a", { className: "logo", href: "#" },
+          h("span", { className: "logo-mark" }, "M"),
+          h("span", null, "MOTOMOTOTO", h("small", null, "ARAÇ PAZARYERİ"))
+        ),
+        h("nav", null,
+          h("a", { className: "active", href: "#" }, "Ana sayfa"),
+          h("a", { href: "#ilanlar" }, "Tüm ilanlar"),
+          h("a", { href: "#kategoriler" }, "Kategoriler"),
+          h("a", { href: "#kurumsal" }, "Kurumsal"),
+          h("a", { href: "#yardim" }, "İletişim")
+        ),
+        h("div", { className: "nav-actions" },
+          user
+            ? h("button", { className: "login", onClick: () => { supabase.auth.signOut(); setUser(null); } }, `Çıkış (${user.email?.split("@")[0]})`)
+            : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
+          h("button", { className: "sell", onClick: () => setShowPost(true) }, h(Plus, { size: 17 }), " İlan ver"),
+          h("button", { className: "mobile-menu" }, h(Menu))
+        )
+      )
+    ),
+    h("section", { className: "hero" },
+      h("div", { className: "wrap hero-inner" },
+        h("div", { className: "hero-copy" },
+          h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO'YA HOŞ GELDİNİZ"),
+          h("h1", null, "Araç alım satımında", h("br"), h("em", null, "güvenilir adres.")),
+          h("p", null, "Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin, karşılaştırın ve güvenle iletişime geçin."),
+          h("div", { className: "hero-points" },
+            h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"),
+            h("span", null, h(BadgeCheck, { size: 16 }), " Kolay ilan yönetimi")
+          )
+        ),
+        h("div", { className: "hero-visual" },
+          h("div", { className: "hero-glow" }),
+          h("img", { src: "https://unsplash.com", alt: "BMW" }),
+          h("div", { className: "hero-stamp" }, h("b", null, "DOĞRU ARAÇ"), h("span", null, "DOĞRU YERDE"))
+        )
+      )
+    ),
+    h("div", { className: "wrap search-wrap", id: "arama" },
+      h("div", { className: "search-panel" },
+        h("div", { className: "search-heading" },
+          h("div", null, h("b", null, "Aracınızı hemen bulun"), h("span", null, "Size en uygun ilanları listeleyin")),
+          h("span", { className: "search-type" }, h(CarFront, { size: 17 }), " Otomobil")
+        ),
+        h("div", { className: "search-fields" },
+          h("label", { className: "field" },
+            h("span", null, "MARKA"),
+            h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))
+          ),
+          h("label", { className: "field" },
+            h("span", null, "MODEL / ANAHTAR KELİME"),
+            h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Örn. 320i, Corolla..." })
+          ),
+          h("label", { className: "field" },
+            h("span", null, "ŞEHİR"),
+            h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))
+          ),
+          h("button", { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) }, h(Search, { size: 18 }), " Ara")
+        ),
+        h("div", { className: "search-bottom" },
+          h("span", null, h(SlidersHorizontal, { size: 14 }), " Marka, model ve konuma göre arayın"),
+          h("span", null, h("b", null, filtered.length), " ilan listeleniyor")
+        )
+      )
+    ),
+    h("section", { className: "wrap categories", id: "kategoriler" },
+      h("div", { className: "section-mini-head" },
+        h("div", null, h("span", { className: "eyebrow dark" }, "ARADIĞINIZ HER ARAÇ"), h("h2", null, "Kategorileri ", h("em", null, "keşfedin"))),
+        h("a", { className: "all-link", href: "#ilanlar" }, "Tüm kategoriler ", h(ArrowRight, { size: 16 }))
+      ),
+      h("div", { className: "category-grid" },
+        categories.map(({ name, detail, icon: Icon }) =>
+          h("a", { className: "category-card", href: "#ilanlar", key: name },
+            h("span", { className: "category-icon" }, h(Icon, { size: 22 })),
+            h("b", null, name),
+            h("small", null, detail)
+          )
+        )
+      )
+    ),
+    h("section", { className: "wrap listings", id: "ilanlar" },
+      h("div", { className: "section-head" },
+        h("div", null, h("span", { className: "eyebrow dark" }, "SİZİN İÇİN SEÇTİKLERİMİZ"), h("h2", null, "Öne çıkan ", h("em", null, "ilanlar")), h("p", null, "Özenle seçilmiş araç ilanlarını keşfedin.")),
+        h("a", { className: "all-link", href: "#ilanlar" }, "Tüm ilanları gör ", h(ArrowRight, { size: 16 }))
+      ),
+      h("div", { className: "listing-tools" },
+        h("span", null, `${filtered.length} ilan listeleniyor`),
+        h("div", null,
 
-      <header className="header">
-        <div className="wrap nav">
-          <a className="logo" href="#" aria-label="Motomototo ana sayfa">
-            <span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
-          </a>
-          <nav><a className="active" href="#">Ana sayfa</a><a href="#ilanlar">Tüm ilanlar</a><a href="#kategoriler">Kategoriler</a><a href="#kurumsal">Kurumsal</a><a href="#yardim">İletişim</a></nav>
-          <div className="nav-actions">
-            {user ? (
-              <button className="login" onClick={() => { supabase.auth.signOut(); setUser(null); }}>Çıkış ({user.email?.split("@")[0]})</button>
-            ) : (
-              <button className="login" onClick={() => setShowAuth(true)}>Giriş yap</button>
-            )}
-            <button className="sell" onClick={() => setShowPost(true)}><Plus size={17}/> İlan ver</button>
-            <button className="mobile-menu" aria-label="Menü"><Menu/></button>
-          </div>
-        </div>
-      </header>
-
-      <section className="hero">
-        <div className="wrap hero-inner">
-          <div className="hero-copy">
-            <div className="eyebrow"><span/> MOTOMOTOTO'YA HOŞ GELDİNİZ</div>
-            <h1>Araç alım satımında<br/><em>güvenilir adres.</em></h1>
-            <p>Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin, karşılaştırın ve güvenle iletişime geçin.</p>
-            <div className="hero-points"><span><ShieldCheck size={16}/> Güvenli alışveriş</span><span><BadgeCheck size={16}/> Kolay ilan yönetimi</span></div>
-          </div>
-          <div className="hero-visual">
-            <div className="hero-glow"/>
-            <img src="https://unsplash.com" alt="Premium BMW otomobil"/>
-            <div className="hero-stamp"><b>DOĞRU ARAÇ</b><span>DOĞRU YERDE</span></div>
-          </div>
-        </div>
-      </section>
-
-      <div className="wrap search-wrap" id="arama">
-        <div className="search-panel">
-          <div className="search-heading"><div><b>Aracınızı hemen bulun</b><span>Size en uygun ilanları listeleyin</span></div><span className="search-type"><CarFront size={17}/> Otomobil</span></div>
-          <div className="search-fields">
-            <label className="field"><span>MARKA</span><select value={brand} onChange={(e) => setBrand(e.target.value)}>{brands.map((item) => <option key={item}>{item}</option>)}</select></label>
-            <label className="field"><span>MODEL / ANAHTAR KELİME</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Örn. 320i, Corolla..."/></label>
-            <label className="field"><span>ŞEHİR</span><select value={city} onChange={(e) => setCity(e.target.value)}>{["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya"].map((item) => <option key={item}>{item}</option>)}</select></label>
-            <button className="search-btn" onClick={() => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" })}><Search size={18}/> Ara</button>
-          </div>
-          <div className="search-bottom"><span><SlidersHorizontal size={14}/> Marka, model ve konuma göre arayın</span><span><b>{filtered.length}</b> ilan listeleniyor</span></div>
-        </div>
-      </div>
-
-      <section className="wrap categories" id="kategoriler">
-        <div className="section-mini-head"><div><span className="eyebrow dark">ARADIĞINIZ HER ARAÇ</span><h2>Kategorileri <em>keşfedin</em></h2></div><a className="all-link" href="#ilanlar">Tüm kategoriler <ArrowRight size={16}/></a></div>
-        <div className="category-grid">{categories.map(({ name, detail, icon: Icon }) => <a className="category-card" href="#ilanlar" key={name}><span className="category-icon"><Icon size={22}/></span><b>{name}</b><small>{detail}</small></a>)}</div>
-      </section>
-
-      <section className="wrap trust-row" id="guven">
-        <div><span className="trust-icon"><ShieldCheck/></span><span><b>Güvenli alışveriş</b><small>Şeffaf ilan deneyimi</small></span></div>
-        <div><span className="trust-icon"><Search/></span><span><b>Hızlı ve kolay</b><small>Aradığınız araca kolay ulaşın</small></span></div>
-        <div><span className="trust-icon"><Headphones/></span><span><b>7/24 destek</b><small>Her zaman yanınızdayız</small></span></div>
-        <div><span className="trust-icon"><Globe2/></span><span><b>Türkiye ve Avrupa</b><small>Geniş ilan ağı</small></span></div>
-      </section>
-
-      <section className="wrap listings" id="ilanlar">
-        <div className="section-head"><div><span className="eyebrow dark">SİZİN İÇİN SEÇTİKLERİMİZ</span><h2>Öne çıkan <em>ilanlar</em></h2><p>Özenle seçilmiş araç ilanlarını keşfedin.</p></div><a className="all-link" href="#ilanlar">Tüm ilanları gör <ArrowRight size={16}/></a></div>
-        <div className="listing-tools"><span>{filtered.length} ilan listeleniyor</span><div><button className="currency" onClick={() => setCurrency(currency === "TL" ? "EUR" : "TL")}>{currency} <ChevronDown size={14}/></button><button className="filter" onClick={() => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" })}><SlidersHorizontal size={15}/> Filtrele</button></div></div>
-        <div className="listing-layout">
-          <div className="car-grid">{filtered.map((car) => <article className="car-card" key={car.id}>
 
 
 
