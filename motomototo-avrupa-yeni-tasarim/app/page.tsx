@@ -94,6 +94,40 @@ export default function Home() {
       )
     )),
     h("section", { className: "hero" }, h("div", { className: "wrap hero-inner" },
+      h("div", { className: "hero-copy" }, h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO"), h("h1", null, "Türkiye ve Avrupa İkinci El & Sıfır ", h("em", null, "Araç İlanları.")), h("p", null, "Onaylı otomobil, motosiklet ve ticari araç ilanlarını karşılaştırın, güvenle alın veya ücretsiz ilan verin."), h("div", { className: "hero-points" }, h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"))),
+      h("div", { className: "hero-visual", onClick: () => setSelectedCar(currentVitrin), style: { cursor: "pointer" } }, h("div", { className: "hero-glow" }), h("img", { src: currentVitrin.image, alt: `${currentVitrin.brand} ${currentVitrin.model}` }), h("div", { className: "hero-stamp" }, h("b", null, `${currentVitrin.brand} ${currentVitrin.model}`), h("span", null, `${displayPrice(currentVitrin.price)} · ${currentVitrin.city}`)))
+    )),
+    h("div", { className: "wrap search-wrap", id: "arama" }, h("div", { className: "search-panel" },
+      h("div", { className: "search-fields" },
+        h("label", { className: "field" }, h("span", null, "MARKA"), h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))),
+        h("label", { className: "field" }, h("span", null, "MODEL"), h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Model ara..." })),
+        h("label", { className: "field" }, h("span", null, "ŞEHİR"), h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))),
+        h("button", { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) }, h(Search, { size: 18 }), " Ara")
+      )
+    )),
+    h("section", { className: "wrap categories", id: "kategoriler" },
+      h("div", { className: "category-grid" }, categories.map(({ name, detail, icon: Icon }) =>
+        h("button", { type: "button", className: "category-card", key: name, onClick: () => { setCategory(name); setBrand("Tüm markalar"); }, style: { cursor: "pointer", textAlign: "left" } },
+          h("span", { className: "category-icon" }, h(Icon, { size: 22 })), h("b", null, name), h("small", null, detail)
+        )
+      ))
+    ),
+    h("section", { className: "wrap listings", id: "ilanlar" },
+      h("div", { className: "listing-tools" }, h("span", null, `${filtered.length} ilan`), h("button", { className: "currency", onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL") }, currency)),
+      h("div", { className: "listing-layout" },
+        h("div", { className: "car-grid" }, filtered.map((car) => h("article", { className: "car-card", key: car.id, onClick: () => setSelectedCar(car), style: { cursor: "pointer" } },
+          h("div", { className: "car-image" }, h("img", { src: car.image, alt: `${car.brand} ${car.model}` }), h("span", { className: "car-tag" }, car.category || "İlan"), h("button", { className: `fav ${favorites.includes(car.id) ? "saved" : ""}`, onClick: (e: any) => { e.stopPropagation(); toggleFav(car.id); } }, h(Heart, { size: 18, fill: favorites.includes(car.id) ? "currentColor" : "none" }))),
+          h("div", { className: "car-info" }, h("div", { className: "car-brand" }, car.brand), h("h3", null, car.model), h("div", { className: "specs" }, h("span", null, h(CalendarDays, { size: 14 }), car.year), h("span", null, h(Gauge, { size: 14 }), `${car.km} km`)), h("div", { className: "specs second" }, h("span", null, h(Fuel, { size: 14 }), car.fuel), h("span", null, h(MapPin, { size: 14 }), car.city)), h("div", { className: "car-foot" }, h("b", null, displayPrice(car.price)), h("span", null, car.gear)))
+        ))),
+        h("aside", { className: "seller-card", id: "kurumsal" }, h("h3", null, "Aracınızı kolayca ", h("em", null, "satın.")), h("button", { onClick: () => setShowPost(true), className: "seller-button" }, "Ücretsiz ilan ver ", h(ArrowRight, { size: 16 })))
+      )
+    ),
+    h("footer", { id: "yardim" }, h("div", { className: "wrap footer-bottom" }, h("span", null, "© 2026 Motomototo"), h("span", null, "Türkiye · TL / EUR"))),
+    showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
+    showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) }),
+    selectedCar && h(DetailModal, { car: selectedCar, user, onClose: () => setSelectedCar(null), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)) })
+  );
+}
 
 
 
