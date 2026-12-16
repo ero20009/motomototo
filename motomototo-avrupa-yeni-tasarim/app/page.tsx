@@ -135,16 +135,7 @@ export default function Home() {
     showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
     showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) }),
     selectedCar && h(DetailModal, { car: selectedCar, user, onClose: () => setSelectedCar(null), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)) })
-  );
-
-  const [vitrinIdx, setVitrinIdx] = useState(0);
-  const vitrinList = list.slice(0, 12);
-
-  useEffect(() => {
-    if (vitrinList.length <= 4) return;
-    const t = setInterval(() => setVitrinIdx((i) => (i + 1) % vitrinList.length), 3500);
-    return () => clearInterval(t);
-  }, [vitrinList.length]);
+ 
 
 
 
