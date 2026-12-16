@@ -6,16 +6,17 @@ import { AuthModal, PostModal } from "./Modals";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
 const h = React.createElement;
+const U = "https://unsplash.com";
+const Q = "?auto=format&fit=crop&w=1000&q=85";
 
 const cars = [
-  { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: "https://unsplash.com", tag: "Öne çıkan" },
-  { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: "https://unsplash.com", tag: "Yeni ilan" },
-  { id: 3, brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: "https://unsplash.com", tag: "Fiyatı düştü" },
-  { id: 4, brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: "https://unsplash.com", tag: "Yeni ilan" },
-  { id: 5, brand: "Volvo", model: "XC60 B4", year: 2022, km: "35.000", fuel: "Dizel", gear: "Otomatik", city: "Antalya", price: "3.150.000", image: "https://unsplash.com", tag: "Kurumsal" },
-  { id: 6, brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "1.675.000", image: "https://unsplash.com", tag: "Öne çıkan" }
+  { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: U + "1555215695-3004980ad54e" + Q, tag: "Öne çıkan" },
+  { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: U + "1618843479313-40f8afb4b4d8" + Q, tag: "Yeni ilan" },
+  { id: 3, brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: U + "1606664515524-ed2f786a0bd6" + Q, tag: "Fiyatı düştü" },
+  { id: 4, brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: U + "1519641471654-76ce0107ad1b" + Q, tag: "Yeni ilan" },
+  { id: 5, brand: "Volvo", model: "XC60 B4", year: 2022, km: "35.000", fuel: "Dizel", gear: "Otomatik", city: "Antalya", price: "3.150.000", image: U + "1563720223185-11003d516935" + Q, tag: "Kurumsal" },
+  { id: 6, brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "1.675.000", image: U + "1621007947382-bb3c3994e3fb" + Q, tag: "Öne çıkan" }
 ];
-
 
 const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota"];
 const cities = ["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya"];
@@ -63,7 +64,7 @@ export default function Home() {
     )),
     h("section", { className: "hero" }, h("div", { className: "wrap hero-inner" },
       h("div", { className: "hero-copy" }, h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO'YA HOŞ GELDİNİZ"), h("h1", null, "Araç alım satımında", h("br"), h("em", null, "güvenilir adres.")), h("p", null, "Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin."), h("div", { className: "hero-points" }, h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"), h("span", null, h(BadgeCheck, { size: 16 }), " Kolay ilan yönetimi"))),
-      h("div", { className: "hero-visual" }, h("div", { className: "hero-glow" }), h("img", { src: "https://unsplash.com", alt: "BMW" }), h("div", { className: "hero-stamp" }, h("b", null, "DOĞRU ARAÇ"), h("span", null, "DOĞRU YERDE")))
+      h("div", { className: "hero-visual" }, h("div", { className: "hero-glow" }), h("img", { src: U + "1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=90", alt: "BMW" }), h("div", { className: "hero-stamp" }, h("b", null, "DOĞRU ARAÇ"), h("span", null, "DOĞRU YERDE")))
     )),
     h("div", { className: "wrap search-wrap", id: "arama" }, h("div", { className: "search-panel" },
       h("div", { className: "search-heading" }, h("div", null, h("b", null, "Aracınızı hemen bulun"), h("span", null, "Size en uygun ilanları listeleyin")), h("span", { className: "search-type" }, h(CarFront, { size: 17 }), " Otomobil")),
@@ -90,17 +91,5 @@ export default function Home() {
       h("div", { className: "listing-tools" }, h("span", null, `${filtered.length} ilan listeleniyor`), h("div", null, h("button", { className: "currency", onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL") }, currency, " ", h(ChevronDown, { size: 14 })), h("button", { className: "filter", onClick: () => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" }) }, h(SlidersHorizontal, { size: 15 }), " Filtrele"))),
       h("div", { className: "listing-layout" },
         h("div", { className: "car-grid" }, filtered.map((car) => h("article", { className: "car-card", key: car.id },
-          h("div", { className: "car-image" }, h("img", { src: car.image, alt: `${car.brand} ${car.model}` }), h("span", { className: "car-tag" }, car.tag || "İlan"), h("button", { className: `fav ${favorites.includes(car.id) ? "saved" : ""}`, onClick: () => toggleFav(car.id) }, h(Heart, { size: 18, fill: favorites.includes(car.id) ? "currentColor" : "none" }))),
-          h("div", { className: "car-info" }, h("div", { className: "car-brand" }, car.brand), h("h3", null, car.model), h("div", { className: "specs" }, h("span", null, h(CalendarDays, { size: 14 }), car.year), h("span", null, h(Gauge, { size: 14 }), `${car.km} km`)), h("div", { className: "specs second" }, h("span", null, h(Fuel, { size: 14 }), car.fuel), h("span", null, h(MapPin, { size: 14 }), car.city)), h("div", { className: "car-foot" }, h("b", null, displayPrice(car.price)), h("span", null, car.gear)))
-        ))),
-        h("aside", { className: "seller-card", id: "kurumsal" }, h("div", { className: "seller-kicker" }, "MOTOMOTOTO'DA SATIŞA BAŞLAYIN"), h("h3", null, "Aracınızı kolayca ", h("em", null, "satın.")), h("p", null, "İlanınızı birkaç adımda yayınlayın, binlerce potansiyel alıcıya ulaşın."), h("button", { onClick: () => setShowPost(true), className: "seller-button" }, "Ücretsiz ilan ver ", h(ArrowRight, { size: 16 })), h("div", { className: "seller-art" }, h("img", { src: "https://unsplash.com", alt: "Satış" })))
-      )
-    ),
-    h("section", { className: "bottom-cta", id: "ilanver" }, h("div", { className: "wrap bottom-cta-inner" }, h("div", null, h("span", { className: "eyebrow" }, "MOTOMOTOTO KURUMSAL"), h("h2", null, "Aracınızı doğru alıcıyla", h("br"), h("em", null, "buluşturun.")), h("p", null, "Otomotiv profesyonelleri için güçlü dijital vitrin.")), h("button", { onClick: () => setShowPost(true), className: "sell" }, h(Plus, { size: 17 }), " Hemen ilan ver"))),
-    h("footer", { id: "yardim" }, h("div", { className: "wrap footer-bottom" }, h("span", null, "© 2026 Motomototo. Tüm hakları saklıdır."), h("span", null, "Türkiye · TL / EUR"))),
-    showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
-    showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) })
-  );
-}
 
 
