@@ -1,18 +1,11 @@
 "use client";
-
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
-import {
-  Search, MapPin, ChevronDown, Heart, SlidersHorizontal, ShieldCheck,
-  CarFront, Menu, ArrowRight, BadgeCheck, Gauge, CalendarDays, Fuel,
-  Plus, Bike, Truck, Caravan, Tractor, Grid2X2, Headphones, Globe2
-} from "lucide-react";
+import { Search, MapPin, ChevronDown, Heart, SlidersHorizontal, ShieldCheck, CarFront, Menu, ArrowRight, BadgeCheck, Gauge, CalendarDays, Fuel, Plus, Bike, Truck, Caravan, Tractor, Grid2X2, Headphones, Globe2 } from "lucide-react";
 import { AuthModal, PostModal } from "./Modals";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
+const h = React.createElement;
 
 const cars = [
   { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: "https://unsplash.com", tag: "Öne çıkan" },
@@ -35,8 +28,6 @@ const categories = [
   { name: "Diğer araçlar", detail: "750 ilan", icon: Grid2X2 }
 ];
 
-const h = React.createElement;
-
 export default function Home() {
   const [brand, setBrand] = useState("Tüm markalar");
   const [city, setCity] = useState("Tüm şehirler");
@@ -50,130 +41,52 @@ export default function Home() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
-    supabase.from("ilanlar").select("*").order("id", { ascending: false }).then(({ data }) => {
-      if (data && data.length > 0) setDbCars(data);
-    });
+    supabase.from("ilanlar").select("*").order("id", { ascending: false }).then(({ data }) => { if (data?.length) setDbCars(data); });
   }, []);
 
   const list = dbCars.length > 0 ? dbCars : cars;
-
-  const filtered = useMemo(() => list.filter((car) =>
-    (brand === "Tüm markalar" || car.brand === brand) &&
-    (city === "Tüm şehirler" || car.city === city) &&
-    (`${car.brand} ${car.model}`.toLowerCase().includes(query.toLowerCase()))
-  ), [list, brand, city, query]);
-
-  const toggleFav = (id: any) => setFavorites((old) =>
-    old.includes(id) ? old.filter((item) => item !== id) : [...old, id]
-  );
-
-  const displayPrice = (price: string) => {
-    const num = Number(String(price).replaceAll(".", "").replaceAll(",", ""));
-    if (!num) return `${price} ₺`;
-    return currency === "TL" ? `${num.toLocaleString("tr-TR")} ₺` : `€${Math.round(num / 35).toLocaleString("tr-TR")}`;
-  };
+  const filtered = useMemo(() => list.filter((c) => (brand === "Tüm markalar" || c.brand === brand) && (city === "Tüm şehirler" || c.city === city) && (`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase()))), [list, brand, city, query]);
+  const toggleFav = (id: any) => setFavorites((o) => o.includes(id) ? o.filter((i) => i !== id) : [...o, id]);
+  const displayPrice = (p: string) => { const n = Number(String(p).replaceAll(".", "").replaceAll(",", "")); return !n ? `${p} ₺` : currency === "TL" ? `${n.toLocaleString("tr-TR")} ₺` : `€${Math.round(n / 35).toLocaleString("tr-TR")}`; };
 
   return h("main", null,
-    h("div", { className: "topline" },
-      h("div", { className: "wrap topline-inner" },
-        h("span", null, "Türkiye ve Avrupa'da araç alım satımının yeni adresi"),
-        h("div", null,
-          h("a", { href: "#guven" }, "Güvenli alışveriş"),
-          h("a", { href: "#yardim" }, "Yardım merkezi"),
-          h("span", null, h(Globe2, { size: 13 }), " TR ", h(ChevronDown, { size: 12 }))
-        )
+    h("div", { className: "topline" }, h("div", { className: "wrap topline-inner" }, h("span", null, "Türkiye ve Avrupa'da araç alım satımının yeni adresi"), h("div", null, h("a", { href: "#guven" }, "Güvenli alışveriş"), h("a", { href: "#yardim" }, "Yardım merkezi"), h("span", null, h(Globe2, { size: 13 }), " TR ", h(ChevronDown, { size: 12 }))))),
+    h("header", { className: "header" }, h("div", { className: "wrap nav" },
+      h("a", { className: "logo", href: "#" }, h("span", { className: "logo-mark" }, "M"), h("span", null, "MOTOMOTOTO", h("small", null, "ARAÇ PAZARYERİ"))),
+      h("nav", null, h("a", { className: "active", href: "#" }, "Ana sayfa"), h("a", { href: "#ilanlar" }, "Tüm ilanlar"), h("a", { href: "#kategoriler" }, "Kategoriler"), h("a", { href: "#kurumsal" }, "Kurumsal"), h("a", { href: "#yardim" }, "İletişim")),
+      h("div", { className: "nav-actions" },
+        user ? h("button", { className: "login", onClick: () => { supabase.auth.signOut(); setUser(null); } }, `Çıkış (${user.email?.split("@")[0]})`) : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
+        h("button", { className: "sell", onClick: () => setShowPost(true) }, h(Plus, { size: 17 }), " İlan ver"),
+        h("button", { className: "mobile-menu" }, h(Menu))
       )
-    ),
-    h("header", { className: "header" },
-      h("div", { className: "wrap nav" },
-        h("a", { className: "logo", href: "#" },
-          h("span", { className: "logo-mark" }, "M"),
-          h("span", null, "MOTOMOTOTO", h("small", null, "ARAÇ PAZARYERİ"))
-        ),
-        h("nav", null,
-          h("a", { className: "active", href: "#" }, "Ana sayfa"),
-          h("a", { href: "#ilanlar" }, "Tüm ilanlar"),
-          h("a", { href: "#kategoriler" }, "Kategoriler"),
-          h("a", { href: "#kurumsal" }, "Kurumsal"),
-          h("a", { href: "#yardim" }, "İletişim")
-        ),
-        h("div", { className: "nav-actions" },
-          user
-            ? h("button", { className: "login", onClick: () => { supabase.auth.signOut(); setUser(null); } }, `Çıkış (${user.email?.split("@")[0]})`)
-            : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
-          h("button", { className: "sell", onClick: () => setShowPost(true) }, h(Plus, { size: 17 }), " İlan ver"),
-          h("button", { className: "mobile-menu" }, h(Menu))
-        )
-      )
-    ),
-    h("section", { className: "hero" },
-      h("div", { className: "wrap hero-inner" },
-        h("div", { className: "hero-copy" },
-          h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO'YA HOŞ GELDİNİZ"),
-          h("h1", null, "Araç alım satımında", h("br"), h("em", null, "güvenilir adres.")),
-          h("p", null, "Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin, karşılaştırın ve güvenle iletişime geçin."),
-          h("div", { className: "hero-points" },
-            h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"),
-            h("span", null, h(BadgeCheck, { size: 16 }), " Kolay ilan yönetimi")
-          )
-        ),
-        h("div", { className: "hero-visual" },
-          h("div", { className: "hero-glow" }),
-          h("img", { src: "https://unsplash.com", alt: "BMW" }),
-          h("div", { className: "hero-stamp" }, h("b", null, "DOĞRU ARAÇ"), h("span", null, "DOĞRU YERDE"))
-        )
-      )
-    ),
-    h("div", { className: "wrap search-wrap", id: "arama" },
-      h("div", { className: "search-panel" },
-        h("div", { className: "search-heading" },
-          h("div", null, h("b", null, "Aracınızı hemen bulun"), h("span", null, "Size en uygun ilanları listeleyin")),
-          h("span", { className: "search-type" }, h(CarFront, { size: 17 }), " Otomobil")
-        ),
-        h("div", { className: "search-fields" },
-          h("label", { className: "field" },
-            h("span", null, "MARKA"),
-            h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))
-          ),
-          h("label", { className: "field" },
-            h("span", null, "MODEL / ANAHTAR KELİME"),
-            h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Örn. 320i, Corolla..." })
-          ),
-          h("label", { className: "field" },
-            h("span", null, "ŞEHİR"),
-            h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))
-          ),
-          h("button", { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) }, h(Search, { size: 18 }), " Ara")
-        ),
-        h("div", { className: "search-bottom" },
-          h("span", null, h(SlidersHorizontal, { size: 14 }), " Marka, model ve konuma göre arayın"),
-          h("span", null, h("b", null, filtered.length), " ilan listeleniyor")
-        )
-      )
-    ),
-    h("section", { className: "wrap categories", id: "kategoriler" },
-      h("div", { className: "section-mini-head" },
-        h("div", null, h("span", { className: "eyebrow dark" }, "ARADIĞINIZ HER ARAÇ"), h("h2", null, "Kategorileri ", h("em", null, "keşfedin"))),
-        h("a", { className: "all-link", href: "#ilanlar" }, "Tüm kategoriler ", h(ArrowRight, { size: 16 }))
+    )),
+    h("section", { className: "hero" }, h("div", { className: "wrap hero-inner" },
+      h("div", { className: "hero-copy" }, h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO'YA HOŞ GELDİNİZ"), h("h1", null, "Araç alım satımında", h("br"), h("em", null, "güvenilir adres.")), h("p", null, "Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin."), h("div", { className: "hero-points" }, h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"), h("span", null, h(BadgeCheck, { size: 16 }), " Kolay ilan yönetimi"))),
+      h("div", { className: "hero-visual" }, h("div", { className: "hero-glow" }), h("img", { src: "https://unsplash.com", alt: "BMW" }), h("div", { className: "hero-stamp" }, h("b", null, "DOĞRU ARAÇ"), h("span", null, "DOĞRU YERDE")))
+    )),
+    h("div", { className: "wrap search-wrap", id: "arama" }, h("div", { className: "search-panel" },
+      h("div", { className: "search-heading" }, h("div", null, h("b", null, "Aracınızı hemen bulun"), h("span", null, "Size en uygun ilanları listeleyin")), h("span", { className: "search-type" }, h(CarFront, { size: 17 }), " Otomobil")),
+      h("div", { className: "search-fields" },
+        h("label", { className: "field" }, h("span", null, "MARKA"), h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))),
+        h("label", { className: "field" }, h("span", null, "MODEL / ANAHTAR KELİME"), h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Örn. 320i, Corolla..." })),
+        h("label", { className: "field" }, h("span", null, "ŞEHİR"), h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))),
+        h("button", { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) }, h(Search, { size: 18 }), " Ara")
       ),
-      h("div", { className: "category-grid" },
-        categories.map(({ name, detail, icon: Icon }) =>
-          h("a", { className: "category-card", href: "#ilanlar", key: name },
-            h("span", { className: "category-icon" }, h(Icon, { size: 22 })),
-            h("b", null, name),
-            h("small", null, detail)
-          )
-        )
-      )
+      h("div", { className: "search-bottom" }, h("span", null, h(SlidersHorizontal, { size: 14 }), " Marka, model ve konuma göre arayın"), h("span", null, h("b", null, filtered.length), " ilan listeleniyor"))
+    )),
+    h("section", { className: "wrap categories", id: "kategoriler" },
+      h("div", { className: "section-mini-head" }, h("div", null, h("span", { className: "eyebrow dark" }, "ARADIĞINIZ HER ARAÇ"), h("h2", null, "Kategorileri ", h("em", null, "keşfedin"))), h("a", { className: "all-link", href: "#ilanlar" }, "Tüm kategoriler ", h(ArrowRight, { size: 16 }))),
+      h("div", { className: "category-grid" }, categories.map(({ name, detail, icon: Icon }) => h("a", { className: "category-card", href: "#ilanlar", key: name }, h("span", { className: "category-icon" }, h(Icon, { size: 22 })), h("b", null, name), h("small", null, detail))))
+    ),
+    h("section", { className: "wrap trust-row", id: "guven" },
+      h("div", null, h("span", { className: "trust-icon" }, h(ShieldCheck)), h("span", null, h("b", null, "Güvenli alışveriş"), h("small", null, "Şeffaf ilan deneyimi"))),
+      h("div", null, h("span", { className: "trust-icon" }, h(Search)), h("span", null, h("b", null, "Hızlı ve kolay"), h("small", null, "Aradığınız araca kolay ulaşın"))),
+      h("div", null, h("span", { className: "trust-icon" }, h(Headphones)), h("span", null, h("b", null, "7/24 destek"), h("small", null, "Her zaman yanınızdayız"))),
+      h("div", null, h("span", { className: "trust-icon" }, h(Globe2)), h("span", null, h("b", null, "Türkiye ve Avrupa"), h("small", null, "Geniş ilan ağı")))
     ),
     h("section", { className: "wrap listings", id: "ilanlar" },
-      h("div", { className: "section-head" },
-        h("div", null, h("span", { className: "eyebrow dark" }, "SİZİN İÇİN SEÇTİKLERİMİZ"), h("h2", null, "Öne çıkan ", h("em", null, "ilanlar")), h("p", null, "Özenle seçilmiş araç ilanlarını keşfedin.")),
-        h("a", { className: "all-link", href: "#ilanlar" }, "Tüm ilanları gör ", h(ArrowRight, { size: 16 }))
-      ),
-      h("div", { className: "listing-tools" },
-        h("span", null, `${filtered.length} ilan listeleniyor`),
-        h("div", null,
+      h("div", { className: "section-head" }, h("div", null, h("span", { className: "eyebrow dark" }, "SİZİN İÇİN SEÇTİKLERİMİZ"), h("h2", null, "Öne çıkan ", h("em", null, "ilanlar")), h("p", null, "Özenle seçilmiş araç ilanlarını keşfedin.")), h("a", { className: "all-link", href: "#ilanlar" }, "Tüm ilanları gör ", h(ArrowRight, { size: 16 }))),
+
 
 
 
