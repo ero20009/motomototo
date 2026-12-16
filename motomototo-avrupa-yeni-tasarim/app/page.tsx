@@ -8,7 +8,7 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", proces
 const h = React.createElement;
 const U = ["https:/", "https://unsplash.com", "photo-"].join("/");
 const Q = "?auto=format&fit=crop&w=1000&q=85";
-
+const W = "https://" + "upload.wikimedia" + ".org/wikipedia/commons/thumb/";
 const cars = [
   { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: U + "1555215695-3004980ad54e" + Q, tag: "Öne çıkan" },
   { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: U + "1618843479313-40f8afb4b4d8" + Q, tag: "Yeni ilan" },
