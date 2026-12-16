@@ -137,5 +137,15 @@ export default function Home() {
     selectedCar && h(DetailModal, { car: selectedCar, user, onClose: () => setSelectedCar(null), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)) })
   );
 }
+  const [vitrinIdx, setVitrinIdx] = useState(0);
+  const vitrinList = list.slice(0, 12);
+
+  useEffect(() => {
+    if (vitrinList.length <= 4) return;
+    const t = setInterval(() => setVitrinIdx((i) => (i + 1) % vitrinList.length), 3500);
+    return () => clearInterval(t);
+  }, [vitrinList.length]);
+
+  const visibleVitrin = Array.from({ length: Math.min(4, vitrinList.length) }, (_, k) => vitrinList[(vitrinIdx + k) % vitrinList.length]);
 
 
