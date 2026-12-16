@@ -5,11 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import {
   Search, MapPin, ChevronDown, Heart, SlidersHorizontal, ShieldCheck,
   CarFront, Menu, ArrowRight, BadgeCheck, Gauge, CalendarDays, Fuel,
-  Plus, Bike, Truck, Caravan, Tractor, Grid2X2, Headphones, Globe2,
-  X, LogOut, User, CheckCircle2, Loader2
+  Plus, Bike, Truck, Caravan, Tractor, Grid2X2, Headphones, Globe2, X, LogOut, User
 } from "lucide-react";
 
-// Supabase Bağlantısı (Vercel Environment Variables üzerinden okunur)
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
@@ -25,23 +23,19 @@ interface CarListing {
   city: string;
   price: string;
   image: string;
-  tag: string;
-  phone?: string;
+  tag?: string;
 }
 
-// Veritabanı boşken veya başlangıç vitrini için örnek araçlar
-const initialCars: CarListing[] = [
-  { id: "sample-1", brand: "BMW", model: "M5 Competition", year: 2022, km: "34.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "6.450.000", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=85", tag: "Öne çıkan" },
-  { id: "sample-2", brand: "Mercedes-Benz", model: "AMG GT R", year: 2021, km: "18.200", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "9.850.000", image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1000&q=85", tag: "Yeni ilan" },
-  { id: "sample-3", brand: "Audi", model: "RS6 Avant Quattro", year: 2021, km: "41.000", fuel: "Benzin", gear: "Otomatik", city: "İzmir", price: "7.250.000", image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1000&q=85", tag: "Fiyatı düştü" },
-  { id: "sample-4", brand: "Land Rover", model: "Range Rover Sport", year: 2022, km: "29.800", fuel: "Dizel", gear: "Otomatik", city: "Bursa", price: "5.950.000", image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=85", tag: "Kurumsal" },
-  { id: "sample-5", brand: "Honda", model: "CR-V 1.5 VTEC", year: 2023, km: "15.400", fuel: "Benzin", gear: "Otomatik", city: "Antalya", price: "2.180.000", image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1000&q=85", tag: "Yeni ilan" },
-  { id: "sample-6", brand: "Toyota", model: "Camry 2.5 Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "2.490.000", image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1000&q=85", tag: "Öne çıkan" },
+const sampleCars: CarListing[] = [
+  { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: "https://unsplash.com", tag: "Öne çıkan" },
+  { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: "https://unsplash.com", tag: "Yeni ilan" },
+  { id: 3, brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: "https://unsplash.com", tag: "Fiyatı düştü" },
+  { id: 4, brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: "https://unsplash.com", tag: "Yeni ilan" },
+  { id: 5, brand: "Volvo", model: "XC60 B4", year: 2022, km: "35.000", fuel: "Dizel", gear: "Otomatik", city: "Antalya", price: "3.150.000", image: "https://unsplash.com", tag: "Kurumsal" },
+  { id: 6, brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "12.400", fuel: "Hibrit", gear: "Otomatik", city: "Konya", price: "1.675.000", image: "https://unsplash.com", tag: "Öne çıkan" },
 ];
 
-const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Land Rover", "Honda", "Toyota", "Volkswagen", "Volvo", "Chevrolet"];
-const cities = ["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya", "Adana", "Mersin"];
-
+const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota", "Renault", "Fiat", "Ford"];
 const categories = [
   { name: "Otomobil", detail: "12.450 ilan", icon: CarFront },
   { name: "Motosiklet", detail: "2.180 ilan", icon: Bike },
@@ -53,8 +47,7 @@ const categories = [
 ];
 
 export default function Home() {
-  const [cars, setCars] = useState<CarListing[]>(initialCars);
-  const [loadingCars, setLoadingCars] = useState(true);
+  const [listings, setListings] = useState<CarListing[]>(sampleCars);
   const [brand, setBrand] = useState("Tüm markalar");
   const [city, setCity] = useState("Tüm şehirler");
   const [query, setQuery] = useState("");
@@ -63,17 +56,14 @@ export default function Home() {
 
   // Üyelik (Auth) State
   const [user, setUser] = useState<any>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
 
-  // İlan Verme (Modal) State
-  const [postModalOpen, setPostModalOpen] = useState(false);
-  const [postLoading, setPostLoading] = useState(false);
-  const [postError, setPostError] = useState("");
+  // İlan Verme Modal State
+  const [showPostModal, setShowPostModal] = useState(false);
   const [newCar, setNewCar] = useState({
     brand: "BMW",
     model: "",
@@ -83,16 +73,13 @@ export default function Home() {
     gear: "Otomatik",
     city: "İstanbul",
     price: "",
-    image: "",
-    phone: "",
+    image: "https://unsplash.com"
   });
+  const [submitting, setSubmitting] = useState(false);
 
-  // Supabase'den İlanları ve Kullanıcı Oturumunu Çek
+  // Veritabanından ilanları ve oturumu çekme
   useEffect(() => {
-    if (!supabase) {
-      setLoadingCars(false);
-      return;
-    }
+    if (!supabase) return;
 
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
@@ -111,154 +98,130 @@ export default function Home() {
 
   const fetchListings = async () => {
     if (!supabase) return;
-    setLoadingCars(true);
     const { data, error } = await supabase
       .from("ilanlar")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("id", { ascending: false });
 
     if (!error && data && data.length > 0) {
-      const formatted: CarListing[] = data.map((item: any) => ({
-        id: item.id,
-        brand: item.brand || item.marka || "Otomobil",
-        model: item.model || "",
-        year: Number(item.year || item.yil || 2023),
-        km: String(item.km || "0"),
-        fuel: item.fuel || item.yakit || "Benzin",
-        gear: item.gear || item.vites || "Otomatik",
-        city: item.city || item.sehir || "İstanbul",
-        price: String(item.price || item.fiyat || "0"),
-        image: item.image || item.resim || "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=85",
-        tag: "Yeni ilan",
-        phone: item.phone || item.telefon || "",
-      }));
-      setCars([...formatted, ...initialCars]);
+      setListings(data);
     }
-    setLoadingCars(false);
   };
 
-  // Giriş / Kayıt İşlemi
-  const handleAuthSubmit = async (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
-    setAuthLoading(true);
-    setAuthMessage("");
+    setAuthMessage("İşlem yapılıyor...");
 
     if (authMode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setAuthMessage(`Hata: ${error.message}`);
-      } else {
-        setAuthModalOpen(false);
-        setEmail("");
-        setPassword("");
+      if (error) setAuthMessage("Hata: " + error.message);
+      else {
+        setShowAuthModal(false);
+        setAuthMessage("");
       }
     } else {
       const { error } = await supabase.auth.signUp({ email, password });
-      if (error) {
-        setAuthMessage(`Hata: ${error.message}`);
-      } else {
-        setAuthMessage("Kayıt başarılı! E-posta adresinizi onaylayın veya giriş yapın.");
-      }
+      if (error) setAuthMessage("Hata: " + error.message);
+      else setAuthMessage("Kayıt başarılı! E-postanızı kontrol edin veya giriş yapın.");
     }
-    setAuthLoading(false);
   };
 
   const handleLogout = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
-    setUser(null);
   };
 
-  // Yeni İlan Kaydetme İşlemi
   const handleCreateListing = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
-    setPostLoading(true);
-    setPostError("");
-
-    const cleanPrice = newCar.price.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    const cleanKm = newCar.km.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    const fallbackImage = "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=85";
+    setSubmitting(true);
 
     const payload = {
-      brand: newCar.brand,
-      model: newCar.model,
-      year: Number(newCar.year),
-      km: cleanKm || "0",
-      fuel: newCar.fuel,
-      gear: newCar.gear,
-      city: newCar.city,
-      price: cleanPrice || "1.000.000",
-      image: newCar.image.trim() || fallbackImage,
-      phone: newCar.phone,
-      user_email: user?.email || "misafir@motomototo.com.tr",
+      ...newCar,
+      tag: "Yeni ilan",
+      user_id: user?.id || null
     };
 
-    const { error } = await supabase.from("ilanlar").insert([payload]);
+    const { data, error } = await supabase.from("ilanlar").insert([payload]).select();
 
+    setSubmitting(false);
     if (error) {
-      setPostError(`İlan kaydedilemedi: ${error.message}`);
+      alert("İlan kaydedilirken hata oluştu: " + error.message);
     } else {
-      await fetchListings();
-      setPostModalOpen(false);
-      setNewCar({
-        brand: "BMW",
-        model: "",
-        year: 2023,
-        km: "",
-        fuel: "Benzin",
-        gear: "Otomatik",
-        city: "İstanbul",
-        price: "",
-        image: "",
-        phone: "",
-      });
+      if (data && data.length > 0) {
+        setListings((prev) => [data[0], ...prev]);
+      } else {
+        fetchListings();
+      }
+      setShowPostModal(false);
+      setNewCar({ ...newCar, model: "", km: "", price: "" });
     }
-    setPostLoading(false);
   };
 
-  const filtered = useMemo(
-    () =>
-      cars.filter(
-        (car) =>
-          (brand === "Tüm markalar" || car.brand === brand) &&
-          (city === "Tüm şehirler" || car.city === city) &&
-          `${car.brand} ${car.model}`.toLowerCase().includes(query.toLowerCase())
-      ),
-    [cars, brand, city, query]
+  const filtered = useMemo(() => listings.filter((car) =>
+    (brand === "Tüm markalar" || car.brand === brand) &&
+    (city === "Tüm şehirler" || car.city === city) &&
+    (`${car.brand} ${car.model}`.toLowerCase().includes(query.toLowerCase()))
+  ), [listings, brand, city, query]);
+
+  const toggleFav = (id: number | string) => setFavorites((old) =>
+    old.includes(id) ? old.filter((item) => item !== id) : [...old, id]
   );
 
-  const toggleFav = (id: number | string) =>
-    setFavorites((old) => (old.includes(id) ? old.filter((item) => item !== id) : [...old, id]));
-
-  const displayPrice = (price: string) =>
-    currency === "TL"
-      ? `${price} ₺`
-      : `€${Math.round(Number(price.replaceAll(".", "")) / 35).toLocaleString("tr-TR")}`;
+  const displayPrice = (price: string) => {
+    const cleanNum = Number(String(price).replaceAll(".", "").replaceAll(",", ""));
+    if (isNaN(cleanNum) || cleanNum === 0) return `${price} ₺`;
+    return currency === "TL"
+      ? `${cleanNum.toLocaleString("tr-TR")} ₺`
+      : `€${Math.round(cleanNum / 35).toLocaleString("tr-TR")}`;
+  };
 
   return (
     <main>
       <div className="topline">
         <div className="wrap topline-inner">
           <span>Türkiye ve Avrupa'da araç alım satımının yeni adresi</span>
-          <div>
-            <a href="#guven">Güvenli alışveriş</a>
-            <a href="#yardim">Yardım merkezi</a>
-            <span>
-              <Globe2 size={13} /> TR <ChevronDown size={12} />
-            </span>
-          </div>
+          <div><a href="#guven">Güvenli alışveriş</a><a href="#yardim">Yardım merkezi</a><span><Globe2 size={13}/> TR <ChevronDown size={12}/></span></div>
         </div>
       </div>
 
       <header className="header">
         <div className="wrap nav">
           <a className="logo" href="#" aria-label="Motomototo ana sayfa">
-            <span className="logo-mark">M</span>
-            <span>
-              MOTOMOTOTO<small>ARAÇ PAZARYERİ</small>
-            </span>
+            <span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
           </a>
-          <nav>
+          <nav><a className="active" href="#">Ana sayfa</a><a href="#ilanlar">Tüm ilanlar</a><a href="#kategoriler">Kategoriler</a><a href="#kurumsal">Kurumsal</a><a href="#yardim">İletişim</a></nav>
+          <div className="nav-actions">
+            {user ? (
+              <button className="login" onClick={handleLogout} title={user.email}><LogOut size={15}/> Çıkış ({user.email?.split("@")[0]})</button>
+            ) : (
+              <button className="login" onClick={() => setShowAuthModal(true)}><User size={15}/> Giriş yap</button>
+            )}
+            <button className="sell" onClick={() => setShowPostModal(true)}><Plus size={17}/> İlan ver</button>
+            <button className="mobile-menu" aria-label="Menü"><Menu/></button>
+          </div>
+        </div>
+      </header>
+
+      <section className="hero">
+        <div className="wrap hero-inner">
+          <div className="hero-copy">
+            <div className="eyebrow"><span/> MOTOMOTOTO'YA HOŞ GELDİNİZ</div>
+            <h1>Araç alım satımında<br/><em>güvenilir adres.</em></h1>
+            <p>Hayalinizdeki aracı kolayca bulun. Türkiye ve Avrupa'dan binlerce ilanı keşfedin, karşılaştırın ve güvenle iletişime geçin.</p>
+            <div className="hero-points"><span><ShieldCheck size={16}/> Güvenli alışveriş</span><span><BadgeCheck size={16}/> Kolay ilan yönetimi</span></div>
+          </div>
+          <div className="hero-visual">
+            <div className="hero-glow"/>
+            <img src="https://unsplash.com" alt="Premium BMW otomobil"/>
+            <div className="hero-stamp"><b>DOĞRU ARAÇ</b><span>DOĞRU YERDE</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div className="wrap search-wrap" id="arama">
+        <div className="search-panel">
+          <div className="search-heading"><div><b>Aracınızı hemen bulun</b><span>Size en uygun ilanları listeleyin</span></div><span className="search-type"><CarFront size={17}/> Otomobil</span></div>
+          <div className="search-fields">
 
