@@ -13,55 +13,21 @@ footer{background:#0e2239;color:#c5d0dd}.footer-main{display:grid;grid-template-
 @media(max-width:1050px){.nav nav{gap:15px}.nav nav a{font-size:11px}.hero-inner{grid-template-columns:1fr 1fr}.hero-visual{height:310px}.category-grid{grid-template-columns:repeat(4,1fr)}.listing-layout{grid-template-columns:1fr}.seller-card{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:180px;padding-bottom:15px}.seller-art{height:150px;margin:0 -18px 0 0;grid-column:2;grid-row:1/5}.car-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){.wrap{width:min(100% - 30px,560px)}.topline-inner{height:30px}.topline-inner>div{gap:12px}.topline-inner>div a:first-child{display:none}.header{height:70px}.nav nav,.login{display:none}.mobile-menu{display:block;color:var(--navy)}.nav-actions{gap:9px}.sell{padding:10px 11px;font-size:10px}.logo{font-size:16px}.logo-mark{width:34px;height:34px}.hero-inner{display:flex;flex-direction:column;align-items:stretch;padding-top:38px;padding-bottom:15px;gap:0}.hero-copy{padding-bottom:0}h1{font-size:37px;margin:15px 0 10px}.hero-copy p{font-size:12px}.hero-points{margin-top:15px;gap:13px}.hero-points span{font-size:10px}.hero-visual{height:220px;margin-top:0}.hero-stamp{right:0;bottom:10px}.search-wrap{margin-top:0}.search-panel{padding:0 13px 13px}.search-heading{height:54px}.search-fields{grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}.field{height:54px}.search-btn{min-height:48px}.search-bottom{font-size:9px}.categories{padding-top:42px}.section-mini-head h2,.section-head h2{font-size:25px}.category-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}.category-card{padding:13px 8px}.category-card:last-child{grid-column:1/-1}.trust-row{grid-template-columns:1fr 1fr;padding:25px 0;margin-top:30px;gap:18px}.trust-icon{width:36px;height:36px}.trust-row b{font-size:10px}.trust-row small{font-size:9px}.listings{padding-top:42px;padding-bottom:48px}.section-head{align-items:flex-start;gap:10px}.section-head p{max-width:230px;line-height:1.5}.section-head .all-link{font-size:9px;white-space:nowrap}.listing-layout{display:block}.car-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.car-image{height:120px}.car-info{padding:10px}.car-info h3{font-size:12px}.specs{font-size:8px}.car-foot b{font-size:11px}.car-foot span{font-size:8px}.seller-card{margin-top:14px;min-height:170px}.seller-card h3{font-size:22px}.seller-art{height:130px}.bottom-cta{padding:30px 0}.bottom-cta-inner{align-items:flex-start;gap:18px;flex-direction:column}.bottom-cta h2{font-size:25px}.footer-main{grid-template-columns:1fr 1fr;gap:25px;padding:30px 0}.footer-brand{grid-column:1/-1}.footer-bottom{font-size:8px}.floating-note{left:10px;right:10px;bottom:8px;justify-content:center;font-size:8px}.search-heading>div span{font-size:9px}}
 @media(max-width:380px){.car-grid{grid-template-columns:1fr}.car-image{height:170px}.search-fields{grid-template-columns:1fr}.category-grid{grid-template-columns:1fr 1fr}.topline-inner{font-size:9px}}
-/* Kurumsal Yüksek Netlik ve Tipografi İyileştirmeleri */
-html, body {
+/* Sadece Renk Netliği ve Beyaz Zemin İyileştirmesi */
+html, body, main {
   background-color: #ffffff !important;
-  color: #0f172a !important;
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-  text-rendering: optimizeLegibility !important;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11" !important;
-}
-
-/* Üst Vitrin (Hero) Koyu Kurumsal Kontrast */
-.hero {
-  background: linear-gradient(135deg, #090d16 0%, #0f172a 60%, #172554 100%) !important;
-  border-bottom: 1px solid #1e293b !important;
-}
-
-.hero-copy h1 {
-  color: #ffffff !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.025em !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .hero-copy p {
   color: #f8fafc !important;
-  font-size: 17px !important;
-  font-weight: 400 !important;
-  line-height: 1.65 !important;
   opacity: 1 !important;
 }
 
-/* Alt Alan Tam Beyaz ve Keskin Kartlar */
-main, .categories, .listings, .trust-row {
-  background-color: #ffffff !important;
-}
-
-.search-panel, .car-card, .category-card, .seller-card {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03) !important;
-}
-
-.car-card:hover, .category-card:hover {
-  border-color: #1d4ed8 !important;
-  box-shadow: 0 20px 30px -10px rgba(29, 78, 216, 0.14) !important;
-  transform: translateY(-2px);
-  transition: all 0.2s ease;
-}
-
-/* Görsellerin Piksel Netliğini Koru */
-img {
-  image-rendering: -webkit-optimize-contrast;
+.hero-visual img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 16px;
 }
