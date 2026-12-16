@@ -89,7 +89,29 @@ export default function Home() {
     )),
     h("section", { className: "wrap categories", id: "kategoriler" },
       h("div", { className: "section-mini-head" }, h("div", null, h("span", { className: "eyebrow dark" }, "ARADIĞINIZ HER ARAÇ"), h("h2", null, "Kategorileri ", h("em", null, "keşfedin"))), h("a", { className: "all-link", href: "#ilanlar", onClick: () => setCategory("Tümü") }, "Tüm kategoriler ", h(ArrowRight, { size: 16 }))),
-      h("div", { className: "category-grid" }, categories.map(({ name, detail, icon: Icon }) => h("a", { className: "category-card", href: "#ilanlar", key: name, onClick: () => setCategory(name), style: { border: category === name ? "2px solid #1d4ed8" : undefined } }, h("span", { className: "category-icon" }, h(Icon, { size: 22 })), h("b", null, name), h("small", null, detail))))
+            h("div", { className: "category-grid" }, categories.map(({ name, detail, icon: Icon }) =>
+        h("button", {
+          type: "button",
+          className: "category-card",
+          key: name,
+          onClick: () => {
+            setCategory(name);
+            setBrand("Tüm markalar");
+            document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" });
+          },
+          style: {
+            cursor: "pointer",
+            textAlign: "left",
+            border: category === name ? "2px solid #1d4ed8" : undefined,
+            background: category === name ? "#eff6ff" : undefined
+          }
+        },
+          h("span", { className: "category-icon" }, h(Icon, { size: 22 })),
+          h("b", null, name),
+          h("small", null, detail)
+        )
+      ))
+
     ),
     h("section", { className: "wrap trust-row", id: "guven" },
       h("div", null, h("span", { className: "trust-icon" }, h(ShieldCheck)), h("span", null, h("b", null, "Güvenli alışveriş"), h("small", null, "Şeffaf ilan deneyimi"))),
