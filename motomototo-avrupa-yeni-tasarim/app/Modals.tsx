@@ -109,3 +109,64 @@ export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClos
   return h("div", { style: { position: "fixed", inset: 0, background: "#f3f4f6", zIndex: 1000, overflowY: "auto", color: "#111827" } },
     zoom && h("div", { onClick: () => setZoom(false), style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 } },
       h("button", { onClick: () => setZoom(false), style: { position: "fixed", top: 20, right: 24, background: "#fff", color: "#000", border: "none", padding: "10px 18px", borderRadius: 8, fontWeight: "bold", cursor: "pointer" } }, "✕ Kapat"),
+      photos.length > 1 && h("button", { onClick: prev, style: { position: "fixed", left: 20, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", width: 48, height: 48, borderRadius: "50%", fontSize: 22, cursor: "pointer" } }, "‹"),
+      h("img", { onClick: (e: any) => e.stopPropagation(), src: photos[idx], alt: car.model, style: { maxWidth: "94vw", maxHeight: "92vh", objectFit: "contain" } }),
+      photos.length > 1 && h("button", { onClick: next, style: { position: "fixed", right: 20, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", width: 48, height: 48, borderRadius: "50%", fontSize: 22, cursor: "pointer" } }, "›")
+    ),
+    h("div", { style: { background: "#1e293b", color: "#fff", padding: "12px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 10 } },
+      h("button", { onClick: onClose, style: { background: "#334155", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 6, cursor: "pointer", fontWeight: "bold", fontSize: 13 } }, "← İlan Listesine Dön"),
+      h("span", { style: { fontSize: 13, color: "#cbd5e1" } }, `Vasıta > ${car.category || "Otomobil"} > ${car.brand} > ${car.model}`),
+      isOwner ? h("button", { onClick: remove, style: { background: "#dc2626", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 6, cursor: "pointer", fontSize: 13 } }, "İlanı Sil") : h("div", { style: { width: 80 } })
+    ),
+    h("div", { style: { maxWidth: 1220, margin: "20px auto", padding: "0 16px" } },
+      h("div", { style: { background: "#fff", padding: "14px 20px", borderRadius: 8, border: "1px solid #e5e7eb", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 } },
+        h("h1", { style: { fontSize: 20, fontWeight: "bold", margin: 0 } }, `${car.year} ${car.brand} ${car.model} · ${car.city}`),
+        h("span", { style: { fontSize: 13, color: "#6b7280" } }, `İlan No: #${car.id}`)
+      ),
+      h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16, alignItems: "start" } },
+        h("div", { style: { background: "#fff", padding: 12, borderRadius: 8, border: "1px solid #e5e7eb" } },
+          h("div", { onClick: () => setZoom(true), style: { position: "relative", cursor: "zoom-in", background: "#000", borderRadius: 6, overflow: "hidden" } },
+            h("img", { src: photos[idx], alt: car.model, style: { width: "100%", height: 420, objectFit: "contain", display: "block" } }),
+            photos.length > 1 && h("button", { onClick: prev, style: { position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,0.65)", color: "#fff", border: "none", width: 36, height: 36, borderRadius: "50%", fontSize: 20, cursor: "pointer" } }, "‹"),
+            photos.length > 1 && h("button", { onClick: next, style: { position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,0.65)", color: "#fff", border: "none", width: 36, height: 36, borderRadius: "50%", fontSize: 20, cursor: "pointer" } }, "›")
+          ),
+          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 4px", borderBottom: "1px solid #f3f4f6", fontSize: 13, color: "#2563eb" } },
+            h("span", { onClick: () => setZoom(true), style: { cursor: "pointer", fontWeight: "bold" } }, "🔍 Büyük Fotoğraf"),
+            h("span", { style: { color: "#6b7280" } }, `${idx + 1} / ${photos.length} Fotoğraf`)
+          ),
+          photos.length > 1 && h("div", { style: { display: "flex", gap: 6, marginTop: 10, overflowX: "auto" } },
+            photos.map((p, i) => h("img", { key: i, src: p, onClick: () => setIdx(i), style: { width: 68, height: 50, objectFit: "cover", borderRadius: 4, cursor: "pointer", border: i === idx ? "2px solid #2563eb" : "1px solid #d1d5db" } }))
+          )
+        ),
+        h("div", { style: { background: "#fff", padding: 18, borderRadius: 8, border: "1px solid #e5e7eb" } },
+          h("div", { style: { fontSize: 24, fontWeight: "bold", color: "#1d4ed8", marginBottom: 4 } }, `${car.price} TL`),
+          h("div", { style: { fontSize: 13, color: "#6b7280", marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #e5e7eb" } }, `${car.city} / Merkez`),
+          h("div", { style: { display: "flex", flexDirection: "column", fontSize: 13 } },
+            [["İlan No", `#${car.id}`], ["Kategori", car.category || "Otomobil"], ["Marka", car.brand], ["Seri / Model", car.model], ["Yıl", car.year], ["Yakıt", car.fuel], ["Vites", car.gear], ["KM", `${car.km} km`], ["Kimden", "Sahibinden"]].map(([k, v], i) =>
+              h("div", { key: i, style: { display: "flex", justifyContent: "space-between", padding: "8px 4px", borderBottom: "1px solid #f3f4f6" } },
+                h("b", { style: { color: "#374151" } }, k),
+                h("span", { style: { color: k === "İlan No" ? "#dc2626" : "#111827", fontWeight: k === "İlan No" ? "bold" : "normal" } }, v)
+              )
+            )
+          )
+        ),
+        h("div", { style: { background: "#fff", padding: 18, borderRadius: 8, border: "1px solid #e5e7eb" } },
+          h("div", { style: { fontWeight: "bold", fontSize: 15, marginBottom: 4 } }, "Bireysel Satıcı"),
+          h("div", { style: { fontSize: 12, color: "#059669", marginBottom: 16 } }, "✓ Doğrulanmış Hesap"),
+          h("div", { style: { background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14, textAlign: "center", marginBottom: 12 } },
+            h("div", { style: { fontSize: 12, color: "#64748b", marginBottom: 4 } }, "Cep Telefonu"),
+            h("b", { style: { fontSize: 18, color: "#0f172a" } }, car.phone || "05XX XXX XX XX")
+          ),
+          car.phone && h("a", { href: `tel:${car.phone}`, className: "sell", style: { display: "flex", justifyContent: "center", padding: 12, fontSize: 14, textDecoration: "none", marginBottom: 8 } }, "📞 Satıcıyı Ara"),
+          h("button", { onClick: onClose, style: { width: "100%", padding: 10, background: "#f3f4f6", border: "1px solid #d1d5db", borderRadius: 6, cursor: "pointer", fontSize: 13 } }, "Listeye Geri Dön")
+        )
+      ),
+      h("div", { style: { background: "#fff", borderRadius: 8, border: "1px solid #e5e7eb", marginTop: 16, overflow: "hidden" } },
+        h("div", { style: { background: "#f9fafb", padding: "10px 20px", borderBottom: "1px solid #e5e7eb", fontWeight: "bold", fontSize: 14, color: "#1d4ed8" } }, "İlan Açıklaması"),
+        h("div", { style: { padding: 20, fontSize: 14, lineHeight: 1.7, color: "#374151", whiteSpace: "pre-line" } },
+          car.description || `${car.year} model ${car.brand} ${car.model} aracımız ${car.city} lokasyonunda satışa sunulmuştur.`
+        )
+      )
+    )
+  );
+}
