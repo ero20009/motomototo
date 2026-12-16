@@ -8,7 +8,20 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", proces
 const h = React.createElement;
 const U = ["https:/", "https://unsplash.com", "photo-"].join("/");
 const Q = "?auto=format&fit=crop&w=1000&q=85";
-const W = "https://" + "upload.wikimedia" + ".org/wikipedia/commons/thumb/";
+const carImg = (title: string, c1: string, c2: string) =>
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://w3.org" width="800" height="500" viewBox="0 0 800 500">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <rect width="800" height="500" fill="url(#g)"/>
+      <path d="M140 310 Q220 210 380 210 L520 210 Q610 245 660 310 L680 340 L120 340 Z" fill="rgba(255,255,255,0.18)"/>
+      <circle cx="230" cy="345" r="42" fill="#111" stroke="#fff" stroke-width="6"/>
+      <circle cx="570" cy="345" r="42" fill="#111" stroke="#fff" stroke-width="6"/>
+      <text x="50%" y="120" fill="#ffffff" font-family="Arial, sans-serif" font-size="38" font-weight="bold" text-anchor="middle">${title}</text>
+      <text x="50%" y="160" fill="rgba(255,255,255,0.8)" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">MOTOMOTOTO ONAYLI İLAN</text>
+    </svg>`
+  );
+
 const cars = [
   { id: 1, brand: "BMW", model: "320i M Sport", year: 2022, km: "42.500", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "2.485.000", image: U + "1555215695-3004980ad54e" + Q, tag: "Öne çıkan" },
   { id: 2, brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: U + "1618843479313-40f8afb4b4d8" + Q, tag: "Yeni ilan" },
