@@ -55,7 +55,7 @@ export default function Home() {
   const [showProfile, setShowProfile] = useState(false);
   const [selectedCar, setSelectedCar] = useState<any>(null);
   const [vitrinIdx, setVitrinIdx] = useState(0);
-
+  const [showProfile, setShowProfile] = useState(false);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
     supabase.from("ilanlar").select("*").order("id", { ascending: false }).then(({ data }) => { if (data?.length) setDbCars(data); });
