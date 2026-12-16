@@ -78,111 +78,63 @@ export default function Home() {
 
   const fetchListings = async () => {
     if (!supabase) return;
-    const { data, error } = await supabase
-      .from("ilanlar")
-      .select("*")
-      .order("id", { ascending: false });
-
-    if (!error && data && data.length > 0) {
-      setListings(data);
-    }
+    const { data, error } = await supabase.from("ilanlar").select("*").order("id", { ascending: false });
+    if (!error && data && data.length > 0) setListings(data);
   };
 
   useEffect(() => {
     if (!supabase) return;
-
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-    });
-
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     fetchListings();
-
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
+    return () => authListener.subscription.unsubscribe();
   }, []);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
     setAuthMessage("İşlem yapılıyor...");
-
     if (authMode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setAuthMessage("Hata: " + error.message);
-      } else {
-        setShowAuthModal(false);
-        setAuthMessage("");
-      }
+      if (error) setAuthMessage("Hata: " + error.message);
+      else { setShowAuthModal(false); setAuthMessage(""); }
     } else {
       const { error } = await supabase.auth.signUp({ email, password });
-      if (error) {
-        setAuthMessage("Hata: " + error.message);
-      } else {
-        setAuthMessage("Kayıt başarılı! E-postanızı kontrol edin veya giriş yapın.");
-      }
+      if (error) setAuthMessage("Hata: " + error.message);
+      else setAuthMessage("Kayıt başarılı! E-postanızı kontrol edin veya giriş yapın.");
     }
   };
 
-  const handleLogout = async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
-  };
+  const handleLogout = async () => { if (supabase) await supabase.auth.signOut(); };
 
   const handleCreateListing = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
     setSubmitting(true);
-
-    const payload = {
-      ...newCar,
-      tag: "Yeni ilan",
-      user_id: user?.id || null
-    };
-
-    const { data, error } = await supabase.from("ilanlar").insert([payload]).select();
-
+    const { data, error } = await supabase.from("ilanlar").insert([{ ...newCar, tag: "Yeni ilan", user_id: user?.id || null }]).select();
     setSubmitting(false);
-    if (error) {
-      alert("İlan kaydedilirken hata oluştu: " + error.message);
-    } else {
-      if (data && data.length > 0) {
-        setListings((prev) => [data[0], ...prev]);
-      } else {
-        fetchListings();
-      }
+    if (error) alert("İlan kaydedilirken hata oluştu: " + error.message);
+    else {
+      if (data && data.length > 0) setListings((prev) => [data[0], ...prev]);
+      else fetchListings();
       setShowPostModal(false);
       setNewCar({ ...newCar, model: "", km: "", price: "" });
     }
   };
 
-  const filtered = useMemo(() => {
-    return listings.filter((car) =>
-      (brand === "Tüm markalar" || car.brand === brand) &&
-      (city === "Tüm şehirler" || car.city === city) &&
-      (`${car.brand} ${car.model}`.toLowerCase().includes(query.toLowerCase()))
-    );
-  }, [listings, brand, city, query]);
+  const filtered = useMemo(() => listings.filter((car) =>
+    (brand === "Tüm markalar" || car.brand === brand) &&
+    (city === "Tüm şehirler" || car.city === city) &&
+    (`${car.brand} ${car.model}`.toLowerCase().includes(query.toLowerCase()))
+  ), [listings, brand, city, query]);
 
-  const toggleFav = (id: number | string) => {
-    setFavorites((old) =>
-      old.includes(id) ? old.filter((item) => item !== id) : [...old, id]
-    );
-  };
+  const toggleFav = (id: number | string) => setFavorites((old) => old.includes(id) ? old.filter((i) => i !== id) : [...old, id]);
 
   const displayPrice = (price: string) => {
     const cleanNum = Number(String(price).replaceAll(".", "").replaceAll(",", ""));
     if (isNaN(cleanNum) || cleanNum === 0) return `${price} ₺`;
-    return currency === "TL"
-      ? `${cleanNum.toLocaleString("tr-TR")} ₺`
-      : `€${Math.round(cleanNum / 35).toLocaleString("tr-TR")}`;
+    return currency === "TL" ? `${cleanNum.toLocaleString("tr-TR")} ₺` : `€${Math.round(cleanNum / 35).toLocaleString("tr-TR")}`;
   };
-
   return (
     <main>
       <div className="topline">
@@ -227,7 +179,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="hero">
+      <section className="hero">
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <div className="eyebrow"><span /> MOTOMOTOTO'YA HOŞ GELDİNİZ</div>
@@ -244,10 +196,119 @@ export default function Home() {
             <div className="hero-stamp"><b>DOĞRU ARAÇ</b><span>DOĞRU YERDE</span></div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div className="wrap search-wrap" id="arama">
         <div className="search-panel">
+          <div className="search-heading">
+            <div><b>Aracınızı hemen bulun</b><span>Size en uygun ilanları listeleyin</span></div>
+            <span className="search-type"><CarFront size={17} /> Otomobil</span>
+          </div>
+          <div className="search-fields">
+            <label className="field"><span>MARKA</span><select value={brand} onChange={(e) => setBrand(e.target.value)}>{brands.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="field"><span>MODEL / ANAHTAR KELİME</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Örn. 320i, Corolla..." /></label>
+            <label className="field"><span>ŞEHİR</span><select value={city} onChange={(e) => setCity(e.target.value)}>{cities.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <button className="search-btn" onClick={() => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" })}><Search size={18} /> Ara</button>
+          </div>
+          <div className="search-bottom">
+            <span><SlidersHorizontal size={14} /> Marka, model ve konuma göre arayın</span>
+            <span><b>{filtered.length}</b> ilan listeleniyor</span>
+          </div>
+        </div>
+      </div>
+
+      <section className="wrap categories" id="kategoriler">
+        <div className="section-mini-head">
+          <div><span className="eyebrow dark">ARADIĞINIZ HER ARAÇ</span><h2>Kategorileri <em>keşfedin</em></h2></div>
+          <a className="all-link" href="#ilanlar">Tüm kategoriler <ArrowRight size={16} /></a>
+        </div>
+        <div className="category-grid">
+          {categories.map(({ name, detail, icon: Icon }) => (
+            <a className="category-card" href="#ilanlar" key={name}>
+              <span className="category-icon"><Icon size={22} /></span>
+              <b>{name}</b>
+              <small>{detail}</small>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="wrap trust-row" id="guven">
+        <div><span className="trust-icon"><ShieldCheck /></span><span><b>Güvenli alışveriş</b><small>Şeffaf ilan deneyimi</small></span></div>
+        <div><span className="trust-icon"><Search /></span><span><b>Hızlı ve kolay</b><small>Aradığınız araca kolay ulaşın</small></span></div>
+        <div><span className="trust-icon"><Headphones /></span><span><b>7/24 destek</b><small>Her zaman yanınızdayız</small></span></div>
+        <div><span className="trust-icon"><Globe2 /></span><span><b>Türkiye ve Avrupa</b><small>Geniş ilan ağı</small></span></div>
+      </section>
+
+      <section className="wrap listings" id="ilanlar">
+        <div className="section-head">
+          <div><span className="eyebrow dark">SİZİN İÇİN SEÇTİKLERİMİZ</span><h2>Öne çıkan <em>ilanlar</em></h2><p>Özenle seçilmiş araç ilanlarını keşfedin.</p></div>
+          <a className="all-link" href="#ilanlar">Tüm ilanları gör <ArrowRight size={16} /></a>
+        </div>
+        <div className="listing-tools">
+          <span>{filtered.length} ilan listeleniyor</span>
+          <div>
+            <button className="currency" onClick={() => setCurrency(currency === "TL" ? "EUR" : "TL")}>{currency} <ChevronDown size={14} /></button>
+            <button className="filter" onClick={() => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" })}><SlidersHorizontal size={15} /> Filtrele</button>
+          </div>
+        </div>
+        <div className="listing-layout">
+          <div className="car-grid">
+            {filtered.map((car) => (
+              <article className="car-card" key={car.id}>
+                <div className="car-image">
+                  <img src={car.image} alt={`${car.brand} ${car.model}`} />
+                  <span className="car-tag">{car.tag || "İlan"}</span>
+                  <button className={`fav ${favorites.includes(car.id) ? "saved" : ""}`} onClick={() => toggleFav(car.id)} aria-label="Favorilere ekle">
+                    <Heart size={18} fill={favorites.includes(car.id) ? "currentColor" : "none"} />
+                  </button>
+                </div>
+                <div className="car-info">
+                  <div className="car-brand">{car.brand}</div>
+                  <h3>{car.model}</h3>
+                  <div className="specs"><span><CalendarDays size={14} />{car.year}</span><span><Gauge size={14} />{car.km} km</span></div>
+                  <div className="specs second"><span><Fuel size={14} />{car.fuel}</span><span><MapPin size={14} />{car.city}</span></div>
+                  <div className="car-foot"><b>{displayPrice(car.price)}</b><span>{car.gear}</span></div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <aside className="seller-card" id="kurumsal">
+            <div className="seller-kicker">MOTOMOTOTO'DA SATIŞA BAŞLAYIN</div>
+            <h3>Aracınızı kolayca <em>satın.</em></h3>
+            <p>İlanınızı birkaç adımda yayınlayın, binlerce potansiyel alıcıya ulaşın.</p>
+            <button onClick={() => setShowPostModal(true)} className="seller-button">Ücretsiz ilan ver <ArrowRight size={16} /></button>
+            <div className="seller-art"><img src="https://unsplash.com" alt="Satışa hazır otomobil" /></div>
+          </aside>
+        </div>
+        {filtered.length === 0 && <div className="empty">Aramanızla eşleşen ilan bulunamadı. Filtreleri değiştirebilirsiniz.</div>}
+      </section>
+
+      <section className="bottom-cta" id="ilanver">
+        <div className="wrap bottom-cta-inner">
+          <div>
+            <span className="eyebrow">MOTOMOTOTO KURUMSAL</span>
+            <h2>Aracınızı doğru alıcıyla<br /><em>buluşturun.</em></h2>
+            <p>Otomotiv profesyonelleri için güçlü dijital vitrin ve kurumsal çözümler.</p>
+          </div>
+          <button onClick={() => setShowPostModal(true)} className="sell"><Plus size={17} /> Hemen ilan ver</button>
+        </div>
+      </section>
+
+      <footer id="yardim">
+        <div className="wrap footer-main">
+          <div className="footer-brand">
+            <a className="logo light" href="#"><span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span></a>
+            <p>Türkiye ve Avrupa'nın yeni nesil araç pazaryeri.</p>
+          </div>
+          <div><b>Keşfet</b><a href="#ilanlar">Otomobil ilanları</a><a href="#kategoriler">Araç kategorileri</a><a href="#ilanlar">Öne çıkan ilanlar</a></div>
+          <div><b>Motomototo</b><a href="#kurumsal">Kurumsal çözümler</a><a href="#guven">Güvenli alışveriş</a><a href="#yardim">İletişim</a></div>
+          <div><b>Satıcılar</b><a href="#ilanver" onClick={(e) => { e.preventDefault(); setShowPostModal(true); }}>Ücretsiz ilan ver</a><a href="#kurumsal">Kurumsal üyelik</a><a href="#yardim">Yardım merkezi</a></div>
+        </div>
+        <div className="wrap footer-bottom"><span>© 2026 Motomototo. Tüm hakları saklıdır.</span><span>Türkiye · TL / EUR</span></div>
+      </footer>
+
+      {showAuthModal && (
 
 
 
