@@ -589,8 +589,5 @@ export default function Home() {
    
  
 }
-      })
-  );
-}
-
+    
 
