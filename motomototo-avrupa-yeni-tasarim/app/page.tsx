@@ -64,6 +64,7 @@ export default function Home() {
   const [maxKm, setMaxKm] = useState("");
   const [fuelFilter, setFuelFilter] = useState("Tümü");
   const [gearFilter, setGearFilter] = useState("Tümü");
+  const [sortBy, setSortBy] = useState("newest");
 
   const [favorites, setFavorites] = useState<any[]>([]);
   const [currency, setCurrency] = useState("TL");
