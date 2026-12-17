@@ -10,7 +10,6 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
 
-// Harici dosya aramayan dahili WebP + CDN Görsel Sıkıştırıcı ve Yükleyici
 async function compressAndUploadWebP(file: File, userId: string, listingId: string) {
   const webpBlob: Blob = await new Promise((resolve, reject) => {
     const img = new Image();
@@ -36,7 +35,7 @@ async function compressAndUploadWebP(file: File, userId: string, listingId: stri
   const storageKey = `${userId}/${listingId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
   const { error } = await supabase.storage.from("listing-images").upload(storageKey, webpBlob, {
     contentType: "image/webp",
-    cacheControl: "31536000", // 1 yıllık CDN önbelleği
+    cacheControl: "31536000",
   });
 
   if (error) throw new Error("CDN yükleme hatası: " + error.message);
@@ -53,7 +52,6 @@ export default function CreateListingPage() {
   const [statusText, setStatusText] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Form alanları
   const [category, setCategory] = useState("Otomobil");
   const [brand, setBrand] = useState("BMW");
   const [model, setModel] = useState("");
@@ -93,7 +91,7 @@ export default function CreateListingPage() {
 
     try {
       if (!user) {
-        throw new Error("İlan verebilmek için önce ana sayfadan giriş yapmalısınız.");
+        throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
       }
 
       if (files.length === 0) {
@@ -102,7 +100,6 @@ export default function CreateListingPage() {
 
       setStatusText("İlan kaydı oluşturuluyor...");
 
-      // 1. Veritabanına ilanı ekle (Bireysel 3 ilan limiti RLS/Trigger ile otomatik kontrol edilir)
       const { data: inserted, error: insertError } = await supabase
         .from("listings")
         .insert([
@@ -127,7 +124,6 @@ export default function CreateListingPage() {
 
       if (insertError) throw insertError;
 
-      // 2. Fotoğrafları WebP'ye dönüştürüp Supabase CDN'e yükle
       setStatusText("Fotoğraflar WebP formatına dönüştürülüp CDN'e yükleniyor...");
       for (let i = 0; i < files.length; i++) {
         const storageKey = await compressAndUploadWebP(files[i], user.id, inserted.id);
@@ -143,7 +139,7 @@ export default function CreateListingPage() {
 
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz...");
       setTimeout(() => {
-        router.push(`/ilan/${inserted.id}`);
+        router.push("/");
       }, 1500);
     } catch (err: any) {
       setErrorMsg(err.message || "İlan eklenirken bir hata oluştu.");
@@ -152,136 +148,190 @@ export default function CreateListingPage() {
     }
   };
 
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    padding: "9px 12px",
+    borderRadius: "8px",
+    backgroundColor: "#060913",
+    border: "1px solid rgba(255,255,255,0.1)",
+    color: "#f1f5f9",
+    fontSize: "13px",
+    outline: "none",
+    boxSizing: "border-box",
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: "block",
+    fontSize: "12px",
+    fontWeight: 500,
+    color: "#94a3b8",
+    marginBottom: "5px",
+  };
+
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4 text-slate-100">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
-            {orgId ? `Kurumsal Hesap: ${orgName} (Sınırsız İlan)` : "Bireysel Hesap (3 Ücretsiz İlan Hakkı)"}
-          </span>
-          <h1 className="text-3xl font-extrabold mt-1">Ücretsiz Araç İlanı Ver</h1>
-        </div>
-        <Link href="/" className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold">
-          ← Ana Sayfa
-        </Link>
-      </div>
-
-      {errorMsg && (
-        <div className="mb-6 p-4 bg-red-950/60 border border-red-700 text-red-300 rounded-xl text-sm">
-          {errorMsg}
-        </div>
-      )}
-
-      {statusText && !errorMsg && (
-        <div className="mb-6 p-4 bg-blue-950/60 border border-blue-700 text-blue-200 rounded-xl text-sm">
-          {statusText}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-5 bg-slate-900/70 p-6 rounded-2xl border border-slate-800">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Araç Kategorisi *</label>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <option value="Otomobil">Otomobil</option>
-              <option value="Motosiklet">Motosiklet</option>
-              <option value="Ticari araç">Ticari araç</option>
-              <option value="Kamyon & çekici">Kamyon &amp; çekici</option>
-              <option value="Karavan">Karavan</option>
-              <option value="Tarım traktörü">Tarım traktörü</option>
-              <option value="Diğer araçlar">Diğer araçlar</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Marka *</label>
-            <input type="text" required placeholder="Örn: BMW, Mercedes-Benz, Audi" value={brand} onChange={(e) => setBrand(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Model &amp; Paket *</label>
-            <input type="text" required placeholder="Örn: 320i M Sport" value={model} onChange={(e) => setModel(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800" />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Model Yılı *</label>
-            <input type="number" required min={1960} max={2027} value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Kilometre *</label>
-            <input type="number" required min={0} value={mileage} onChange={(e) => setMileage(Number(e.target.value))} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800" />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Yakıt Tipi *</label>
-            <select value={fuelType} onChange={(e) => setFuelType(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <option value="Benzin">Benzin</option>
-              <option value="Dizel">Dizel</option>
-              <option value="Hibrit">Hibrit</option>
-              <option value="Elektrik">Elektrik</option>
-              <option value="LPG">LPG</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Vites *</label>
-            <select value={transmission} onChange={(e) => setTransmission(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <option value="Otomatik">Otomatik</option>
-              <option value="Manuel">Manuel</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Satış Fiyatı *</label>
-            <input type="number" required min={1} placeholder="Örn: 1850000" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800" />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Para Birimi *</label>
-            <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <option value="TRY">TL (₺)</option>
-              <option value="EUR">EUR (€)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Şehir *</label>
-            <input type="text" required placeholder="Ankara, İstanbul, Berlin..." value={city} onChange={(e) => setCity(e.target.value)} className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800" />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1">Araç Fotoğrafları (Otomatik WebP + CDN) *</label>
-          <input
-            type="file"
-            required
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 15))}
-            className="w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-semibold"
-          />
-          {files.length > 0 && (
-            <span className="text-xs text-emerald-400 mt-1.5 block">
-              ✓ {files.length} fotoğraf seçildi (İlk fotoğraf vitrin kapağı olacaktır)
+    <div style={{ minHeight: "100vh", backgroundColor: "#060913", color: "#e2e8f0", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+      {/* Kurumsal Üst Çubuk */}
+      <header style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", backgroundColor: "#090d1a" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "#fff" }}>
+            <span style={{ width: "28px", height: "28px", borderRadius: "7px", backgroundColor: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "15px" }}>
+              M
             </span>
-          )}
+            <span style={{ fontWeight: 800, fontSize: "16px", letterSpacing: "0.02em" }}>
+              MOTOMOT<span style={{ color: "#3b82f6" }}>OTO</span>
+            </span>
+          </Link>
+
+          <Link href="/" style={{ padding: "7px 14px", backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#cbd5e1", borderRadius: "8px", fontSize: "12px", fontWeight: 500, textDecoration: "none" }}>
+            ← İlanlara Dön
+          </Link>
+        </div>
+      </header>
+
+      {/* Kompakt İlan Formu */}
+      <main style={{ maxWidth: "660px", margin: "0 auto", padding: "32px 20px" }}>
+        <div style={{ marginBottom: "20px" }}>
+          <span style={{ fontSize: "11px", fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            {orgId ? `KURUMSAL MAĞAZA: ${orgName} · SINIRSIZ İLAN` : "BİREYSEL HESAP · 3 ÜCRETSİZ İLAN HAKKI"}
+          </span>
+          <h1 style={{ fontSize: "21px", fontWeight: 700, color: "#ffffff", margin: "4px 0 4px 0" }}>
+            Araç İlanı Yayınla
+          </h1>
+          <p style={{ fontSize: "13px", color: "#94a3b8", margin: 0 }}>
+            Araç bilgilerini eksiksiz doldurun; fotoğraflarınız otomatik olarak WebP formatına optimize edilecektir.
+          </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition disabled:opacity-50"
-        >
-          {loading ? "Yayınlanıyor..." : "İlanı Şimdi Yayınla"}
-        </button>
-      </form>
+        {errorMsg && (
+          <div style={{ marginBottom: "16px", padding: "11px 14px", backgroundColor: "rgba(185,28,28,0.15)", border: "1px solid rgba(239,68,68,0.4)", color: "#fca5a5", borderRadius: "8px", fontSize: "12.5px" }}>
+            {errorMsg}
+          </div>
+        )}
+
+        {statusText && !errorMsg && (
+          <div style={{ marginBottom: "16px", padding: "11px 14px", backgroundColor: "rgba(37,99,235,0.15)", border: "1px solid rgba(59,130,246,0.4)", color: "#93c5fd", borderRadius: "8px", fontSize: "12.5px" }}>
+            {statusText}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ backgroundColor: "#0c1222", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "12px", padding: "22px", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
+            <div>
+              <label style={labelStyle}>Araç Kategorisi *</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} style={inputStyle}>
+                <option value="Otomobil">Otomobil</option>
+                <option value="Motosiklet">Motosiklet</option>
+                <option value="Ticari araç">Ticari araç</option>
+                <option value="Kamyon & çekici">Kamyon &amp; çekici</option>
+                <option value="Karavan">Karavan</option>
+                <option value="Tarım traktörü">Tarım traktörü</option>
+                <option value="Diğer araçlar">Diğer araçlar</option>
+              </select>
+            </div>
+
+            <div>
+              <label style={labelStyle}>Marka *</label>
+              <input type="text" required placeholder="Örn: BMW, Mercedes-Benz, Audi" value={brand} onChange={(e) => setBrand(e.target.value)} style={inputStyle} />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
+            <div>
+              <label style={labelStyle}>Model &amp; Paket *</label>
+              <input type="text" required placeholder="Örn: 320i M Sport" value={model} onChange={(e) => setModel(e.target.value)} style={inputStyle} />
+            </div>
+
+            <div>
+              <label style={labelStyle}>Model Yılı *</label>
+              <input type="number" required min={1960} max={2027} value={year} onChange={(e) => setYear(Number(e.target.value))} style={inputStyle} />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
+            <div>
+              <label style={labelStyle}>Kilometre *</label>
+              <input type="number" required min={0} value={mileage} onChange={(e) => setMileage(Number(e.target.value))} style={inputStyle} />
+            </div>
+
+            <div>
+              <label style={labelStyle}>Yakıt Tipi *</label>
+              <select value={fuelType} onChange={(e) => setFuelType(e.target.value)} style={inputStyle}>
+                <option value="Benzin">Benzin</option>
+                <option value="Dizel">Dizel</option>
+                <option value="Hibrit">Hibrit</option>
+                <option value="Elektrik">Elektrik</option>
+                <option value="LPG">LPG</option>
+              </select>
+            </div>
+
+            <div>
+              <label style={labelStyle}>Vites *</label>
+              <select value={transmission} onChange={(e) => setTransmission(e.target.value)} style={inputStyle}>
+                <option value="Otomatik">Otomatik</option>
+                <option value="Manuel">Manuel</option>
+              </select>
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
+            <div>
+              <label style={labelStyle}>Satış Fiyatı *</label>
+              <input type="number" required min={1} placeholder="1850000" value={price} onChange={(e) => setPrice(e.target.value)} style={inputStyle} />
+            </div>
+
+            <div>
+              <label style={labelStyle}>Para Birimi *</label>
+              <select value={currency} onChange={(e) => setCurrency(e.target.value)} style={inputStyle}>
+                <option value="TRY">TL (₺)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style={labelStyle}>Şehir *</label>
+              <input type="text" required placeholder="Ankara, İstanbul, Berlin..." value={city} onChange={(e) => setCity(e.target.value)} style={inputStyle} />
+            </div>
+          </div>
+
+          <div style={{ padding: "12px 14px", backgroundColor: "#060913", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: "8px" }}>
+            <label style={labelStyle}>Araç Fotoğrafları (En fazla 15 adet · Otomatik WebP) *</label>
+            <input
+              type="file"
+              required
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 15))}
+              style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }}
+            />
+            {files.length > 0 && (
+              <span style={{ fontSize: "11.5px", color: "#34d399", marginTop: "6px", display: "block" }}>
+                ✓ {files.length} fotoğraf seçildi (İlk fotoğraf vitrin kapağı olacaktır)
+              </span>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              marginTop: "4px",
+              width: "100%",
+              padding: "11px",
+              backgroundColor: "#2563eb",
+              color: "#ffffff",
+              fontWeight: 600,
+              fontSize: "13.5px",
+              borderRadius: "8px",
+              border: "none",
+              cursor: loading ? "not-allowed" : "pointer",
+              opacity: loading ? 0.6 : 1,
+            }}
+          >
+            {loading ? "Yayınlanıyor..." : "İlanı Yayınla"}
+          </button>
+        </form>
+      </main>
     </div>
   );
 }
+
