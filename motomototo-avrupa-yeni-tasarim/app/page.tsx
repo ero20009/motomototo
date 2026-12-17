@@ -324,7 +324,7 @@ export default function Home() {
                 { className: "login", onClick: () => setShowProfile(true) },
                 isCorporate ? "Kurumsal Hesabım" : `Profilim (${dbCars.filter((c) => c.user_id === user.id).length}/3)`
               )
-            : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap "),
+            : h("button", { className: "login", onClick: () => setShowAuth(true) }, "/giriş "),
           h(
             "a",
             { href: "/ilan-ver", className: "sell", style: { textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" } },
