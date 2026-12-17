@@ -2,9 +2,25 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
-  Search, MapPin, ChevronDown, Heart, ShieldCheck, CarFront,
-  Menu, ArrowRight, Gauge, CalendarDays, Fuel, Plus, Bike,
-  Truck, Caravan, Tractor, Grid2X2, Globe2, Building2
+  Search,
+  MapPin,
+  ChevronDown,
+  Heart,
+  ShieldCheck,
+  CarFront,
+  Menu,
+  ArrowRight,
+  Gauge,
+  CalendarDays,
+  Fuel,
+  Plus,
+  Bike,
+  Truck,
+  Caravan,
+  Tractor,
+  Grid2X2,
+  Globe2,
+  Building2,
 } from "lucide-react";
 import { AuthModal, PostModal, DetailModal, ProfileModal } from "./Modals";
 
@@ -12,6 +28,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
+
 const h = React.createElement;
 const SVG_NS = "http://" + "www.w3" + ".org/2000/svg";
 
@@ -22,24 +39,25 @@ const carImg = (title: string, c1: string, c2: string) =>
   );
 
 const cars = [
-  { id: 2, category: "Otomobil", brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: carImg("Mercedes C 200 AMG", "#334155", "#090d16"), tag: "Vitrin" },
-  { id: 3, category: "Otomobil", brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: carImg("Audi A4 2.0 TDI", "#7f1d1d", "#1f2937"), tag: "Fırsat" },
-  { id: 4, category: "Otomobil", brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: carImg("VW Tiguan Elegance", "#065f46", "#064e3b"), tag: "Yeni" },
-  { id: 5, category: "Motosiklet", brand: "Yamaha", model: "MT-07 ABS", year: 2023, km: "8.400", fuel: "Benzin", gear: "Manuel", city: "Antalya", price: "415.000", image: carImg("Yamaha MT-07 ABS", "#3730a3", "#1e1b4b"), tag: "Motosiklet" },
-  { id: 6, category: "Ticari araç", brand: "Ford", model: "Transit 350 L", year: 2022, km: "64.000", fuel: "Dizel", gear: "Manuel", city: "Konya", price: "1.180.000", image: carImg("Ford Transit 350 L", "#9a3412", "#431407"), tag: "Ticari" },
-  { id: 7, category: "Otomobil", brand: "Volvo", model: "XC60 B5 AWD", year: 2022, km: "34.000", fuel: "Hibrit", gear: "Otomatik", city: "İstanbul", price: "3.450.000", image: carImg("Volvo XC60 B5 AWD", "#1e293b", "#0f172a"), tag: "Vitrin" },
-  { id: 8, category: "Otomobil", brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "22.100", fuel: "Hibrit", gear: "Otomatik", city: "Ankara", price: "1.540.000", image: carImg("Toyota Corolla Hybrid", "#0f766e", "#115e59"), tag: "Ekonomik" },
-  { id: 9, category: "Otomobil", brand: "Renault", model: "Megane 1.3 TCe", year: 2022, km: "39.500", fuel: "Benzin", gear: "Otomatik", city: "İzmir", price: "1.290.000", image: carImg("Renault Megane", "#b45309", "#78350f"), tag: "Vitrin" },
-  { id: 10, category: "Otomobil", brand: "Hyundai", model: "Tucson Prime", year: 2023, km: "15.000", fuel: "Benzin", gear: "Otomatik", city: "Adana", price: "1.980.000", image: carImg("Hyundai Tucson", "#1d4ed8", "#1e3a8a"), tag: "Yeni" },
-  { id: 11, category: "Motosiklet", brand: "Honda", model: "Africa Twin 1100", year: 2022, km: "12.300", fuel: "Benzin", gear: "Otomatik", city: "Muğla", price: "790.000", image: carImg("Honda Africa Twin", "#991b1b", "#450a0a"), tag: "Touring" },
-  { id: 12, category: "Karavan", brand: "Fiat", model: "Ducato Motokaravan", year: 2021, km: "48.000", fuel: "Dizel", gear: "Manuel", city: "Antalya", price: "1.750.000", image: carImg("Ducato Karavan", "#3f6212", "#1a2e05"), tag: "Karavan" },
-  { id: 13, category: "Tarım traktörü", brand: "John Deere", model: "5075E 4WD", year: 2021, km: "1.450", fuel: "Dizel", gear: "Manuel", city: "Konya", price: "1.620.000", image: carImg("John Deere 5075E", "#15803d", "#052e16"), tag: "Traktör" },
-  { id: 14, category: "Otomobil", brand: "BMW", model: "520i Special Edition", year: 2023, km: "18.200", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "3.890.000", image: carImg("BMW 520i M Sport", "#1e3a8a", "#020617"), tag: "Premium" },
-  { id: 15, category: "Otomobil", brand: "Audi", model: "Q5 40 TDI Quattro", year: 2022, km: "41.000", fuel: "Dizel", gear: "Otomatik", city: "Bursa", price: "3.290.000", image: carImg("Audi Q5 Quattro", "#4c1d95", "#1e1b4b"), tag: "Vitrin" }
+  { id: 2, category: "Otomobil", brand: "Mercedes-Benz", model: "C 200 AMG", year: 2021, km: "58.000", fuel: "Benzin", gear: "Otomatik", city: "Ankara", price: "2.675.000", image: carImg("Mercedes C 200 AMG", "#334155", "#090d16"), tag: "Vitrin", isFeatured: true },
+  { id: 3, category: "Otomobil", brand: "Audi", model: "A4 2.0 TDI", year: 2020, km: "76.200", fuel: "Dizel", gear: "Otomatik", city: "İzmir", price: "1.895.000", image: carImg("Audi A4 2.0 TDI", "#7f1d1d", "#1f2937"), tag: "Fırsat", isFeatured: false },
+  { id: 4, category: "Otomobil", brand: "Volkswagen", model: "Tiguan Elegance", year: 2023, km: "19.800", fuel: "Benzin", gear: "Otomatik", city: "Bursa", price: "2.350.000", image: carImg("VW Tiguan Elegance", "#065f46", "#064e3b"), tag: "Yeni", isFeatured: false },
+  { id: 5, category: "Motosiklet", brand: "Yamaha", model: "MT-07 ABS", year: 2023, km: "8.400", fuel: "Benzin", gear: "Manuel", city: "Antalya", price: "415.000", image: carImg("Yamaha MT-07 ABS", "#3730a3", "#1e1b4b"), tag: "Motosiklet", isFeatured: false },
+  { id: 6, category: "Ticari araç", brand: "Ford", model: "Transit 350 L", year: 2022, km: "64.000", fuel: "Dizel", gear: "Manuel", city: "Konya", price: "1.180.000", image: carImg("Ford Transit 350 L", "#9a3412", "#431407"), tag: "Ticari", isFeatured: false },
+  { id: 7, category: "Otomobil", brand: "Volvo", model: "XC60 B5 AWD", year: 2022, km: "34.000", fuel: "Hibrit", gear: "Otomatik", city: "İstanbul", price: "3.450.000", image: carImg("Volvo XC60 B5 AWD", "#1e293b", "#0f172a"), tag: "Vitrin", isFeatured: true },
+  { id: 8, category: "Otomobil", brand: "Toyota", model: "Corolla Hybrid", year: 2023, km: "22.100", fuel: "Hibrit", gear: "Otomatik", city: "Ankara", price: "1.540.000", image: carImg("Toyota Corolla Hybrid", "#0f766e", "#115e59"), tag: "Ekonomik", isFeatured: false },
+  { id: 9, category: "Otomobil", brand: "Renault", model: "Megane 1.3 TCe", year: 2022, km: "39.500", fuel: "Benzin", gear: "Otomatik", city: "İzmir", price: "1.290.000", image: carImg("Renault Megane", "#b45309", "#78350f"), tag: "Vitrin", isFeatured: true },
+  { id: 10, category: "Otomobil", brand: "Hyundai", model: "Tucson Prime", year: 2023, km: "15.000", fuel: "Benzin", gear: "Otomatik", city: "Adana", price: "1.980.000", image: carImg("Hyundai Tucson", "#1d4ed8", "#1e3a8a"), tag: "Yeni", isFeatured: false },
+  { id: 11, category: "Motosiklet", brand: "Honda", model: "Africa Twin 1100", year: 2022, km: "12.300", fuel: "Benzin", gear: "Otomatik", city: "Muğla", price: "790.000", image: carImg("Honda Africa Twin", "#991b1b", "#450a0a"), tag: "Touring", isFeatured: false },
+  { id: 12, category: "Karavan", brand: "Fiat", model: "Ducato Motokaravan", year: 2021, km: "48.000", fuel: "Dizel", gear: "Manuel", city: "Antalya", price: "1.750.000", image: carImg("Ducato Karavan", "#3f6212", "#1a2e05"), tag: "Karavan", isFeatured: false },
+  { id: 13, category: "Tarım traktörü", brand: "John Deere", model: "5075E 4WD", year: 2021, km: "1.450", fuel: "Dizel", gear: "Manuel", city: "Konya", price: "1.620.000", image: carImg("John Deere 5075E", "#15803d", "#052e16"), tag: "Traktör", isFeatured: false },
+  { id: 14, category: "Otomobil", brand: "BMW", model: "520i Special Edition", year: 2023, km: "18.200", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "3.890.000", image: carImg("BMW 520i M Sport", "#1e3a8a", "#020617"), tag: "Premium", isFeatured: false },
+  { id: 15, category: "Otomobil", brand: "Audi", model: "Q5 40 TDI Quattro", year: 2022, km: "41.000", fuel: "Dizel", gear: "Otomatik", city: "Bursa", price: "3.290.000", image: carImg("Audi Q5 Quattro", "#4c1d95", "#1e1b4b"), tag: "Vitrin", isFeatured: true },
 ];
 
 const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota", "Renault", "Fiat", "Ford", "Hyundai", "Yamaha", "Honda", "John Deere"];
 const cities = ["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya", "Adana", "Muğla"];
+
 const categories = [
   { name: "Tümü", detail: "Tüm araçlar", icon: Grid2X2 },
   { name: "Otomobil", detail: "Binek araçlar", icon: CarFront },
@@ -48,7 +66,7 @@ const categories = [
   { name: "Kamyon & çekici", detail: "Ağır vasıta", icon: Truck },
   { name: "Karavan", detail: "Motokaravan & çekme", icon: Caravan },
   { name: "Tarım traktörü", detail: "Traktör & ekipman", icon: Tractor },
-  { name: "Diğer araçlar", detail: "Özel amaçlı", icon: Grid2X2 }
+  { name: "Diğer araçlar", detail: "Özel amaçlı", icon: Grid2X2 },
 ];
 
 export default function Home() {
@@ -65,7 +83,6 @@ export default function Home() {
   const [fuelFilter, setFuelFilter] = useState("Tümü");
   const [gearFilter, setGearFilter] = useState("Tümü");
   const [sortBy, setSortBy] = useState("newest");
-
   const [favorites, setFavorites] = useState<any[]>([]);
   const [currency, setCurrency] = useState("TL");
   const [dbCars, setDbCars] = useState<any[]>([]);
@@ -106,6 +123,8 @@ export default function Home() {
       .from("listings")
       .select("*, organizations(name, slug, verification_status), listing_media(storage_key, is_cover)")
       .eq("status", "active")
+      .order("is_featured", { ascending: false }) // Vitrin dopingli ilanlar her zaman en üstte gelir
+      .order("boost_score", { ascending: false })
       .order("created_at", { ascending: false })
       .then(({ data }) => {
         if (data && data.length > 0) {
@@ -127,6 +146,7 @@ export default function Home() {
               city: r.city,
               price: String(r.price),
               image: cdnUrl,
+              isFeatured: Boolean(r.is_featured),
               isCorporateVerified: r.organizations?.verification_status === "approved",
               orgName: r.organizations?.name || null,
               orgSlug: r.organizations?.slug || null,
@@ -138,7 +158,12 @@ export default function Home() {
   }, []);
 
   const list = dbCars.length > 0 ? dbCars : cars;
-  const vitrinList = list.slice(0, 15);
+
+  // Önce vitrin dopingli ilanları al, yoksa genel listeden ilk 15 ilanı göster
+  const vitrinList = useMemo(() => {
+    const featured = list.filter((c) => c.isFeatured);
+    return featured.length > 0 ? featured.slice(0, 15) : list.slice(0, 15);
+  }, [list]);
 
   useEffect(() => {
     if (vitrinList.length <= 1) return;
@@ -146,16 +171,14 @@ export default function Home() {
     return () => clearInterval(t);
   }, [vitrinList.length]);
 
-  const currentVitrin = vitrinList[vitrinIdx] || list[0];
+  const currentVitrin = vitrinList[vitrinIdx % Math.max(vitrinList.length, 1)] || list[0];
 
   const filtered = useMemo(() => {
     const parseNum = (val: any) => Number(String(val).replaceAll(".", "").replaceAll(",", "")) || 0;
-
     const result = list.filter((c) => {
       const numericPrice = parseNum(c.price);
       const numericKm = parseNum(c.km);
       const itemYear = Number(c.year) || 0;
-
       if (category !== "Tümü" && (c.category || "Otomobil") !== category) return false;
       if (brand !== "Tüm markalar" && c.brand !== brand) return false;
       if (city !== "Tüm şehirler" && c.city !== city) return false;
@@ -167,11 +190,14 @@ export default function Home() {
       if (maxKm && numericKm > Number(maxKm)) return false;
       if (fuelFilter !== "Tümü" && c.fuel !== fuelFilter) return false;
       if (gearFilter !== "Tümü" && c.gear !== gearFilter) return false;
-
       return true;
     });
 
     return [...result].sort((a, b) => {
+      // Vitrin dopingli ilanlar her sıralama seçeneğinde öncelikli kalır
+      if (Boolean(a.isFeatured) !== Boolean(b.isFeatured)) {
+        return a.isFeatured ? -1 : 1;
+      }
       if (sortBy === "price_asc") return parseNum(a.price) - parseNum(b.price);
       if (sortBy === "price_desc") return parseNum(b.price) - parseNum(a.price);
       if (sortBy === "km_asc") return parseNum(a.km) - parseNum(b.km);
@@ -181,6 +207,7 @@ export default function Home() {
   }, [list, category, brand, city, query, minPrice, maxPrice, minYear, maxYear, maxKm, fuelFilter, gearFilter, sortBy]);
 
   const toggleFav = (id: any) => setFavorites((o) => (o.includes(id) ? o.filter((i) => i !== id) : [...o, id]));
+
   const displayPrice = (p: string) => {
     const n = Number(String(p).replaceAll(".", "").replaceAll(",", ""));
     return !n ? `${p} ₺` : currency === "TL" ? `${n.toLocaleString("tr-TR")} ₺` : `€${Math.round(n / 35).toLocaleString("tr-TR")}`;
@@ -230,9 +257,18 @@ export default function Home() {
           "div",
           { className: "nav-actions" },
           user
-            ? h("button", { className: "login", onClick: () => setShowProfile(true) }, isCorporate ? "Kurumsal Hesabım" : `Profilim (${dbCars.filter((c) => c.user_id === user.id).length}/3)`)
+            ? h(
+                "button",
+                { className: "login", onClick: () => setShowProfile(true) },
+                isCorporate ? "Kurumsal Hesabım" : `Profilim (${dbCars.filter((c) => c.user_id === user.id).length}/3)`
+              )
             : h("button", { className: "login", onClick: () => setShowAuth(true) }, "Giriş yap"),
-          h("a", { href: "/ilan-ver", className: "sell", style: { textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" } }, h(Plus, { size: 17 }), " İlan ver"),
+          h(
+            "a",
+            { href: "/ilan-ver", className: "sell", style: { textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" } },
+            h(Plus, { size: 17 }),
+            " İlan ver"
+          ),
           h("button", { className: "mobile-menu", "aria-label": "Menü" }, h(Menu))
         )
       )
@@ -251,13 +287,19 @@ export default function Home() {
           h("p", null, "Onaylı otomobil, motosiklet ve ticari araç ilanlarını karşılaştırın, güvenle alın veya ücretsiz ilan verin."),
           h("div", { className: "hero-points" }, h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"))
         ),
-        h(
-          "div",
-          { className: "hero-visual", onClick: () => setSelectedCar(currentVitrin), style: { cursor: "pointer" } },
-          h("div", { className: "hero-glow" }),
-          h("img", { src: currentVitrin.image, alt: `${currentVitrin.brand} ${currentVitrin.model}` }),
-          h("div", { className: "hero-stamp" }, h("b", null, `${currentVitrin.brand} ${currentVitrin.model}`), h("span", null, `${displayPrice(currentVitrin.price)} · ${currentVitrin.city}`))
-        )
+        currentVitrin &&
+          h(
+            "div",
+            { className: "hero-visual", onClick: () => setSelectedCar(currentVitrin), style: { cursor: "pointer" } },
+            h("div", { className: "hero-glow" }),
+            h("img", { src: currentVitrin.image, alt: `${currentVitrin.brand} ${currentVitrin.model}` }),
+            h(
+              "div",
+              { className: "hero-stamp" },
+              h("b", null, `${currentVitrin.isFeatured ? "★ " : ""}${currentVitrin.brand} ${currentVitrin.model}`),
+              h("span", null, `${displayPrice(currentVitrin.price)} · ${currentVitrin.city}`)
+            )
+          )
       )
     ),
     h(
@@ -269,10 +311,25 @@ export default function Home() {
         h(
           "div",
           { className: "search-fields" },
-          h("label", { className: "field" }, h("span", null, "MARKA"), h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))),
+          h(
+            "label",
+            { className: "field" },
+            h("span", null, "MARKA"),
+            h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))
+          ),
           h("label", { className: "field" }, h("span", null, "MODEL"), h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Model ara..." })),
-          h("label", { className: "field" }, h("span", null, "ŞEHİR"), h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))),
-          h("button", { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) }, h(Search, { size: 18 }), " Ara")
+          h(
+            "label",
+            { className: "field" },
+            h("span", null, "ŞEHİR"),
+            h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))
+          ),
+          h(
+            "button",
+            { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) },
+            h(Search, { size: 18 }),
+            " Ara"
+          )
         ),
         h(
           "div",
@@ -304,20 +361,25 @@ export default function Home() {
             h(
               "div",
               {
-                style: {
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-                  gap: "10px",
-                  marginTop: "12px",
-                },
+                style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "10px", marginTop: "12px" },
               },
               h("label", { className: "field" }, h("span", null, "MİN FİYAT (₺)"), h("input", { type: "number", placeholder: "500000", value: minPrice, onChange: (e: any) => setMinPrice(e.target.value) })),
               h("label", { className: "field" }, h("span", null, "MAX FİYAT (₺)"), h("input", { type: "number", placeholder: "3000000", value: maxPrice, onChange: (e: any) => setMaxPrice(e.target.value) })),
               h("label", { className: "field" }, h("span", null, "MİN YIL"), h("input", { type: "number", placeholder: "2018", value: minYear, onChange: (e: any) => setMinYear(e.target.value) })),
               h("label", { className: "field" }, h("span", null, "MAX YIL"), h("input", { type: "number", placeholder: "2026", value: maxYear, onChange: (e: any) => setMaxYear(e.target.value) })),
               h("label", { className: "field" }, h("span", null, "MAX KM"), h("input", { type: "number", placeholder: "100000", value: maxKm, onChange: (e: any) => setMaxKm(e.target.value) })),
-              h("label", { className: "field" }, h("span", null, "YAKIT"), h("select", { value: fuelFilter, onChange: (e: any) => setFuelFilter(e.target.value) }, ["Tümü", "Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"].map((f) => h("option", { key: f }, f)))),
-              h("label", { className: "field" }, h("span", null, "VİTES"), h("select", { value: gearFilter, onChange: (e: any) => setGearFilter(e.target.value) }, ["Tümü", "Otomatik", "Manuel"].map((g) => h("option", { key: g }, g))))
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "YAKIT"),
+                h("select", { value: fuelFilter, onChange: (e: any) => setFuelFilter(e.target.value) }, ["Tümü", "Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"].map((f) => h("option", { key: f }, f)))
+              ),
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "VİTES"),
+                h("select", { value: gearFilter, onChange: (e: any) => setGearFilter(e.target.value) }, ["Tümü", "Otomatik", "Manuel"].map((g) => h("option", { key: g }, g)))
+              )
             )
         )
       )
@@ -331,7 +393,16 @@ export default function Home() {
         categories.map(({ name, detail, icon: Icon }) =>
           h(
             "button",
-            { type: "button", className: "category-card", key: name, onClick: () => { setCategory(name); setBrand("Tüm markalar"); }, style: { cursor: "pointer", textAlign: "left" } },
+            {
+              type: "button",
+              className: "category-card",
+              key: name,
+              onClick: () => {
+                setCategory(name);
+                setBrand("Tüm markalar");
+              },
+              style: { cursor: "pointer", textAlign: "left" },
+            },
             h("span", { className: "category-icon" }, h(Icon, { size: 22 })),
             h("b", null, name),
             h("small", null, detail)
@@ -375,13 +446,38 @@ export default function Home() {
           filtered.map((car) =>
             h(
               "article",
-              { className: "car-card", key: car.id, onClick: () => setSelectedCar(car), style: { cursor: "pointer" } },
+              {
+                className: `car-card ${car.isFeatured ? "featured-card" : ""}`,
+                key: car.id,
+                onClick: () => setSelectedCar(car),
+                style: {
+                  cursor: "pointer",
+                  border: car.isFeatured ? "1px solid rgba(234, 179, 8, 0.5)" : undefined,
+                },
+              },
               h(
                 "div",
                 { className: "car-image" },
                 h("img", { src: car.image, alt: `${car.brand} ${car.model}` }),
-                h("span", { className: "car-tag" }, car.isCorporateVerified ? "✓ Onaylı Galeri" : car.category || "İlan"),
-                h("button", { className: `fav ${favorites.includes(car.id) ? "saved" : ""}`, onClick: (e: any) => { e.stopPropagation(); toggleFav(car.id); } }, h(Heart, { size: 18, fill: favorites.includes(car.id) ? "currentColor" : "none" }))
+                h(
+                  "span",
+                  {
+                    className: `car-tag ${car.isFeatured ? "featured-tag" : ""}`,
+                    style: car.isFeatured ? { backgroundColor: "#eab308", color: "#000", fontWeight: "bold" } : undefined,
+                  },
+                  car.isFeatured ? "★ Vitrin" : car.isCorporateVerified ? "✓ Onaylı Galeri" : car.category || "İlan"
+                ),
+                h(
+                  "button",
+                  {
+                    className: `fav ${favorites.includes(car.id) ? "saved" : ""}`,
+                    onClick: (e: any) => {
+                      e.stopPropagation();
+                      toggleFav(car.id);
+                    },
+                  },
+                  h(Heart, { size: 18, fill: favorites.includes(car.id) ? "currentColor" : "none" })
+                )
               ),
               h(
                 "div",
@@ -400,7 +496,12 @@ export default function Home() {
           { className: "seller-card", id: "kurumsal" },
           h("h3", null, "Aracınızı kolayca ", h("em", null, "satın.")),
           h("a", { href: "/ilan-ver", className: "seller-button", style: { textDecoration: "none", marginBottom: "10px" } }, "Ücretsiz ilan ver ", h(ArrowRight, { size: 16 })),
-          h("a", { href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru", className: "seller-button", style: { textDecoration: "none" } }, h(Building2, { size: 16 }), isCorporate ? " Galeri Paneli" : " Kurumsal Mağaza Aç")
+          h(
+            "a",
+            { href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru", className: "seller-button", style: { textDecoration: "none" } },
+            h(Building2, { size: 16 }),
+            isCorporate ? " Galeri Paneli" : " Kurumsal Mağaza Aç"
+          )
         )
       )
     ),
@@ -408,9 +509,22 @@ export default function Home() {
     showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
     showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) }),
     selectedCar && h(DetailModal, { car: selectedCar, onClose: () => setSelectedCar(null) }),
-    showProfile && user && h(ProfileModal, { user, cars: dbCars, onClose: () => setShowProfile(false), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)), onLogout: () => { supabase.auth.signOut(); setUser(null); setIsCorporate(false); } })
+    showProfile &&
+      user &&
+      h(ProfileModal, {
+        user,
+        cars: dbCars,
+        onClose: () => setShowProfile(false),
+        onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)),
+        onLogout: () => {
+          supabase.auth.signOut();
+          setUser(null);
+          setIsCorporate(false);
+        },
+      })
   );
 }
+
 
 
 
