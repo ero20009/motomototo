@@ -1,256 +1,325 @@
 "use client";
 import React, { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import {
+  X, Mail, Lock, User, Phone, ShieldCheck, KeyRound,
+  MapPin, CalendarDays, Gauge, Fuel, Trash2, LogOut, ExternalLink
+} from "lucide-react";
+import Link from "next/link";
 
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
-const h = React.createElement;
-const CATEGORIES = ["Otomobil", "Motosiklet", "Ticari araç", "Kamyon & çekici", "Karavan", "Tarım traktörü", "Diğer araçlar"];
-const MAX_ADS = 3;
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+);
 
+/* ============================================================================
+   1. GİRİŞ YAP / KAYIT OL / 6 HANELİ KOD DOĞRULAMA MODALI (AuthModal)
+============================================================================ */
 export function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (user: any) => void }) {
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "otp">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState("");
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMsg("İşlem yapılıyor...");
-    if (mode === "login") {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg("Hata: " + error.message);
-      else { onSuccess(data.user); onClose(); }
-    } else {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setMsg("Hata: " + error.message);
-      else setMsg("Kayıt başarılı! Şimdi giriş yapabilirsiniz.");
-    }
-  };
-
-  return h("div", { style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 } },
-    h("div", { style: { background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 380 } },
-      h("h3", { style: { marginBottom: 8 } }, mode === "login" ? "Üye Girişi" : "Yeni Üyelik"),
-      h("p", { style: { fontSize: 13, color: "#666", marginBottom: 12 } }, `İlan vermek için giriş yapın. Her üye en fazla ${MAX_ADS} aktif ilan yayınlayabilir.`),
-      h("form", { onSubmit: submit, style: { display: "flex", flexDirection: "column", gap: 10 } },
-        h("input", { type: "email", required: true, placeholder: "E-posta", value: email, onChange: (e: any) => setEmail(e.target.value), style: { padding: 10, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("input", { type: "password", required: true, placeholder: "Şifre (en az 6 karakter)", value: password, onChange: (e: any) => setPassword(e.target.value), style: { padding: 10, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("button", { type: "submit", className: "sell", style: { justifyContent: "center", padding: 10 } }, mode === "login" ? "Giriş Yap" : "Kayıt Ol")
-      ),
-      msg && h("p", { style: { marginTop: 8, fontSize: 13, color: "#d97706" } }, msg),
-      h("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 12 } },
-        h("button", { onClick: () => setMode(mode === "login" ? "register" : "login"), style: { background: "none", border: "none", color: "#2563eb", cursor: "pointer", fontSize: 13 } }, mode === "login" ? "Hesabın yok mu? Üye ol" : "Giriş yap"),
-        h("button", { onClick: onClose, style: { background: "none", border: "none", color: "#666", cursor: "pointer" } }, "Kapat")
-      )
-    )
-  );
-}
-
-export function ProfileModal({ user, cars, onClose, onDelete, onLogout }: { user: any; cars: any[]; onClose: () => void; onDelete: (id: any) => void; onLogout: () => void }) {
-  const myCars = cars.filter((c) => c.user_id === user?.id);
-  const meta = user?.user_metadata || {};
-  const [username, setUsername] = useState(meta.username || "");
-  const [fullName, setFullName] = useState(meta.full_name || "");
-  const [displayName, setDisplayName] = useState(meta.display_name || "");
-  const [phone, setPhone] = useState(meta.phone || "");
-  const [saving, setSaving] = useState(false);
-
-  const saveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    const { error } = await supabase.auth.updateUser({
-      data: { username, full_name: fullName, display_name: displayName, phone }
-    });
-    setSaving(false);
-    if (error) alert("Hata: " + error.message);
-    else alert("Profil bilgileriniz başarıyla kaydedildi!");
-  };
-
-  const remove = async (id: any) => {
-    if (!confirm("Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?")) return;
-    const { error } = await supabase.from("ilanlar").delete().eq("id", id);
-    if (error) alert("Silinemedi: " + error.message);
-    else onDelete(id);
-  };
-
-  return h("div", { style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 } },
-    h("div", { style: { background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 520, maxHeight: "90vh", overflowY: "auto" } },
-      h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #e5e7eb", paddingBottom: 12, marginBottom: 14 } },
-        h("h3", { style: { margin: 0, fontSize: 18 } }, "Üye Profilim"),
-        h("span", { style: { background: myCars.length >= MAX_ADS ? "#fee2e2" : "#dbeafe", color: myCars.length >= MAX_ADS ? "#dc2626" : "#1d4ed8", padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: "bold" } },
-          `İlan Hakkı: ${myCars.length} / ${MAX_ADS}`
-        )
-      ),
-      h("form", { onSubmit: saveProfile, style: { display: "flex", flexDirection: "column", gap: 8, marginBottom: 18, paddingBottom: 16, borderBottom: "1px solid #e5e7eb" } },
-        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Kullanıcı Adı"),
-        h("input", { placeholder: "Kullanıcı adınız", value: username, onChange: (e: any) => setUsername(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Ad Soyad"),
-        h("input", { placeholder: "Adınız ve soyadınız", value: fullName, onChange: (e: any) => setFullName(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Görünen Ad Soyad (İlanlarda görünür)"),
-        h("input", { placeholder: "Örn. Ahmet Y. veya MotoGaleri", value: displayName, onChange: (e: any) => setDisplayName(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "Cep Telefonu Numarası"),
-        h("input", { type: "tel", placeholder: "05XX XXX XX XX", value: phone, onChange: (e: any) => setPhone(e.target.value), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("label", { style: { fontSize: 11, fontWeight: "bold", color: "#64748b" } }, "E-posta Adresi"),
-        h("input", { type: "email", value: user?.email || "", disabled: true, style: { padding: 9, border: "1px solid #e2e8f0", borderRadius: 8, background: "#f8fafc", color: "#64748b" } }),
-        h("button", { type: "submit", disabled: saving, className: "sell", style: { justifyContent: "center", padding: 10, marginTop: 4 } }, saving ? "Kaydediliyor..." : "Bilgileri Kaydet")
-      ),
-      h("h4", { style: { margin: "0 0 10px", fontSize: 14, color: "#142c4b" } }, "Aktif İlanlarım"),
-      myCars.length === 0
-        ? h("p", { style: { textAlign: "center", color: "#64748b", padding: "12px 0", fontSize: 13 } }, "Henüz yayınlanmış aktif ilanınız bulunmuyor.")
-        : h("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
-            myCars.map((c) => h("div", { key: c.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 10, border: "1px solid #e5e7eb", borderRadius: 10, gap: 10 } },
-              h("div", { style: { display: "flex", alignItems: "center", gap: 10 } },
-                h("img", { src: c.image, alt: c.model, style: { width: 56, height: 42, objectFit: "cover", borderRadius: 6 } }),
-                h("div", null,
-                  h("b", { style: { fontSize: 13, display: "block" } }, `${c.year} ${c.brand} ${c.model}`),
-                  h("span", { style: { fontSize: 12, color: "#e34d42", fontWeight: "bold" } }, `${c.price} ₺ · ${c.city}`)
-                )
-              ),
-              h("button", { onClick: () => remove(c.id), style: { background: "#fee2e2", color: "#dc2626", border: "none", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: "bold", cursor: "pointer" } }, "Sil")
-            ))
-          ),
-      h("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 18, paddingTop: 12, borderTop: "1px solid #e5e7eb" } },
-        h("button", { onClick: () => { onLogout(); onClose(); }, style: { background: "#f1f5f9", color: "#334155", border: "none", padding: "8px 14px", borderRadius: 8, fontSize: 13, fontWeight: "bold", cursor: "pointer" } }, "Çıkış Yap"),
-        h("button", { onClick: onClose, style: { background: "#142c4b", color: "#fff", border: "none", padding: "8px 16px", borderRadius: 8, fontSize: 13, fontWeight: "bold", cursor: "pointer" } }, "Kapat")
-      )
-    )
-  );
-}
-export function PostModal({ onClose, onAdded }: { onClose: () => void; onAdded: (car: any) => void }) {
-  const [form, setForm] = useState({ category: "Otomobil", brand: "", model: "", year: 2023, km: "", fuel: "Benzin", gear: "Otomatik", city: "İstanbul", price: "", phone: "", description: "" });
-  const [files, setFiles] = useState<File[]>([]);
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [otpCode, setOtpCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  const submit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    const { data: sessionData } = await supabase.auth.getSession();
-    const currentUser = sessionData.session?.user;
-    if (!currentUser) { alert("İlan verebilmek için önce giriş yapmalısınız!"); return; }
-
     setLoading(true);
-    // 3 İlan Kotası Kontrolü
-    const { count, error: countErr } = await supabase.from("ilanlar").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id);
-    if (!countErr && (count ?? 0) >= MAX_ADS) {
-      setLoading(false);
-      alert(`İlan limitinize (${MAX_ADS} aktif ilan) ulaştınız! Yeni ilan verebilmek için Profilim bölümünden mevcut ilanlarınızdan birini silmelisiniz.`);
-      return;
+    setMessage(null);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setMessage({ type: "err", text: "Giriş başarısız: " + error.message });
+    } else if (data.user) {
+      onSuccess(data.user);
+      onClose();
     }
-
-    const urls: string[] = [];
-    for (const file of files) {
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
-      const { error: upErr } = await supabase.storage.from("arac-resimleri").upload(fileName, file);
-      if (upErr) { alert("Fotoğraf yüklenemedi: " + upErr.message); setLoading(false); return; }
-      urls.push(supabase.storage.from("arac-resimleri").getPublicUrl(fileName).data.publicUrl);
-    }
-    const { data, error } = await supabase.from("ilanlar").insert([{ ...form, image: urls[0] || "", images: urls, tag: "Yeni ilan", user_id: currentUser.id }]).select();
     setLoading(false);
-    if (error) alert("Hata: " + error.message);
-    else { if (data?.[0]) onAdded(data[0]); onClose(); }
   };
 
-  return h("div", { style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 } },
-    h("div", { style: { background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 440, maxHeight: "90vh", overflowY: "auto" } },
-      h("h3", { style: { marginBottom: 4 } }, "Yeni Araç İlanı Ver"),
-      h("p", { style: { fontSize: 12, color: "#64748b", marginBottom: 12 } }, `Maksimum ${MAX_ADS} adet aktif ilan yayınlayabilirsiniz.`),
-      h("form", { onSubmit: submit, style: { display: "flex", flexDirection: "column", gap: 8 } },
-        h("select", { value: form.category, onChange: (e: any) => setForm({ ...form, category: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8, fontWeight: "bold" } }, CATEGORIES.map((c) => h("option", { key: c, value: c }, c))),
-        h("input", { required: true, placeholder: "Marka (BMW, Yamaha, Ford, John Deere...)", value: form.brand, onChange: (e: any) => setForm({ ...form, brand: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("input", { required: true, placeholder: "Seri / Model (320i, MT-07, Transit...)", value: form.model, onChange: (e: any) => setForm({ ...form, model: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("input", { type: "number", required: true, placeholder: "Yıl (2023)", value: form.year, onChange: (e: any) => setForm({ ...form, year: Number(e.target.value) }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("input", { required: true, placeholder: "KM / Çalışma Saati (45.000)", value: form.km, onChange: (e: any) => setForm({ ...form, km: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("select", { value: form.fuel, onChange: (e: any) => setForm({ ...form, fuel: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }, ["Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"].map((f) => h("option", { key: f, value: f }, f))),
-        h("select", { value: form.gear, onChange: (e: any) => setForm({ ...form, gear: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }, ["Otomatik", "Manuel", "Yarı Otomatik"].map((g) => h("option", { key: g, value: g }, g))),
-        h("input", { required: true, placeholder: "Şehir (İstanbul)", value: form.city, onChange: (e: any) => setForm({ ...form, city: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("input", { required: true, placeholder: "Fiyat TL (2.450.000)", value: form.price, onChange: (e: any) => setForm({ ...form, price: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("input", { type: "tel", required: true, placeholder: "Telefon Numarası (05XX XXX XX XX)", value: form.phone, onChange: (e: any) => setForm({ ...form, phone: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("textarea", { rows: 3, required: true, placeholder: "Araç açıklaması, hasar/boya durumu, donanım...", value: form.description, onChange: (e: any) => setForm({ ...form, description: e.target.value }), style: { padding: 9, border: "1px solid #ddd", borderRadius: 8, fontFamily: "inherit" } }),
-        h("label", { style: { fontSize: 13, color: "#444", marginTop: 4 } }, "Araç Fotoğrafları Seç (Çoklu seçim):"),
-        h("input", { type: "file", accept: "image/*", multiple: true, required: true, onChange: (e: any) => setFiles(Array.from(e.target.files || [])), style: { padding: 6, border: "1px solid #ddd", borderRadius: 8 } }),
-        h("button", { type: "submit", disabled: loading, className: "sell", style: { justifyContent: "center", padding: 10, marginTop: 4 } }, loading ? "Yükleniyor..." : "İlanı Yayınla")
-      ),
-      h("button", { onClick: onClose, style: { marginTop: 10, background: "none", border: "none", color: "#666", cursor: "pointer" } }, "İptal")
-    )
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage(null);
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName, phone: phone },
+      },
+    });
+
+    if (error) {
+      setMessage({ type: "err", text: error.message });
+    } else if (data.session && data.user) {
+      onSuccess(data.user);
+      onClose();
+    } else {
+      setMessage({
+        type: "ok",
+        text: "6 haneli doğrulama kodu e-posta adresinize gönderildi. Lütfen kontrol edin.",
+      });
+      setMode("otp");
+    }
+    setLoading(false);
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage(null);
+    const { data, error } = await supabase.auth.verifyOtp({
+      email,
+      token: otpCode.trim(),
+      type: "signup",
+    });
+
+    if (error) {
+      setMessage({ type: "err", text: "Kod hatalı veya süresi dolmuş: " + error.message });
+    } else if (data.user) {
+      onSuccess(data.user);
+      onClose();
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 relative text-slate-100 shadow-2xl">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+          <X size={20} />
+        </button>
+
+        <div className="flex items-center gap-2 text-blue-400 text-xs font-semibold uppercase mb-1">
+          <ShieldCheck size={16} /> Güvenli Hesap Doğrulama
+        </div>
+        <h2 className="text-2xl font-extrabold mb-1">
+          {mode === "login" && "Motomototo'ya Giriş Yap"}
+          {mode === "register" && "Ücretsiz Hesap Oluştur"}
+          {mode === "otp" && "E-posta Kodunu Doğrula"}
+        </h2>
+        <p className="text-xs text-slate-400 mb-5">
+          {mode === "login" && "Bireysel (3 ücretsiz ilan) veya kurumsal galeri hesabınıza erişin."}
+          {mode === "register" && "Hemen üye olun, Türkiye ve Avrupa pazarına araç ilanı verin."}
+          {mode === "otp" && `${email} adresine gönderilen 6 haneli kodu girin.`}
+        </p>
+
+        {message && (
+          <div className={`mb-4 p-3 rounded-xl text-xs border ${message.type === "ok" ? "bg-emerald-950/60 border-emerald-700 text-emerald-300" : "bg-red-950/60 border-red-700 text-red-300"}`}>
+            {message.text}
+          </div>
+        )}
+
+        {mode === "login" && (
+          <form onSubmit={handleLogin} className="space-y-3.5">
+            <div className="relative">
+              <Mail size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="email" required placeholder="E-posta adresiniz" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
+            </div>
+            <div className="relative">
+              <Lock size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="password" required placeholder="Şifreniz" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
+            </div>
+            <button type="submit" disabled={loading} className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm transition">
+              {loading ? "Giriş Yapılıyor..." : "Giriş Yap"}
+            </button>
+          </form>
+        )}
+
+        {mode === "register" && (
+          <form onSubmit={handleRegister} className="space-y-3.5">
+            <div className="relative">
+              <User size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="text" required placeholder="Adınız Soyadınız" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
+            </div>
+            <div className="relative">
+              <Phone size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="tel" required placeholder="Telefon (+90 5XX XXX XX XX)" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
+            </div>
+            <div className="relative">
+              <Mail size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="email" required placeholder="E-posta adresiniz" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
+            </div>
+            <div className="relative">
+              <Lock size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="password" required minLength={6} placeholder="Şifre (en az 6 karakter)" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
+            </div>
+            <button type="submit" disabled={loading} className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition">
+              {loading ? "Hesap Oluşturuluyor..." : "Kayıt Ol ve Doğrula"}
+            </button>
+          </form>
+        )}
+
+        {mode === "otp" && (
+          <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+            <div className="relative">
+              <KeyRound size={16} className="absolute left-3.5 top-3.5 text-slate-500" />
+              <input type="text" required maxLength={6} placeholder="6 Haneli Doğrulama Kodu" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} className="w-full pl-10 pr-3 py-3 rounded-xl bg-slate-950 border border-slate-800 text-center tracking-widest font-bold text-base" />
+            </div>
+            <button type="submit" disabled={loading} className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm transition">
+              {loading ? "Doğrulanıyor..." : "Kodu Onayla ve Giriş Yap"}
+            </button>
+          </form>
+        )}
+
+        <div className="mt-5 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
+          {mode === "login" ? (
+            <>Henüz hesabınız yok mu? <button onClick={() => setMode("register")} className="text-blue-400 font-semibold hover:underline">Hemen Kayıt Olun</button></>
+          ) : (
+            <>Zaten hesabınız var mı? <button onClick={() => setMode("login")} className="text-blue-400 font-semibold hover:underline">Giriş Yapın</button></>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
-export function DetailModal({ car, onClose, user, onDelete }: { car: any; onClose: () => void; user: any; onDelete: (id: any) => void }) {
-  const photos: string[] = Array.isArray(car.images) && car.images.length > 0 ? car.images : [car.image];
-  const [idx, setIdx] = useState(0);
-  const [zoom, setZoom] = useState(false);
-  const isOwner = user && car.user_id && user.id === car.user_id;
-  const prev = (e?: any) => { e?.stopPropagation(); setIdx((i) => (i === 0 ? photos.length - 1 : i - 1)); };
-  const next = (e?: any) => { e?.stopPropagation(); setIdx((i) => (i === photos.length - 1 ? 0 : i + 1)); };
-
-  const remove = async () => {
-    if (!confirm("Bu ilanı silmek istediğinize emin misiniz?")) return;
-    const { error } = await supabase.from("ilanlar").delete().eq("id", car.id);
-    if (error) alert("Silinemedi: " + error.message);
-    else { onDelete(car.id); onClose(); }
-  };
-
-  return h("div", { style: { position: "fixed", inset: 0, background: "#f3f4f6", zIndex: 1000, overflowY: "auto", color: "#111827" } },
-    zoom && h("div", { onClick: () => setZoom(false), style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 } },
-      h("button", { onClick: () => setZoom(false), style: { position: "fixed", top: 20, right: 24, background: "#fff", color: "#000", border: "none", padding: "10px 18px", borderRadius: 8, fontWeight: "bold", cursor: "pointer" } }, "✕ Kapat"),
-      photos.length > 1 && h("button", { onClick: prev, style: { position: "fixed", left: 20, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", width: 48, height: 48, borderRadius: "50%", fontSize: 22, cursor: "pointer" } }, "‹"),
-      h("img", { onClick: (e: any) => e.stopPropagation(), src: photos[idx], alt: car.model, style: { maxWidth: "94vw", maxHeight: "92vh", objectFit: "contain" } }),
-      photos.length > 1 && h("button", { onClick: next, style: { position: "fixed", right: 20, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", width: 48, height: 48, borderRadius: "50%", fontSize: 22, cursor: "pointer" } }, "›")
-    ),
-    h("div", { style: { background: "#1e293b", color: "#fff", padding: "12px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 10 } },
-      h("button", { onClick: onClose, style: { background: "#334155", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 6, cursor: "pointer", fontWeight: "bold", fontSize: 13 } }, "← İlan Listesine Dön"),
-      h("span", { style: { fontSize: 13, color: "#cbd5e1" } }, `Vasıta > ${car.category || "Otomobil"} > ${car.brand} > ${car.model}`),
-      isOwner ? h("button", { onClick: remove, style: { background: "#dc2626", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 6, cursor: "pointer", fontSize: 13 } }, "İlanı Sil") : h("div", { style: { width: 80 } })
-    ),
-    h("div", { style: { maxWidth: 1220, margin: "20px auto", padding: "0 16px" } },
-      h("div", { style: { background: "#fff", padding: "14px 20px", borderRadius: 8, border: "1px solid #e5e7eb", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 } },
-        h("h1", { style: { fontSize: 20, fontWeight: "bold", margin: 0 } }, `${car.year} ${car.brand} ${car.model} · ${car.city}`),
-        h("span", { style: { fontSize: 13, color: "#6b7280" } }, `İlan No: #${car.id}`)
-      ),
-      h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16, alignItems: "start" } },
-        h("div", { style: { background: "#fff", padding: 12, borderRadius: 8, border: "1px solid #e5e7eb" } },
-          h("div", { onClick: () => setZoom(true), style: { position: "relative", cursor: "zoom-in", background: "#000", borderRadius: 6, overflow: "hidden" } },
-            h("img", { src: photos[idx], alt: car.model, style: { width: "100%", height: 420, objectFit: "contain", display: "block" } }),
-            photos.length > 1 && h("button", { onClick: prev, style: { position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,0.65)", color: "#fff", border: "none", width: 36, height: 36, borderRadius: "50%", fontSize: 20, cursor: "pointer" } }, "‹"),
-            photos.length > 1 && h("button", { onClick: next, style: { position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,0.65)", color: "#fff", border: "none", width: 36, height: 36, borderRadius: "50%", fontSize: 20, cursor: "pointer" } }, "›")
-          ),
-          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 4px", borderBottom: "1px solid #f3f4f6", fontSize: 13, color: "#2563eb" } },
-            h("span", { onClick: () => setZoom(true), style: { cursor: "pointer", fontWeight: "bold" } }, "🔍 Büyük Fotoğraf"),
-            h("span", { style: { color: "#6b7280" } }, `${idx + 1} / ${photos.length} Fotoğraf`)
-          ),
-          photos.length > 1 && h("div", { style: { display: "flex", gap: 6, marginTop: 10, overflowX: "auto" } },
-            photos.map((p, i) => h("img", { key: i, src: p, onClick: () => setIdx(i), style: { width: 68, height: 50, objectFit: "cover", borderRadius: 4, cursor: "pointer", border: i === idx ? "2px solid #2563eb" : "1px solid #d1d5db" } }))
-          )
-        ),
-        h("div", { style: { background: "#fff", padding: 18, borderRadius: 8, border: "1px solid #e5e7eb" } },
-          h("div", { style: { fontSize: 24, fontWeight: "bold", color: "#1d4ed8", marginBottom: 4 } }, `${car.price} TL`),
-          h("div", { style: { fontSize: 13, color: "#6b7280", marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #e5e7eb" } }, `${car.city} / Merkez`),
-          h("div", { style: { display: "flex", flexDirection: "column", fontSize: 13 } },
-            [["İlan No", `#${car.id}`], ["Kategori", car.category || "Otomobil"], ["Marka", car.brand], ["Seri / Model", car.model], ["Yıl", car.year], ["Yakıt", car.fuel], ["Vites", car.gear], ["KM", `${car.km} km`], ["Kimden", "Sahibinden"]].map(([k, v], i) =>
-              h("div", { key: i, style: { display: "flex", justifyContent: "space-between", padding: "8px 4px", borderBottom: "1px solid #f3f4f6" } },
-                h("b", { style: { color: "#374151" } }, k),
-                h("span", { style: { color: k === "İlan No" ? "#dc2626" : "#111827", fontWeight: k === "İlan No" ? "bold" : "normal" } }, v)
-              )
-            )
-          )
-        ),
-        h("div", { style: { background: "#fff", padding: 18, borderRadius: 8, border: "1px solid #e5e7eb" } },
-          h("div", { style: { fontWeight: "bold", fontSize: 15, marginBottom: 4 } }, "Bireysel Satıcı"),
-          h("div", { style: { fontSize: 12, color: "#059669", marginBottom: 16 } }, "✓ Doğrulanmış Hesap"),
-          h("div", { style: { background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14, textAlign: "center", marginBottom: 12 } },
-            h("div", { style: { fontSize: 12, color: "#64748b", marginBottom: 4 } }, "Cep Telefonu"),
-            h("b", { style: { fontSize: 18, color: "#0f172a" } }, car.phone || "05XX XXX XX XX")
-          ),
-          car.phone && h("a", { href: `tel:${car.phone}`, className: "sell", style: { display: "flex", justifyContent: "center", padding: 12, fontSize: 14, textDecoration: "none", marginBottom: 8 } }, "📞 Satıcıyı Ara"),
-          h("button", { onClick: onClose, style: { width: "100%", padding: 10, background: "#f3f4f6", border: "1px solid #d1d5db", borderRadius: 6, cursor: "pointer", fontSize: 13 } }, "Listeye Geri Dön")
-        )
-      ),
-      h("div", { style: { background: "#fff", borderRadius: 8, border: "1px solid #e5e7eb", marginTop: 16, overflow: "hidden" } },
-        h("div", { style: { background: "#f9fafb", padding: "10px 20px", borderBottom: "1px solid #e5e7eb", fontWeight: "bold", fontSize: 14, color: "#1d4ed8" } }, "İlan Açıklaması"),
-        h("div", { style: { padding: 20, fontSize: 14, lineHeight: 1.7, color: "#374151", whiteSpace: "pre-line" } },
-          car.description || `${car.year} model ${car.brand} ${car.model} aracımız ${car.city} lokasyonunda satışa sunulmuştur.`
-        )
-      )
-    )
+/* ============================================================================
+   2. HIZLI İLAN YÖNLENDİRME MODALI (PostModal)
+============================================================================ */
+export function PostModal({ onClose }: { onClose: () => void; onAdded?: (c: any) => void }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 relative text-slate-100 text-center">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white"><X size={20} /></button>
+        <h3 className="text-xl font-bold mb-2">Yeni Araç İlanı Oluştur</h3>
+        <p className="text-xs text-slate-400 mb-6">
+          Fotoğraflarınızı otomatik WebP + CDN optimizasyonuyla yüklemek için ilan formuna geçin.
+        </p>
+        <Link href="/ilan-ver" onClick={onClose} className="block w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm">
+          İlan Verme Sayfasına Git →
+        </Link>
+      </div>
+    </div>
   );
 }
 
+/* ============================================================================
+   3. ARAÇ HIZLI ÖNİZLEME & DETAY MODALI (DetailModal)
+============================================================================ */
+export function DetailModal({ car, onClose }: { car: any; onClose: () => void }) {
+  if (!car) return null;
+  const priceNumber = Number(String(car.price).replaceAll(".", "").replaceAll(",", ""));
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl overflow-hidden text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="relative aspect-[16/10] bg-slate-950">
+          <img src={car.image} alt={`${car.brand} ${car.model}`} className="w-full h-full object-cover" />
+          <button onClick={onClose} className="absolute top-3 right-3 bg-black/70 text-white p-2 rounded-full hover:bg-black">
+            <X size={18} />
+          </button>
+          {car.isCorporateVerified && (
+            <span className="absolute top-3 left-3 bg-emerald-600 text-white text-xs font-semibold px-3 py-1 rounded-lg">
+              ✓ Onaylı Kurumsal Galeri
+            </span>
+          )}
+        </div>
+
+        <div className="p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span className="text-xs text-slate-400">{car.category} · {car.brand}</span>
+              <h2 className="text-2xl font-extrabold text-white">{car.year} {car.brand} {car.model}</h2>
+            </div>
+            <div className="text-2xl font-black text-blue-400">
+              {priceNumber ? `${priceNumber.toLocaleString("tr-TR")} ₺` : `${car.price} ₺`}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mb-6">
+            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center gap-2"><CalendarDays size={15} className="text-blue-400" /> {car.year} Model</div>
+            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center gap-2"><Gauge size={15} className="text-blue-400" /> {car.km} km</div>
+            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center gap-2"><Fuel size={15} className="text-blue-400" /> {car.fuel}</div>
+            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center gap-2"><MapPin size={15} className="text-blue-400" /> {car.city}</div>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            {typeof car.id === "string" && (
+              <Link href={`/ilan/${car.id}`} onClick={onClose} className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm text-center flex items-center justify-center gap-2">
+                Tam İlan Sayfası & Galeri <ExternalLink size={15} />
+              </Link>
+            )}
+            {car.orgSlug && (
+              <Link href={`/galeri/${car.orgSlug}`} onClick={onClose} className="py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm text-center">
+                Mağaza Vitrini ({car.orgName})
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   4. KULLANICI PROFİLİ & İLANLARIM MODALI (ProfileModal)
+============================================================================ */
+export function ProfileModal({
+  user,
+  cars,
+  onClose,
+  onDelete,
+  onLogout,
+}: {
+  user: any;
+  cars: any[];
+  onClose: () => void;
+  onDelete: (id: any) => void;
+  onLogout: () => void;
+}) {
+  const myCars = cars.filter((c) => c.user_id === user.id);
+
+  const handleDeleteListing = async (id: any) => {
+    await supabase.from("listings").delete().eq("id", id);
+    onDelete(id);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 relative text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white"><X size={20} /></button>
+
+        <h2 className="text-xl font-extrabold mb-1">Hesabım & İlanlarım</h2>
+        <p className="text-xs text-slate-400 mb-5">{user.email} · Bireysel Kota: {myCars.length} / 3 İlan</p>
+
+        <div className="space-y-2.5 max-h-64 overflow-y-auto mb-6">
+          {myCars.length === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-6 bg-slate-950/60 rounded-xl border border-slate-800">
+              Henüz aktif bir ilanınız bulunmuyor.
+            </p>
+          ) : (
+            myCars.map((c) => (
+              <div key={c.id} className="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+                <div>
+                  <strong className="text-sm block">{c.year} {c.brand} {c.model}</strong>
+                  <span className="text-xs text-slate-400">{Number(c.price).toLocaleString("tr-TR")} ₺ · {c.city}</span>
+                </div>
+                <button onClick={() => handleDeleteListing(c.id)} className="p-2 text-red-400 hover:bg-red-950/60 rounded-lg" title="İlanı Sil">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-800">
+          <Link href="/kurumsal-basvuru" onClick={onClose} className="flex-1 py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-center rounded-xl text-xs font-semibold">
+            Kurumsal Hesaba Geç
+          </Link>
+          <button
+            onClick={() => {
+              onLogout();
+              onClose();
+            }}
+            className="py-2.5 px-4 bg-red-950/60 hover:bg-red-900/60 text-red-300 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+          >
+            <LogOut size={14} /> Çıkış Yap
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
