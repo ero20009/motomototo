@@ -250,8 +250,10 @@ export default function Home() {
           h("a", { className: "active", href: "#", onClick: () => setCategory("Tümü") }, "Ana sayfa"),
           h("a", { href: "#ilanlar" }, "Tüm ilanlar"),
           h("a", { href: "#kategoriler" }, "Kategoriler"),
+          user && h("a", { href: "/mesajlar" }, "Mesajlarım"),
+
           h("a", { href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru" }, isCorporate ? "Galeri Paneli" : "Kurumsal"),
-          h("a", { href: "#yardim" }, "İletişim")
+          h("a", { href: "/guvenli-alisveris" }, "Güvenli alışveriş")
         ),
         h(
           "div",
