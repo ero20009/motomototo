@@ -1,18 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/utils/supabase/client"; // Supabase istemci yolunuz
+import { createClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+);
 
 export default function CorporateApplicationPage() {
-  const supabase = createClient();
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  // Form alanları
   const [name, setName] = useState("");
   const [taxOffice, setTaxOffice] = useState("");
   const [taxNumber, setTaxNumber] = useState("");
@@ -22,19 +26,22 @@ export default function CorporateApplicationPage() {
   const [taxDoc, setTaxDoc] = useState<File | null>(null);
   const [licenseDoc, setLicenseDoc] = useState<File | null>(null);
 
-  // Firma adından otomatik SEO uyumlu URL (slug) oluşturucu
   const generateSlug = (text: string) => {
     const trMap: Record<string, string> = {
       ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u",
       Ç: "c", Ğ: "g", İ: "i", Ö: "o", Ş: "s", Ü: "u",
     };
-    return text
-      .split("")
-      .map((char) => trMap[char] || char)
-      .join("")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") + "-" + Math.floor(100 + Math.random() * 900);
+    return (
+      text
+        .split("")
+        .map((char) => trMap[char] || char)
+        .join("")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") +
+      "-" +
+      Math.floor(100 + Math.random() * 900)
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,7 +50,6 @@ export default function CorporateApplicationPage() {
     setErrorMsg(null);
 
     try {
-      // 1. Oturum açmış kullanıcıyı kontrol et
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
         throw new Error("Kurumsal başvuru yapabilmek için önce giriş yapmalısınız.");
@@ -53,7 +59,6 @@ export default function CorporateApplicationPage() {
         throw new Error("Lütfen Vergi Levhası (veya Avrupa VAT belgesi) yükleyin.");
       }
 
-      // 2. Belgeleri gizli 'corporate-documents' bucket'ına yükle
       const taxFileExt = taxDoc.name.split(".").pop();
       const taxPath = `${user.id}/vergi-levhasi-${Date.now()}.${taxFileExt}`;
 
@@ -73,7 +78,6 @@ export default function CorporateApplicationPage() {
         if (licUploadError) throw new Error("Yetki belgesi yüklenemedi: " + licUploadError.message);
       }
 
-      // 3. Veritabanındaki atomik 'create_corporate_account' fonksiyonunu çağır
       const slug = generateSlug(name);
       const { error: rpcError } = await supabase.rpc("create_corporate_account", {
         p_name: name,
@@ -112,10 +116,17 @@ export default function CorporateApplicationPage() {
 
   return (
     <div className="max-w-2xl mx-auto py-12 px-4">
-      <h1 className="text-3xl font-bold mb-2">Kurumsal Mağaza (Galeri) Başvurusu</h1>
-      <p className="text-slate-400 text-sm mb-8">
-        Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve kurumsal rozet kazanın.
-      </p>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold mb-1">Kurumsal Mağaza (Galeri) Başvurusu</h1>
+          <p className="text-slate-400 text-sm">
+            Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve kurumsal rozet kazanın.
+          </p>
+        </div>
+        <Link href="/" className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold">
+          ← Ana Sayfa
+        </Link>
+      </div>
 
       {errorMsg && (
         <div className="mb-6 p-4 bg-red-950/50 border border-red-700 text-red-300 rounded-xl text-sm">
@@ -238,3 +249,4 @@ export default function CorporateApplicationPage() {
     </div>
   );
 }
+
