@@ -77,39 +77,20 @@ export default function Home() {
   const [vitrinIdx, setVitrinIdx] = useState(0);
   const [showPost, setShowPost] = useState(false);
 
-   const filtered = useMemo(() => {
-    const parseNum = (val: any) => Number(String(val).replaceAll(".", "").replaceAll(",", "")) || 0;
-
-    const result = list.filter((c) => {
-      const numericPrice = parseNum(c.price);
-      const numericKm = parseNum(c.km);
-      const itemYear = Number(c.year) || 0;
-
-      if (category !== "Tümü" && (c.category || "Otomobil") !== category) return false;
-      if (brand !== "Tüm markalar" && c.brand !== brand) return false;
-      if (city !== "Tüm şehirler" && c.city !== city) return false;
-      if (query && !`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase())) return false;
-      if (minPrice && numericPrice < Number(minPrice)) return false;
-      if (maxPrice && numericPrice > Number(maxPrice)) return false;
-      if (minYear && itemYear < Number(minYear)) return false;
-      if (maxYear && itemYear > Number(maxYear)) return false;
-      if (maxKm && numericKm > Number(maxKm)) return false;
-      if (fuelFilter !== "Tümü" && c.fuel !== fuelFilter) return false;
-      if (gearFilter !== "Tümü" && c.gear !== gearFilter) return false;
-
-      return true;
-    });
-
-    // Seçilen sıralama ölçütüne göre diz
-    return [...result].sort((a, b) => {
-      if (sortBy === "price_asc") return parseNum(a.price) - parseNum(b.price);
-      if (sortBy === "price_desc") return parseNum(b.price) - parseNum(a.price);
-      if (sortBy === "km_asc") return parseNum(a.km) - parseNum(b.km);
-      if (sortBy === "year_desc") return (Number(b.year) || 0) - (Number(a.year) || 0);
-      return 0; // "newest" (varsayılan sıra)
-    });
-  }, [list, category, brand, city, query, minPrice, maxPrice, minYear, maxYear, maxKm, fuelFilter, gearFilter, sortBy]);
-
+  const resetFilters = () => {
+    setCategory("Tümü");
+    setBrand("Tüm markalar");
+    setCity("Tüm şehirler");
+    setQuery("");
+    setMinPrice("");
+    setMaxPrice("");
+    setMinYear("");
+    setMaxYear("");
+    setMaxKm("");
+    setFuelFilter("Tümü");
+    setGearFilter("Tümü");
+    setSortBy("newest");
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
@@ -167,29 +148,37 @@ export default function Home() {
 
   const currentVitrin = vitrinList[vitrinIdx] || list[0];
 
-  const filtered = useMemo(
-    () =>
-      list.filter((c) => {
-        const numericPrice = Number(String(c.price).replaceAll(".", "").replaceAll(",", "")) || 0;
-        const numericKm = Number(String(c.km).replaceAll(".", "").replaceAll(",", "")) || 0;
-        const itemYear = Number(c.year) || 0;
+  const filtered = useMemo(() => {
+    const parseNum = (val: any) => Number(String(val).replaceAll(".", "").replaceAll(",", "")) || 0;
 
-        if (category !== "Tümü" && (c.category || "Otomobil") !== category) return false;
-        if (brand !== "Tüm markalar" && c.brand !== brand) return false;
-        if (city !== "Tüm şehirler" && c.city !== city) return false;
-        if (query && !`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase())) return false;
-        if (minPrice && numericPrice < Number(minPrice)) return false;
-        if (maxPrice && numericPrice > Number(maxPrice)) return false;
-        if (minYear && itemYear < Number(minYear)) return false;
-        if (maxYear && itemYear > Number(maxYear)) return false;
-        if (maxKm && numericKm > Number(maxKm)) return false;
-        if (fuelFilter !== "Tümü" && c.fuel !== fuelFilter) return false;
-        if (gearFilter !== "Tümü" && c.gear !== gearFilter) return false;
+    const result = list.filter((c) => {
+      const numericPrice = parseNum(c.price);
+      const numericKm = parseNum(c.km);
+      const itemYear = Number(c.year) || 0;
 
-        return true;
-      }),
-    [list, category, brand, city, query, minPrice, maxPrice, minYear, maxYear, maxKm, fuelFilter, gearFilter]
-  );
+      if (category !== "Tümü" && (c.category || "Otomobil") !== category) return false;
+      if (brand !== "Tüm markalar" && c.brand !== brand) return false;
+      if (city !== "Tüm şehirler" && c.city !== city) return false;
+      if (query && !`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (minPrice && numericPrice < Number(minPrice)) return false;
+      if (maxPrice && numericPrice > Number(maxPrice)) return false;
+      if (minYear && itemYear < Number(minYear)) return false;
+      if (maxYear && itemYear > Number(maxYear)) return false;
+      if (maxKm && numericKm > Number(maxKm)) return false;
+      if (fuelFilter !== "Tümü" && c.fuel !== fuelFilter) return false;
+      if (gearFilter !== "Tümü" && c.gear !== gearFilter) return false;
+
+      return true;
+    });
+
+    return [...result].sort((a, b) => {
+      if (sortBy === "price_asc") return parseNum(a.price) - parseNum(b.price);
+      if (sortBy === "price_desc") return parseNum(b.price) - parseNum(a.price);
+      if (sortBy === "km_asc") return parseNum(a.km) - parseNum(b.km);
+      if (sortBy === "year_desc") return (Number(b.year) || 0) - (Number(a.year) || 0);
+      return 0;
+    });
+  }, [list, category, brand, city, query, minPrice, maxPrice, minYear, maxYear, maxKm, fuelFilter, gearFilter, sortBy]);
 
   const toggleFav = (id: any) => setFavorites((o) => (o.includes(id) ? o.filter((i) => i !== id) : [...o, id]));
   const displayPrice = (p: string) => {
@@ -353,7 +342,30 @@ export default function Home() {
     h(
       "section",
       { className: "wrap listings", id: "ilanlar" },
-      h("div", { className: "listing-tools" }, h("span", null, `${filtered.length} ilan`), h("button", { className: "currency", onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL") }, currency)),
+      h(
+        "div",
+        { className: "listing-tools" },
+        h("span", null, `${filtered.length} ilan`),
+        h(
+          "div",
+          { style: { display: "flex", alignItems: "center", gap: "10px" } },
+          h(
+            "select",
+            {
+              value: sortBy,
+              onChange: (e: any) => setSortBy(e.target.value),
+              className: "currency",
+              style: { cursor: "pointer", paddingRight: "10px" },
+            },
+            h("option", { value: "newest" }, "Sıralama: En Yeni"),
+            h("option", { value: "price_asc" }, "Fiyat: En Düşük"),
+            h("option", { value: "price_desc" }, "Fiyat: En Yüksek"),
+            h("option", { value: "km_asc" }, "Kilometre: En Düşük"),
+            h("option", { value: "year_desc" }, "Model Yılı: En Yeni")
+          ),
+          h("button", { className: "currency", onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL") }, currency)
+        )
+      ),
       h(
         "div",
         { className: "listing-layout" },
@@ -399,7 +411,6 @@ export default function Home() {
     showProfile && user && h(ProfileModal, { user, cars: dbCars, onClose: () => setShowProfile(false), onDelete: (id: any) => setDbCars(dbCars.filter((x) => x.id !== id)), onLogout: () => { supabase.auth.signOut(); setUser(null); setIsCorporate(false); } })
   );
 }
-
 
 
 
