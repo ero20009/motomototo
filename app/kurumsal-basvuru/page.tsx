@@ -22,7 +22,7 @@ export default function CorporateApplicationPage() {
   const [taxNumber, setTaxNumber] = useState("");
   const [tradeLicenseNo, setTradeLicenseNo] = useState("");
   const [countryCode, setCountryCode] = useState("TR");
-  const [city, setCity] = useState("İstanbul");
+  const [city, setCity] = useState("Ankara");
   const [taxDoc, setTaxDoc] = useState<File | null>(null);
   const [licenseDoc, setLicenseDoc] = useState<File | null>(null);
 
@@ -52,7 +52,7 @@ export default function CorporateApplicationPage() {
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
-        throw new Error("Kurumsal başvuru yapabilmek için önce giriş yapmalısınız.");
+        throw new Error("Kurumsal başvuru yapabilmek için önce ana sayfadan giriş yapmalısınız.");
       }
 
       if (!taxDoc) {
@@ -102,150 +102,137 @@ export default function CorporateApplicationPage() {
     }
   };
 
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    padding: "12px 14px",
+    borderRadius: "10px",
+    backgroundColor: "#020617",
+    border: "1px solid #1e293b",
+    color: "#f8fafc",
+    fontSize: "14px",
+    outline: "none",
+    boxSizing: "border-box",
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: "block",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "#cbd5e1",
+    marginBottom: "6px",
+  };
+
   if (success) {
     return (
-      <div className="max-w-lg mx-auto mt-16 p-8 bg-emerald-950/40 border border-emerald-700 rounded-2xl text-center">
-        <h2 className="text-2xl font-bold text-emerald-400 mb-2">Kurumsal Başvurunuz Alındı!</h2>
-        <p className="text-slate-300 text-sm">
-          Belgeleriniz şifreli alana yüklendi ve mağazanız oluşturuldu. Onay sürecinin ardından
-          <strong> Onaylı Kurumsal Satıcı</strong> rozetiniz aktif edilecektir.
-        </p>
+      <div style={{ minHeight: "100vh", backgroundColor: "#050811", color: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+        <div style={{ maxWidth: "480px", width: "100%", padding: "32px", backgroundColor: "#064e3b", border: "1px solid #059669", borderRadius: "16px", textAlign: "center" }}>
+          <h2 style={{ fontSize: "22px", fontWeight: 800, color: "#6ee7b7", marginBottom: "10px" }}>Kurumsal Başvurunuz Alındı!</h2>
+          <p style={{ fontSize: "14px", color: "#d1fae5", lineHeight: 1.6 }}>
+            Belgeleriniz şifreli alana yüklendi ve mağazanız oluşturuldu. Onay sürecinin ardından <strong>Onaylı Kurumsal Satıcı</strong> rozetiniz aktif edilecektir.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-1">Kurumsal Mağaza (Galeri) Başvurusu</h1>
-          <p className="text-slate-400 text-sm">
-            Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve kurumsal rozet kazanın.
-          </p>
+    <div style={{ minHeight: "100vh", backgroundColor: "#050811", color: "#f8fafc", padding: "40px 16px", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+      <div style={{ maxWidth: "680px", margin: "0 auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
+          <div>
+            <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              MOTOMOTOTO B2B · GALERİ &amp; BAYİ
+            </span>
+            <h1 style={{ fontSize: "28px", fontWeight: 800, margin: "4px 0" }}>Kurumsal Mağaza Başvurusu</h1>
+            <p style={{ fontSize: "14px", color: "#94a3b8", margin: 0 }}>
+              Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve kurumsal rozet kazanın.
+            </p>
+          </div>
+          <Link href="/" style={{ padding: "10px 16px", backgroundColor: "#1e293b", color: "#f8fafc", borderRadius: "10px", fontSize: "13px", fontWeight: 600, textDecoration: "none" }}>
+            ← Ana Sayfa
+          </Link>
         </div>
-        <Link href="/" className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold">
-          ← Ana Sayfa
-        </Link>
+
+        {errorMsg && (
+          <div style={{ marginBottom: "20px", padding: "14px 16px", backgroundColor: "#450a0a", border: "1px solid #b91c1c", color: "#fecaca", borderRadius: "10px", fontSize: "13px" }}>
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ backgroundColor: "#0f172a", border: "1px solid #1e293b", borderRadius: "16px", padding: "28px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div>
+            <label style={labelStyle}>Galeri / Şirket Ticari Unvanı *</label>
+            <input type="text" required placeholder="Örn: Yıldız Otomotiv A.Ş." value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+            <div>
+              <label style={labelStyle}>Ülke *</label>
+              <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} style={inputStyle}>
+                <option value="TR">Türkiye (TR)</option>
+                <option value="DE">Almanya (DE)</option>
+                <option value="NL">Hollanda (NL)</option>
+                <option value="BE">Belçika (BE)</option>
+                <option value="FR">Fransa (FR)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style={labelStyle}>Şehir *</label>
+              <input type="text" required placeholder="Ankara, İstanbul, Berlin..." value={city} onChange={(e) => setCity(e.target.value)} style={inputStyle} />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+            <div>
+              <label style={labelStyle}>Vergi Dairesi *</label>
+              <input type="text" required placeholder="Örn: Çankaya Vergi Dairesi" value={taxOffice} onChange={(e) => setTaxOffice(e.target.value)} style={inputStyle} />
+            </div>
+
+            <div>
+              <label style={labelStyle}>Vergi No / Avrupa VAT ID *</label>
+              <input type="text" required placeholder="10 haneli vergi numaranız" value={taxNumber} onChange={(e) => setTaxNumber(e.target.value)} style={inputStyle} />
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Ticaret Bakanlığı Yetki Belgesi No (Opsiyonel)</label>
+            <input type="text" placeholder="Örn: 0601234" value={tradeLicenseNo} onChange={(e) => setTradeLicenseNo(e.target.value)} style={inputStyle} />
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", paddingTop: "6px" }}>
+            <div style={{ padding: "14px", backgroundColor: "#020617", border: "1px dashed #334155", borderRadius: "10px" }}>
+              <label style={labelStyle}>Vergi Levhası (PDF / Görsel) *</label>
+              <input type="file" required accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setTaxDoc(e.target.files?.[0] || null)} style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }} />
+            </div>
+
+            <div style={{ padding: "14px", backgroundColor: "#020617", border: "1px dashed #334155", borderRadius: "10px" }}>
+              <label style={labelStyle}>Yetki Belgesi (PDF / Görsel)</label>
+              <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setLicenseDoc(e.target.files?.[0] || null)} style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }} />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              marginTop: "8px",
+              width: "100%",
+              padding: "15px",
+              backgroundColor: "#2563eb",
+              color: "#ffffff",
+              fontWeight: 700,
+              fontSize: "15px",
+              borderRadius: "12px",
+              border: "none",
+              cursor: loading ? "not-allowed" : "pointer",
+              opacity: loading ? 0.6 : 1,
+            }}
+          >
+            {loading ? "Belgeler Yükleniyor ve Mağaza Oluşturuluyor..." : "Kurumsal Hesabı Oluştur"}
+          </button>
+        </form>
       </div>
-
-      {errorMsg && (
-        <div className="mb-6 p-4 bg-red-950/50 border border-red-700 text-red-300 rounded-xl text-sm">
-          {errorMsg}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-5 bg-slate-900/60 p-6 rounded-2xl border border-slate-800">
-        <div>
-          <label className="block text-sm font-medium mb-1">Galeri / Şirket Ticari Unvanı *</label>
-          <input
-            type="text"
-            required
-            placeholder="Örn: Yıldız Otomotiv A.Ş."
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Ülke *</label>
-            <select
-              value={countryCode}
-              onChange={(e) => setCountryCode(e.target.value)}
-              className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800"
-            >
-              <option value="TR">Türkiye (TR)</option>
-              <option value="DE">Almanya (DE)</option>
-              <option value="NL">Hollanda (NL)</option>
-              <option value="BE">Belçika (BE)</option>
-              <option value="FR">Fransa (FR)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Şehir *</label>
-            <input
-              type="text"
-              required
-              placeholder="İstanbul, Ankara, Berlin..."
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Vergi Dairesi *</label>
-            <input
-              type="text"
-              required
-              placeholder="Örn: Maslak Vergi Dairesi"
-              value={taxOffice}
-              onChange={(e) => setTaxOffice(e.target.value)}
-              className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Vergi No / Avrupa VAT ID *</label>
-            <input
-              type="text"
-              required
-              placeholder="10 haneli vergi numaranız"
-              value={taxNumber}
-              onChange={(e) => setTaxNumber(e.target.value)}
-              className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1">
-            Ticaret Bakanlığı Yetki Belgesi No (Opsiyonel / Türkiye için önerilir)
-          </label>
-          <input
-            type="text"
-            placeholder="Örn: 3401234"
-            value={tradeLicenseNo}
-            onChange={(e) => setTradeLicenseNo(e.target.value)}
-            className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div>
-            <label className="block text-sm font-medium mb-1">Vergi Levhası (PDF/Görsel) *</label>
-            <input
-              type="file"
-              required
-              accept=".pdf,image/jpeg,image/png,image/webp"
-              onChange={(e) => setTaxDoc(e.target.files?.[0] || null)}
-              className="w-full text-sm text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Yetki Belgesi (PDF/Görsel)</label>
-            <input
-              type="file"
-              accept=".pdf,image/jpeg,image/png,image/webp"
-              onChange={(e) => setLicenseDoc(e.target.files?.[0] || null)}
-              className="w-full text-sm text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white"
-            />
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition disabled:opacity-50"
-        >
-          {loading ? "Belgeler Yükleniyor ve Mağaza Oluşturuluyor..." : "Kurumsal Hesabı Oluştur"}
-        </button>
-      </form>
     </div>
   );
 }
