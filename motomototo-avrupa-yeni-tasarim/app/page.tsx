@@ -77,19 +77,39 @@ export default function Home() {
   const [vitrinIdx, setVitrinIdx] = useState(0);
   const [showPost, setShowPost] = useState(false);
 
-  const resetFilters = () => {
-    setCategory("Tümü");
-    setBrand("Tüm markalar");
-    setCity("Tüm şehirler");
-    setQuery("");
-    setMinPrice("");
-    setMaxPrice("");
-    setMinYear("");
-    setMaxYear("");
-    setMaxKm("");
-    setFuelFilter("Tümü");
-    setGearFilter("Tümü");
-  };
+   const filtered = useMemo(() => {
+    const parseNum = (val: any) => Number(String(val).replaceAll(".", "").replaceAll(",", "")) || 0;
+
+    const result = list.filter((c) => {
+      const numericPrice = parseNum(c.price);
+      const numericKm = parseNum(c.km);
+      const itemYear = Number(c.year) || 0;
+
+      if (category !== "Tümü" && (c.category || "Otomobil") !== category) return false;
+      if (brand !== "Tüm markalar" && c.brand !== brand) return false;
+      if (city !== "Tüm şehirler" && c.city !== city) return false;
+      if (query && !`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (minPrice && numericPrice < Number(minPrice)) return false;
+      if (maxPrice && numericPrice > Number(maxPrice)) return false;
+      if (minYear && itemYear < Number(minYear)) return false;
+      if (maxYear && itemYear > Number(maxYear)) return false;
+      if (maxKm && numericKm > Number(maxKm)) return false;
+      if (fuelFilter !== "Tümü" && c.fuel !== fuelFilter) return false;
+      if (gearFilter !== "Tümü" && c.gear !== gearFilter) return false;
+
+      return true;
+    });
+
+    // Seçilen sıralama ölçütüne göre diz
+    return [...result].sort((a, b) => {
+      if (sortBy === "price_asc") return parseNum(a.price) - parseNum(b.price);
+      if (sortBy === "price_desc") return parseNum(b.price) - parseNum(a.price);
+      if (sortBy === "km_asc") return parseNum(a.km) - parseNum(b.km);
+      if (sortBy === "year_desc") return (Number(b.year) || 0) - (Number(a.year) || 0);
+      return 0; // "newest" (varsayılan sıra)
+    });
+  }, [list, category, brand, city, query, minPrice, maxPrice, minYear, maxYear, maxKm, fuelFilter, gearFilter, sortBy]);
+
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
