@@ -90,13 +90,8 @@ export default function CreateListingPage() {
     setErrorMsg(null);
 
     try {
-      if (!user) {
-        throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
-      }
-
-      if (files.length === 0) {
-        throw new Error("Lütfen en az 1 adet araç fotoğrafı seçin.");
-      }
+      if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
+      if (files.length === 0) throw new Error("Lütfen en az 1 adet araç fotoğrafı seçin.");
 
       setStatusText("İlan kaydı oluşturuluyor...");
 
@@ -138,9 +133,7 @@ export default function CreateListingPage() {
       }
 
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz...");
-      setTimeout(() => {
-        router.push("/");
-      }, 1500);
+      setTimeout(() => router.push("/"), 1500);
     } catch (err: any) {
       setErrorMsg(err.message || "İlan eklenirken bir hata oluştu.");
     } finally {
@@ -170,7 +163,6 @@ export default function CreateListingPage() {
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#060913", color: "#e2e8f0", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
-      {/* Kurumsal Üst Çubuk */}
       <header style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", backgroundColor: "#090d1a" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "#fff" }}>
@@ -188,7 +180,6 @@ export default function CreateListingPage() {
         </div>
       </header>
 
-      {/* Kompakt İlan Formu */}
       <main style={{ maxWidth: "660px", margin: "0 auto", padding: "32px 20px" }}>
         <div style={{ marginBottom: "20px" }}>
           <span style={{ fontSize: "11px", fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.08em" }}>
