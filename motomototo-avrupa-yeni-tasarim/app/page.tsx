@@ -22,12 +22,72 @@ import {
   Globe2,
   Building2,
 } from "lucide-react";
-import { AuthModal, PostModal, DetailModal, ProfileModal } from "./Modals";
+
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
+function InlineAuthModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (u: any) => void }) {
+  const [isReg, setIsReg] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    if (isReg) {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName, phone } },
+      });
+      if (error) setMsg(error.message);
+      else if (data.user) {
+        onSuccess(data.user);
+        onClose();
+      } else setMsg("Doğrulama bağlantısı e-posta adresinize gönderildi.");
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setMsg("Giriş hatası: " + error.message);
+      else if (data.user) {
+        onSuccess(data.user);
+        onClose();
+      }
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: "#0f172a", border: "1px solid #1e293b", borderRadius: "16px", padding: "24px", width: "100%", maxWidth: "400px", color: "#fff" }}>
+        <h3 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "12px" }}>{isReg ? "Ücretsiz Üye Ol" : "Motomototo Giriş"}</h3>
+        {msg && <p style={{ background: "#450a0a", color: "#fca5a5", padding: "8px 12px", borderRadius: "8px", fontSize: "12px", marginBottom: "12px" }}>{msg}</p>}
+        <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {isReg && (
+            <>
+              <input required placeholder="Adınız Soyadınız" value={fullName} onChange={(e) => setFullName(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
+              <input required placeholder="Telefon (+90 5XX...)" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
+            </>
+          )}
+          <input type="email" required placeholder="E-posta adresiniz" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
+          <input type="password" required placeholder="Şifreniz" value={password} onChange={(e) => setPassword(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
+          <button type="submit" disabled={busy} style={{ padding: "12px", borderRadius: "8px", background: "#2563eb", color: "#fff", fontWeight: 700, border: "none", cursor: "pointer" }}>
+            {busy ? "Bekleyin..." : isReg ? "Kayıt Ol" : "Giriş Yap"}
+          </button>
+        </form>
+        <button type="button" onClick={() => setIsReg(!isReg)} style={{ marginTop: "12px", background: "none", border: "none", color: "#60a5fa", fontSize: "12px", cursor: "pointer" }}>
+          {isReg ? "Zaten hesabım var, Giriş Yap" : "Hesabın yok mu? Hemen Üye Ol"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const h = React.createElement;
 const SVG_NS = "http://" + "www.w3" + ".org/2000/svg";
