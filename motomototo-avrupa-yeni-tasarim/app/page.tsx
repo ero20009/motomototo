@@ -4,15 +4,9 @@ import { createClient } from "@supabase/supabase-js";
 import {
   Search,
   MapPin,
-  ChevronDown,
   Heart,
   ShieldCheck,
   CarFront,
-  Menu,
-  ArrowRight,
-  Gauge,
-  CalendarDays,
-  Fuel,
   Plus,
   Bike,
   Truck,
@@ -23,12 +17,19 @@ import {
   Building2,
 } from "lucide-react";
 
-
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
-function InlineAuthModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (u: any) => void }) {
+const h = React.createElement;
+
+function InlineAuthModal({
+  onClose,
+  onSuccess,
+}: {
+  onClose: () => void;
+  onSuccess: (u: any) => void;
+}) {
   const [isReg, setIsReg] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,7 +54,10 @@ function InlineAuthModal({ onClose, onSuccess }: { onClose: () => void; onSucces
         onClose();
       } else setMsg("Doğrulama bağlantısı e-posta adresinize gönderildi.");
     } else {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
       if (error) setMsg("Giriş hatası: " + error.message);
       else if (data.user) {
         onSuccess(data.user);
@@ -64,34 +68,325 @@ function InlineAuthModal({ onClose, onSuccess }: { onClose: () => void; onSucces
   };
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: "#0f172a", border: "1px solid #1e293b", borderRadius: "16px", padding: "24px", width: "100%", maxWidth: "400px", color: "#fff" }}>
-        <h3 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "12px" }}>{isReg ? "Ücretsiz Üye Ol" : "Motomototo Giriş"}</h3>
-        {msg && <p style={{ background: "#450a0a", color: "#fca5a5", padding: "8px 12px", borderRadius: "8px", fontSize: "12px", marginBottom: "12px" }}>{msg}</p>}
-        <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.8)",
+        zIndex: 9999,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "#0f172a",
+          border: "1px solid #1e293b",
+          borderRadius: "16px",
+          padding: "24px",
+          width: "100%",
+          maxWidth: "400px",
+          color: "#fff",
+        }}
+      >
+        <h3 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "12px" }}>
+          {isReg ? "Ücretsiz Üye Ol" : "Motomototo Giriş"}
+        </h3>
+        {msg && (
+          <p
+            style={{
+              background: "#450a0a",
+              color: "#fca5a5",
+              padding: "8px 12px",
+              borderRadius: "8px",
+              fontSize: "12px",
+              marginBottom: "12px",
+            }}
+          >
+            {msg}
+          </p>
+        )}
+        <form
+          onSubmit={submit}
+          style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+        >
           {isReg && (
             <>
-              <input required placeholder="Adınız Soyadınız" value={fullName} onChange={(e) => setFullName(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
-              <input required placeholder="Telefon (+90 5XX...)" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
+              <input
+                required
+                placeholder="Adınız Soyadınız"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                style={{
+                  padding: "10px",
+                  borderRadius: "8px",
+                  background: "#020617",
+                  border: "1px solid #334155",
+                  color: "#fff",
+                }}
+              />
+              <input
+                required
+                placeholder="Telefon (+90 5XX...)"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                style={{
+                  padding: "10px",
+                  borderRadius: "8px",
+                  background: "#020617",
+                  border: "1px solid #334155",
+                  color: "#fff",
+                }}
+              />
             </>
           )}
-          <input type="email" required placeholder="E-posta adresiniz" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
-          <input type="password" required placeholder="Şifreniz" value={password} onChange={(e) => setPassword(e.target.value)} style={{ padding: "10px", borderRadius: "8px", background: "#020617", border: "1px solid #334155", color: "#fff" }} />
-          <button type="submit" disabled={busy} style={{ padding: "12px", borderRadius: "8px", background: "#2563eb", color: "#fff", fontWeight: 700, border: "none", cursor: "pointer" }}>
+          <input
+            type="email"
+            required
+            placeholder="E-posta adresiniz"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={{
+              padding: "10px",
+              borderRadius: "8px",
+              background: "#020617",
+              border: "1px solid #334155",
+              color: "#fff",
+            }}
+          />
+          <input
+            type="password"
+            required
+            placeholder="Şifreniz"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={{
+              padding: "10px",
+              borderRadius: "8px",
+              background: "#020617",
+              border: "1px solid #334155",
+              color: "#fff",
+            }}
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            style={{
+              padding: "12px",
+              borderRadius: "8px",
+              background: "#2563eb",
+              color: "#fff",
+              fontWeight: 700,
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
             {busy ? "Bekleyin..." : isReg ? "Kayıt Ol" : "Giriş Yap"}
           </button>
         </form>
-        <button type="button" onClick={() => setIsReg(!isReg)} style={{ marginTop: "12px", background: "none", border: "none", color: "#60a5fa", fontSize: "12px", cursor: "pointer" }}>
-          {isReg ? "Zaten hesabım var, Giriş Yap" : "Hesabın yok mu? Hemen Üye Ol"}
+        <button
+          type="button"
+          onClick={() => setIsReg(!isReg)}
+          style={{
+            marginTop: "12px",
+            background: "none",
+            border: "none",
+            color: "#60a5fa",
+            fontSize: "12px",
+            cursor: "pointer",
+          }}
+        >
+          {isReg
+            ? "Zaten hesabım var, Giriş Yap"
+            : "Hesabın yok mu? Hemen Üye Ol"}
         </button>
       </div>
     </div>
   );
 }
 
-const h = React.createElement;
-const SVG_NS = "http://" + "www.w3" + ".org/2000/svg";
+function DetailModal({ car, onClose }: { car: any; onClose: () => void }) {
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.8)",
+        zIndex: 9999,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "#0f172a",
+          border: "1px solid #1e293b",
+          borderRadius: "16px",
+          padding: "24px",
+          width: "100%",
+          maxWidth: "520px",
+          color: "#fff",
+        }}
+      >
+        <img
+          src={car.image}
+          alt={car.model}
+          style={{ width: "100%", borderRadius: "12px", marginBottom: "16px" }}
+        />
+        <h3 style={{ fontSize: "22px", fontWeight: 800 }}>
+          {car.brand} {car.model} ({car.year})
+        </h3>
+        <p style={{ color: "#94a3b8", margin: "8px 0 16px" }}>
+          {car.city} · {car.km} km · {car.fuel} · {car.gear}
+        </p>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <strong style={{ fontSize: "20px", color: "#60a5fa" }}>
+            {car.price} ₺
+          </strong>
+          <button
+            onClick={onClose}
+            style={{
+              padding: "8px 16px",
+              borderRadius: "8px",
+              background: "#334155",
+              color: "#fff",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Kapat
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
+function ProfileModal({ user, cars, onClose, onDelete, onLogout }: any) {
+  const myCars = cars.filter((c: any) => c.user_id === user.id);
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.8)",
+        zIndex: 9999,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "#0f172a",
+          border: "1px solid #1e293b",
+          borderRadius: "16px",
+          padding: "24px",
+          width: "100%",
+          maxWidth: "460px",
+          color: "#fff",
+        }}
+      >
+        <h3 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "8px" }}>
+          Profilim
+        </h3>
+        <p style={{ fontSize: "13px", color: "#94a3b8", marginBottom: "16px" }}>
+          {user.email}
+        </p>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+            marginBottom: "16px",
+          }}
+        >
+          {myCars.length === 0 ? (
+            <p style={{ fontSize: "13px" }}>Henüz aktif ilanınız yok.</p>
+          ) : (
+            myCars.map((c: any) => (
+              <div
+                key={c.id}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  background: "#020617",
+                  padding: "10px",
+                  borderRadius: "8px",
+                }}
+              >
+                <span>
+                  {c.brand} {c.model}
+                </span>
+                <button
+                  onClick={() => onDelete(c.id)}
+                  style={{
+                    color: "#f87171",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                >
+                  Sil
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <button
+            onClick={() => {
+              onLogout();
+              onClose();
+            }}
+            style={{
+              padding: "8px 14px",
+              borderRadius: "8px",
+              background: "#991b1b",
+              color: "#fff",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Çıkış Yap
+          </button>
+          <button
+            onClick={onClose}
+            style={{
+              padding: "8px 14px",
+              borderRadius: "8px",
+              background: "#334155",
+              color: "#fff",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Kapat
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SVG_NS = "http://" + "www.w3" + ".org/2000/svg";
 const carImg = (title: string, c1: string, c2: string) =>
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
@@ -117,7 +412,6 @@ const cars = [
 
 const brands = ["Tüm markalar", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Volvo", "Toyota", "Renault", "Fiat", "Ford", "Hyundai", "Yamaha", "Honda", "John Deere"];
 const cities = ["Tüm şehirler", "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Konya", "Adana", "Muğla"];
-
 const categories = [
   { name: "Tümü", detail: "Tüm araçlar", icon: Grid2X2 },
   { name: "Otomobil", detail: "Binek araçlar", icon: CarFront },
@@ -152,7 +446,6 @@ export default function Home() {
   const [showProfile, setShowProfile] = useState(false);
   const [selectedCar, setSelectedCar] = useState<any>(null);
   const [vitrinIdx, setVitrinIdx] = useState(0);
-  const [showPost, setShowPost] = useState(false);
 
   const resetFilters = () => {
     setCategory("Tümü");
@@ -174,24 +467,34 @@ export default function Home() {
       const u = data.session?.user ?? null;
       setUser(u);
       if (u) {
-        const { data: mem } = await supabase.from("organization_members").select("id").eq("user_id", u.id).maybeSingle();
+        const { data: mem } = await supabase
+          .from("organization_members")
+          .select("id")
+          .eq("user_id", u.id)
+          .maybeSingle();
         if (mem) setIsCorporate(true);
       }
     });
 
     supabase
       .from("listings")
-      .select("*, organizations(name, slug, verification_status), listing_media(storage_key, is_cover)")
+      .select(
+        "*, organizations(name, slug, verification_status), listing_media(storage_key, is_cover)"
+      )
       .eq("status", "active")
-      .order("is_featured", { ascending: false }) // Vitrin dopingli ilanlar her zaman en üstte gelir
+      .order("is_featured", { ascending: false })
       .order("boost_score", { ascending: false })
       .order("created_at", { ascending: false })
       .then(({ data }) => {
         if (data && data.length > 0) {
           const mapped = data.map((r: any) => {
-            const cover = r.listing_media?.find((m: any) => m.is_cover) || r.listing_media?.[0];
+            const cover =
+              r.listing_media?.find((m: any) => m.is_cover) ||
+              r.listing_media?.[0];
             const cdnUrl = cover
-              ? supabase.storage.from("listing-images").getPublicUrl(cover.storage_key).data.publicUrl
+              ? supabase.storage
+                  .from("listing-images")
+                  .getPublicUrl(cover.storage_key).data.publicUrl
               : carImg(`${r.brand} ${r.model}`, "#1e293b", "#0f172a");
             return {
               id: r.id,
@@ -207,7 +510,8 @@ export default function Home() {
               price: String(r.price),
               image: cdnUrl,
               isFeatured: Boolean(r.is_featured),
-              isCorporateVerified: r.organizations?.verification_status === "approved",
+              isCorporateVerified:
+                r.organizations?.verification_status === "approved",
               orgName: r.organizations?.name || null,
               orgSlug: r.organizations?.slug || null,
             };
@@ -219,7 +523,6 @@ export default function Home() {
 
   const list = dbCars.length > 0 ? dbCars : cars;
 
-  // Önce vitrin dopingli ilanları al, yoksa genel listeden ilk 15 ilanı göster
   const vitrinList = useMemo(() => {
     const featured = list.filter((c) => c.isFeatured);
     return featured.length > 0 ? featured.slice(0, 15) : list.slice(0, 15);
@@ -227,22 +530,32 @@ export default function Home() {
 
   useEffect(() => {
     if (vitrinList.length <= 1) return;
-    const t = setInterval(() => setVitrinIdx((i) => (i + 1) % vitrinList.length), 2500);
+    const t = setInterval(
+      () => setVitrinIdx((i) => (i + 1) % vitrinList.length),
+      2500
+    );
     return () => clearInterval(t);
   }, [vitrinList.length]);
 
-  const currentVitrin = vitrinList[vitrinIdx % Math.max(vitrinList.length, 1)] || list[0];
+  const currentVitrin =
+    vitrinList[vitrinIdx % Math.max(vitrinList.length, 1)] || list[0];
 
   const filtered = useMemo(() => {
-    const parseNum = (val: any) => Number(String(val).replaceAll(".", "").replaceAll(",", "")) || 0;
+    const parseNum = (val: any) =>
+      Number(String(val).replaceAll(".", "").replaceAll(",", "")) || 0;
     const result = list.filter((c) => {
       const numericPrice = parseNum(c.price);
       const numericKm = parseNum(c.km);
       const itemYear = Number(c.year) || 0;
-      if (category !== "Tümü" && (c.category || "Otomobil") !== category) return false;
+      if (category !== "Tümü" && (c.category || "Otomobil") !== category)
+        return false;
       if (brand !== "Tüm markalar" && c.brand !== brand) return false;
       if (city !== "Tüm şehirler" && c.city !== city) return false;
-      if (query && !`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (
+        query &&
+        !`${c.brand} ${c.model}`.toLowerCase().includes(query.toLowerCase())
+      )
+        return false;
       if (minPrice && numericPrice < Number(minPrice)) return false;
       if (maxPrice && numericPrice > Number(maxPrice)) return false;
       if (minYear && itemYear < Number(minYear)) return false;
@@ -252,25 +565,46 @@ export default function Home() {
       if (gearFilter !== "Tümü" && c.gear !== gearFilter) return false;
       return true;
     });
-
     return [...result].sort((a, b) => {
-      // Vitrin dopingli ilanlar her sıralama seçeneğinde öncelikli kalır
       if (Boolean(a.isFeatured) !== Boolean(b.isFeatured)) {
         return a.isFeatured ? -1 : 1;
       }
       if (sortBy === "price_asc") return parseNum(a.price) - parseNum(b.price);
-      if (sortBy === "price_desc") return parseNum(b.price) - parseNum(a.price);
+      if (sortBy === "price_desc")
+        return parseNum(b.price) - parseNum(a.price);
       if (sortBy === "km_asc") return parseNum(a.km) - parseNum(b.km);
-      if (sortBy === "year_desc") return (Number(b.year) || 0) - (Number(a.year) || 0);
+      if (sortBy === "year_desc")
+        return (Number(b.year) || 0) - (Number(a.year) || 0);
       return 0;
     });
-  }, [list, category, brand, city, query, minPrice, maxPrice, minYear, maxYear, maxKm, fuelFilter, gearFilter, sortBy]);
+  }, [
+    list,
+    category,
+    brand,
+    city,
+    query,
+    minPrice,
+    maxPrice,
+    minYear,
+    maxYear,
+    maxKm,
+    fuelFilter,
+    gearFilter,
+    sortBy,
+  ]);
 
-  const toggleFav = (id: any) => setFavorites((o) => (o.includes(id) ? o.filter((i) => i !== id) : [...o, id]));
+  const toggleFav = (id: any) =>
+    setFavorites((o) =>
+      o.includes(id) ? o.filter((i) => i !== id) : [...o, id]
+    );
 
   const displayPrice = (p: string) => {
     const n = Number(String(p).replaceAll(".", "").replaceAll(",", ""));
-    return !n ? `${p} ₺` : currency === "TL" ? `${n.toLocaleString("tr-TR")} ₺` : `€${Math.round(n / 35).toLocaleString("tr-TR")}`;
+    return !n
+      ? `${p} ₺`
+      : currency === "TL"
+      ? `${n.toLocaleString("tr-TR")} ₺`
+      : `€${Math.round(n / 35).toLocaleString("tr-TR")}`;
   };
 
   return h(
@@ -288,7 +622,7 @@ export default function Home() {
           null,
           h("a", { href: "#guven" }, "Güvenli alışveriş"),
           h("a", { href: "/kurumsal-basvuru" }, "Kurumsal mağaza aç"),
-          h("span", null, h(Globe2, { size: 13 }), " TR ", h(ChevronDown, { size: 12 }))
+          h("span", null, h(Globe2, { size: 13 }), " TR")
         )
       )
     ),
@@ -302,17 +636,34 @@ export default function Home() {
           "a",
           { className: "logo", href: "#", onClick: () => setCategory("Tümü") },
           h("span", { className: "logo-mark" }, "M"),
-          h("span", null, "MOTOMOT", h("span", { className: "logo-oto" }, "OTO"), h("small", null, "ARAÇ PAZARYERİ"))
+          h(
+            "span",
+            null,
+            "MOTOMOT",
+            h("span", { className: "logo-oto" }, "OTO"),
+            h("small", null, "ARAÇ PAZARYERİ")
+          )
         ),
         h(
           "nav",
           null,
-          h("a", { className: "active", href: "#", onClick: () => setCategory("Tümü") }, "Ana sayfa"),
+          h(
+            "a",
+            {
+              className: "active",
+              href: "#",
+              onClick: () => setCategory("Tümü"),
+            },
+            "Ana sayfa"
+          ),
           h("a", { href: "#ilanlar" }, "Tüm ilanlar"),
           h("a", { href: "#kategoriler" }, "Kategoriler"),
           user && h("a", { href: "/mesajlar" }, "Mesajlarım"),
-
-          h("a", { href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru" }, isCorporate ? "Galeri Paneli" : "Kurumsal"),
+          h(
+            "a",
+            { href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru" },
+            isCorporate ? "Galeri Paneli" : "Kurumsal"
+          ),
           h("a", { href: "/guvenli-alisveris" }, "Güvenli alışveriş")
         ),
         h(
@@ -322,16 +673,32 @@ export default function Home() {
             ? h(
                 "button",
                 { className: "login", onClick: () => setShowProfile(true) },
-                isCorporate ? "Kurumsal Hesabım" : `Profilim (${dbCars.filter((c) => c.user_id === user.id).length}/3)`
+                isCorporate
+                  ? "Kurumsal Hesabım"
+                  : `Profilim (${
+                      dbCars.filter((c) => c.user_id === user.id).length
+                    }/3)`
               )
-            : h("button", { className: "login", onClick: () => setShowAuth(true) }, "/giriş "),
+            : h(
+                "button",
+                { className: "login", onClick: () => setShowAuth(true) },
+                "Giriş Yap"
+              ),
           h(
             "a",
-            { href: "/ilan-ver", className: "sell", style: { textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" } },
+            {
+              href: "/ilan-ver",
+              className: "sell",
+              style: {
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              },
+            },
             h(Plus, { size: 17 }),
             " İlan ver"
-          ),
-          h("button", { className: "mobile-menu", "aria-label": "Menü" }, h(Menu))
+          )
         )
       )
     ),
@@ -345,21 +712,51 @@ export default function Home() {
           "div",
           { className: "hero-copy" },
           h("div", { className: "eyebrow" }, h("span"), " MOTOMOTOTO"),
-          h("h1", null, "Türkiye ve Avrupa İkinci El & Sıfır ", h("em", null, "Araç İlanları.")),
-          h("p", null, "Onaylı otomobil, motosiklet ve ticari araç ilanlarını karşılaştırın, güvenle alın veya ücretsiz ilan verin."),
-          h("div", { className: "hero-points" }, h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş"))
+          h(
+            "h1",
+            null,
+            "Türkiye ve Avrupa İkinci El & Sıfır ",
+            h("em", null, "Araç İlanları.")
+          ),
+          h(
+            "p",
+            null,
+            "Onaylı otomobil, motosiklet ve ticari araç ilanlarını karşılaştırın, güvenle alın veya ücretsiz ilan verin."
+          ),
+          h(
+            "div",
+            { className: "hero-points" },
+            h("span", null, h(ShieldCheck, { size: 16 }), " Güvenli alışveriş")
+          )
         ),
         currentVitrin &&
           h(
             "div",
-            { className: "hero-visual", onClick: () => setSelectedCar(currentVitrin), style: { cursor: "pointer" } },
+            {
+              className: "hero-visual",
+              onClick: () => setSelectedCar(currentVitrin),
+              style: { cursor: "pointer" },
+            },
             h("div", { className: "hero-glow" }),
-            h("img", { src: currentVitrin.image, alt: `${currentVitrin.brand} ${currentVitrin.model}` }),
+            h("img", {
+              src: currentVitrin.image,
+              alt: `${currentVitrin.brand} ${currentVitrin.model}`,
+            }),
             h(
               "div",
               { className: "hero-stamp" },
-              h("b", null, `${currentVitrin.isFeatured ? "★ " : ""}${currentVitrin.brand} ${currentVitrin.model}`),
-              h("span", null, `${displayPrice(currentVitrin.price)} · ${currentVitrin.city}`)
+              h(
+                "b",
+                null,
+                `${currentVitrin.isFeatured ? "★ " : ""}${currentVitrin.brand} ${
+                  currentVitrin.model
+                }`
+              ),
+              h(
+                "span",
+                null,
+                `${displayPrice(currentVitrin.price)} · ${currentVitrin.city}`
+              )
             )
           )
       )
@@ -377,44 +774,100 @@ export default function Home() {
             "label",
             { className: "field" },
             h("span", null, "MARKA"),
-            h("select", { value: brand, onChange: (e: any) => setBrand(e.target.value) }, brands.map((b) => h("option", { key: b }, b)))
+            h(
+              "select",
+              { value: brand, onChange: (e: any) => setBrand(e.target.value) },
+              brands.map((b) => h("option", { key: b }, b))
+            )
           ),
-          h("label", { className: "field" }, h("span", null, "MODEL"), h("input", { value: query, onChange: (e: any) => setQuery(e.target.value), placeholder: "Model ara..." })),
+          h(
+            "label",
+            { className: "field" },
+            h("span", null, "MODEL"),
+            h("input", {
+              value: query,
+              onChange: (e: any) => setQuery(e.target.value),
+              placeholder: "Model ara...",
+            })
+          ),
           h(
             "label",
             { className: "field" },
             h("span", null, "ŞEHİR"),
-            h("select", { value: city, onChange: (e: any) => setCity(e.target.value) }, cities.map((c) => h("option", { key: c }, c)))
+            h(
+              "select",
+              { value: city, onChange: (e: any) => setCity(e.target.value) },
+              cities.map((c) => h("option", { key: c }, c))
+            )
           ),
           h(
             "button",
-            { className: "search-btn", onClick: () => document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" }) },
+            {
+              className: "search-btn",
+              onClick: () =>
+                document
+                  .getElementById("ilanlar")
+                  ?.scrollIntoView({ behavior: "smooth" }),
+            },
             h(Search, { size: 18 }),
             " Ara"
           )
         ),
         h(
           "div",
-          { style: { marginTop: "12px", borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: "10px" } },
+          {
+            style: {
+              marginTop: "12px",
+              borderTop: "1px solid rgba(255,255,255,0.08)",
+              paddingTop: "10px",
+            },
+          },
           h(
             "div",
-            { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+            {
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              },
+            },
             h(
               "button",
               {
                 type: "button",
                 onClick: () => setShowFilters(!showFilters),
-                style: { background: "transparent", border: "none", color: "#60a5fa", fontSize: "13px", fontWeight: 600, cursor: "pointer" },
+                style: {
+                  background: "transparent",
+                  border: "none",
+                  color: "#60a5fa",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                },
               },
-              showFilters ? "▲ Detaylı Filtreleri Gizle" : "▼ Detaylı Filtreler (Fiyat, Yıl, KM, Yakıt, Vites)"
+              showFilters
+                ? "▲ Detaylı Filtreleri Gizle"
+                : "▼ Detaylı Filtreler (Fiyat, Yıl, KM, Yakıt, Vites)"
             ),
-            (minPrice || maxPrice || minYear || maxYear || maxKm || fuelFilter !== "Tümü" || gearFilter !== "Tümü") &&
+            (minPrice ||
+              maxPrice ||
+              minYear ||
+              maxYear ||
+              maxKm ||
+              fuelFilter !== "Tümü" ||
+              gearFilter !== "Tümü") &&
               h(
                 "button",
                 {
                   type: "button",
                   onClick: resetFilters,
-                  style: { background: "transparent", border: "none", color: "#f87171", fontSize: "12px", cursor: "pointer" },
+                  style: {
+                    background: "transparent",
+                    border: "none",
+                    color: "#f87171",
+                    fontSize: "12px",
+                    cursor: "pointer",
+                  },
                 },
                 "Filtreleri Temizle ✕"
               )
@@ -423,24 +876,97 @@ export default function Home() {
             h(
               "div",
               {
-                style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "10px", marginTop: "12px" },
+                style: {
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+                  gap: "10px",
+                  marginTop: "12px",
+                },
               },
-              h("label", { className: "field" }, h("span", null, "MİN FİYAT (₺)"), h("input", { type: "number", placeholder: "500000", value: minPrice, onChange: (e: any) => setMinPrice(e.target.value) })),
-              h("label", { className: "field" }, h("span", null, "MAX FİYAT (₺)"), h("input", { type: "number", placeholder: "3000000", value: maxPrice, onChange: (e: any) => setMaxPrice(e.target.value) })),
-              h("label", { className: "field" }, h("span", null, "MİN YIL"), h("input", { type: "number", placeholder: "2018", value: minYear, onChange: (e: any) => setMinYear(e.target.value) })),
-              h("label", { className: "field" }, h("span", null, "MAX YIL"), h("input", { type: "number", placeholder: "2026", value: maxYear, onChange: (e: any) => setMaxYear(e.target.value) })),
-              h("label", { className: "field" }, h("span", null, "MAX KM"), h("input", { type: "number", placeholder: "100000", value: maxKm, onChange: (e: any) => setMaxKm(e.target.value) })),
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "MİN FİYAT (₺)"),
+                h("input", {
+                  type: "number",
+                  placeholder: "500000",
+                  value: minPrice,
+                  onChange: (e: any) => setMinPrice(e.target.value),
+                })
+              ),
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "MAX FİYAT (₺)"),
+                h("input", {
+                  type: "number",
+                  placeholder: "3000000",
+                  value: maxPrice,
+                  onChange: (e: any) => setMaxPrice(e.target.value),
+                })
+              ),
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "MİN YIL"),
+                h("input", {
+                  type: "number",
+                  placeholder: "2018",
+                  value: minYear,
+                  onChange: (e: any) => setMinYear(e.target.value),
+                })
+              ),
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "MAX YIL"),
+                h("input", {
+                  type: "number",
+                  placeholder: "2026",
+                  value: maxYear,
+                  onChange: (e: any) => setMaxYear(e.target.value),
+                })
+              ),
+              h(
+                "label",
+                { className: "field" },
+                h("span", null, "MAX KM"),
+                h("input", {
+                  type: "number",
+                  placeholder: "100000",
+                  value: maxKm,
+                  onChange: (e: any) => setMaxKm(e.target.value),
+                })
+              ),
               h(
                 "label",
                 { className: "field" },
                 h("span", null, "YAKIT"),
-                h("select", { value: fuelFilter, onChange: (e: any) => setFuelFilter(e.target.value) }, ["Tümü", "Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"].map((f) => h("option", { key: f }, f)))
+                h(
+                  "select",
+                  {
+                    value: fuelFilter,
+                    onChange: (e: any) => setFuelFilter(e.target.value),
+                  },
+                  ["Tümü", "Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"].map(
+                    (f) => h("option", { key: f }, f)
+                  )
+                )
               ),
               h(
                 "label",
                 { className: "field" },
                 h("span", null, "VİTES"),
-                h("select", { value: gearFilter, onChange: (e: any) => setGearFilter(e.target.value) }, ["Tümü", "Otomatik", "Manuel"].map((g) => h("option", { key: g }, g)))
+                h(
+                  "select",
+                  {
+                    value: gearFilter,
+                    onChange: (e: any) => setGearFilter(e.target.value),
+                  },
+                  ["Tümü", "Otomatik", "Manuel"].map((g) =>
+                    h("option", { key: g }, g)
+                  )
+                )
               )
             )
         )
@@ -463,7 +989,11 @@ export default function Home() {
                 setCategory(name);
                 setBrand("Tüm markalar");
               },
-              style: { cursor: "pointer", textAlign: "left" },
+              style: {
+                cursor: "pointer",
+                textAlign: "left",
+                borderColor: category === name ? "#2563eb" : undefined,
+              },
             },
             h("span", { className: "category-icon" }, h(Icon, { size: 22 })),
             h("b", null, name),
@@ -496,7 +1026,14 @@ export default function Home() {
             h("option", { value: "km_asc" }, "Kilometre: En Düşük"),
             h("option", { value: "year_desc" }, "Model Yılı: En Yeni")
           ),
-          h("button", { className: "currency", onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL") }, currency)
+          h(
+            "button",
+            {
+              className: "currency",
+              onClick: () => setCurrency(currency === "TL" ? "EUR" : "TL"),
+            },
+            currency
+          )
         )
       ),
       h(
@@ -514,41 +1051,82 @@ export default function Home() {
                 onClick: () => setSelectedCar(car),
                 style: {
                   cursor: "pointer",
-                  border: car.isFeatured ? "1px solid rgba(234, 179, 8, 0.5)" : undefined,
+                  border: car.isFeatured
+                    ? "1px solid rgba(234, 179, 8, 0.5)"
+                    : undefined,
                 },
               },
               h(
                 "div",
                 { className: "car-image" },
-                h("img", { src: car.image, alt: `${car.brand} ${car.model}` }),
+                h("img", {
+                  src: car.image,
+                  alt: `${car.brand} ${car.model}`,
+                }),
                 h(
                   "span",
                   {
-                    className: `car-tag ${car.isFeatured ? "featured-tag" : ""}`,
-                    style: car.isFeatured ? { backgroundColor: "#eab308", color: "#000", fontWeight: "bold" } : undefined,
+                    className: `car-tag ${
+                      car.isFeatured ? "featured-tag" : ""
+                    }`,
+                    style: car.isFeatured
+                      ? {
+                          backgroundColor: "#eab308",
+                          color: "#000",
+                          fontWeight: "bold",
+                        }
+                      : undefined,
                   },
-                  car.isFeatured ? "★ Vitrin" : car.isCorporateVerified ? "✓ Onaylı Galeri" : car.category || "İlan"
+                  car.isFeatured
+                    ? "★ Vitrin"
+                    : car.isCorporateVerified
+                    ? "✓ Onaylı Galeri"
+                    : car.category || "İlan"
                 ),
                 h(
                   "button",
                   {
-                    className: `fav ${favorites.includes(car.id) ? "saved" : ""}`,
+                    className: `fav ${
+                      favorites.includes(car.id) ? "saved" : ""
+                    }`,
                     onClick: (e: any) => {
                       e.stopPropagation();
                       toggleFav(car.id);
                     },
                   },
-                  h(Heart, { size: 18, fill: favorites.includes(car.id) ? "currentColor" : "none" })
+                  h(Heart, {
+                    size: 18,
+                    fill: favorites.includes(car.id) ? "currentColor" : "none",
+                  })
                 )
               ),
               h(
                 "div",
                 { className: "car-info" },
-                h("div", { className: "car-brand" }, car.orgName ? `${car.brand} · ${car.orgName}` : car.brand),
+                h(
+                  "div",
+                  { className: "car-brand" },
+                  car.orgName ? `${car.brand} · ${car.orgName}` : car.brand
+                ),
                 h("h3", null, car.model),
-                h("div", { className: "specs" }, h("span", null, h(CalendarDays, { size: 14 }), car.year), h("span", null, h(Gauge, { size: 14 }), `${car.km} km`)),
-                h("div", { className: "specs second" }, h("span", null, h(Fuel, { size: 14 }), car.fuel), h("span", null, h(MapPin, { size: 14 }), car.city)),
-                h("div", { className: "car-foot" }, h("b", null, displayPrice(car.price)), h("span", null, car.gear))
+                h(
+                  "div",
+                  { className: "specs" },
+                  h("span", null, `${car.year}`),
+                  h("span", null, `${car.km} km`)
+                ),
+                h(
+                  "div",
+                  { className: "specs second" },
+                  h("span", null, car.fuel),
+                  h("span", null, h(MapPin, { size: 14 }), car.city)
+                ),
+                h(
+                  "div",
+                  { className: "car-foot" },
+                  h("b", null, displayPrice(car.price)),
+                  h("span", null, car.gear)
+                )
               )
             )
           )
@@ -557,20 +1135,48 @@ export default function Home() {
           "aside",
           { className: "seller-card", id: "kurumsal" },
           h("h3", null, "Aracınızı kolayca ", h("em", null, "satın.")),
-          h("a", { href: "/ilan-ver", className: "seller-button", style: { textDecoration: "none", marginBottom: "10px" } }, "Ücretsiz ilan ver ", h(ArrowRight, { size: 16 })),
           h(
             "a",
-            { href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru", className: "seller-button", style: { textDecoration: "none" } },
+            {
+              href: "/ilan-ver",
+              className: "seller-button",
+              style: { textDecoration: "none", marginBottom: "10px" },
+            },
+            "Ücretsiz ilan ver →"
+          ),
+          h(
+            "a",
+            {
+              href: isCorporate ? "/kurumsal-panel" : "/kurumsal-basvuru",
+              className: "seller-button",
+              style: { textDecoration: "none" },
+            },
             h(Building2, { size: 16 }),
             isCorporate ? " Galeri Paneli" : " Kurumsal Mağaza Aç"
           )
         )
       )
     ),
-    h("footer", { id: "yardim" }, h("div", { className: "wrap footer-bottom" }, h("span", null, "© 2026 Motomototo"), h("span", null, "Türkiye · TL / EUR"))),
-    showAuth && h(AuthModal, { onClose: () => setShowAuth(false), onSuccess: setUser }),
-    showPost && h(PostModal, { onClose: () => setShowPost(false), onAdded: (c: any) => setDbCars([c, ...dbCars]) }),
-    selectedCar && h(DetailModal, { car: selectedCar, onClose: () => setSelectedCar(null) }),
+    h(
+      "footer",
+      { id: "yardim" },
+      h(
+        "div",
+        { className: "wrap footer-bottom" },
+        h("span", null, "© 2026 Motomototo"),
+        h("span", null, "Türkiye · TL / EUR")
+      )
+    ),
+    showAuth &&
+      h(InlineAuthModal, {
+        onClose: () => setShowAuth(false),
+        onSuccess: setUser,
+      }),
+    selectedCar &&
+      h(DetailModal, {
+        car: selectedCar,
+        onClose: () => setSelectedCar(null),
+      }),
     showProfile &&
       user &&
       h(ProfileModal, {
@@ -585,9 +1191,10 @@ export default function Home() {
         },
       })
   );
-  
+}
+
    
  
-}
+
     
 
