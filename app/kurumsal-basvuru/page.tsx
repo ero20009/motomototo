@@ -52,7 +52,7 @@ export default function CorporateApplicationPage() {
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
-        throw new Error("Kurumsal başvuru yapabilmek için önce ana sayfadan giriş yapmalısınız.");
+        throw new Error("Kurumsal başvuru yapabilmek için önce giriş yapmalısınız.");
       }
 
       if (!taxDoc) {
@@ -104,30 +104,32 @@ export default function CorporateApplicationPage() {
 
   const inputStyle: React.CSSProperties = {
     width: "100%",
-    padding: "12px 14px",
-    borderRadius: "10px",
-    backgroundColor: "#020617",
-    border: "1px solid #1e293b",
-    color: "#f8fafc",
-    fontSize: "14px",
+    padding: "9px 12px",
+    borderRadius: "8px",
+    backgroundColor: "#060913",
+    border: "1px solid rgba(255,255,255,0.1)",
+    color: "#f1f5f9",
+    fontSize: "13px",
     outline: "none",
     boxSizing: "border-box",
   };
 
   const labelStyle: React.CSSProperties = {
     display: "block",
-    fontSize: "13px",
-    fontWeight: 600,
-    color: "#cbd5e1",
-    marginBottom: "6px",
+    fontSize: "12px",
+    fontWeight: 500,
+    color: "#94a3b8",
+    marginBottom: "5px",
   };
 
   if (success) {
     return (
-      <div style={{ minHeight: "100vh", backgroundColor: "#050811", color: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
-        <div style={{ maxWidth: "480px", width: "100%", padding: "32px", backgroundColor: "#064e3b", border: "1px solid #059669", borderRadius: "16px", textAlign: "center" }}>
-          <h2 style={{ fontSize: "22px", fontWeight: 800, color: "#6ee7b7", marginBottom: "10px" }}>Kurumsal Başvurunuz Alındı!</h2>
-          <p style={{ fontSize: "14px", color: "#d1fae5", lineHeight: 1.6 }}>
+      <div style={{ minHeight: "100vh", backgroundColor: "#060913", color: "#e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+        <div style={{ maxWidth: "460px", width: "100%", padding: "28px", backgroundColor: "#0c1222", border: "1px solid rgba(16,185,129,0.4)", borderRadius: "12px", textAlign: "center" }}>
+          <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#34d399", margin: "0 0 8px 0" }}>
+            Kurumsal Başvurunuz Alındı
+          </h2>
+          <p style={{ fontSize: "13px", color: "#94a3b8", margin: 0, lineHeight: 1.55 }}>
             Belgeleriniz şifreli alana yüklendi ve mağazanız oluşturuldu. Onay sürecinin ardından <strong>Onaylı Kurumsal Satıcı</strong> rozetiniz aktif edilecektir.
           </p>
         </div>
@@ -136,36 +138,52 @@ export default function CorporateApplicationPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#050811", color: "#f8fafc", padding: "40px 16px", fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <div style={{ maxWidth: "680px", margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
-          <div>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-              MOTOMOTOTO B2B · GALERİ &amp; BAYİ
+    <div style={{ minHeight: "100vh", backgroundColor: "#060913", color: "#e2e8f0", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+      {/* Kurumsal Üst Çubuk */}
+      <header style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", backgroundColor: "#090d1a" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "#fff" }}>
+            <span style={{ width: "28px", height: "28px", borderRadius: "7px", backgroundColor: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "15px" }}>
+              M
             </span>
-            <h1 style={{ fontSize: "28px", fontWeight: 800, margin: "4px 0" }}>Kurumsal Mağaza Başvurusu</h1>
-            <p style={{ fontSize: "14px", color: "#94a3b8", margin: 0 }}>
-              Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve kurumsal rozet kazanın.
-            </p>
-          </div>
-          <Link href="/" style={{ padding: "10px 16px", backgroundColor: "#1e293b", color: "#f8fafc", borderRadius: "10px", fontSize: "13px", fontWeight: 600, textDecoration: "none" }}>
-            ← Ana Sayfa
+            <span style={{ fontWeight: 800, fontSize: "16px", letterSpacing: "0.02em" }}>
+              MOTOMOT<span style={{ color: "#3b82f6" }}>OTO</span>
+            </span>
           </Link>
+
+          <Link href="/" style={{ padding: "7px 14px", backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#cbd5e1", borderRadius: "8px", fontSize: "12px", fontWeight: 500, textDecoration: "none" }}>
+            ← İlanlara Dön
+          </Link>
+        </div>
+      </header>
+
+      {/* Kompakt Başvuru Formu */}
+      <main style={{ maxWidth: "660px", margin: "0 auto", padding: "32px 20px" }}>
+        <div style={{ marginBottom: "20px" }}>
+          <span style={{ fontSize: "11px", fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            MOTOMOTOTO B2B · GALERİ &amp; YETKİLİ SATICI
+          </span>
+          <h1 style={{ fontSize: "21px", fontWeight: 700, color: "#ffffff", margin: "4px 0 4px 0" }}>
+            Kurumsal Mağaza Başvurusu
+          </h1>
+          <p style={{ fontSize: "13px", color: "#94a3b8", margin: 0 }}>
+            Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve onaylı galeri rozeti kazanın.
+          </p>
         </div>
 
         {errorMsg && (
-          <div style={{ marginBottom: "20px", padding: "14px 16px", backgroundColor: "#450a0a", border: "1px solid #b91c1c", color: "#fecaca", borderRadius: "10px", fontSize: "13px" }}>
+          <div style={{ marginBottom: "16px", padding: "11px 14px", backgroundColor: "rgba(185,28,28,0.15)", border: "1px solid rgba(239,68,68,0.4)", color: "#fca5a5", borderRadius: "8px", fontSize: "12.5px" }}>
             {errorMsg}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ backgroundColor: "#0f172a", border: "1px solid #1e293b", borderRadius: "16px", padding: "28px", display: "flex", flexDirection: "column", gap: "18px" }}>
+        <form onSubmit={handleSubmit} style={{ backgroundColor: "#0c1222", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "12px", padding: "22px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div>
             <label style={labelStyle}>Galeri / Şirket Ticari Unvanı *</label>
             <input type="text" required placeholder="Örn: Yıldız Otomotiv A.Ş." value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
             <div>
               <label style={labelStyle}>Ülke *</label>
               <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} style={inputStyle}>
@@ -183,7 +201,7 @@ export default function CorporateApplicationPage() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
             <div>
               <label style={labelStyle}>Vergi Dairesi *</label>
               <input type="text" required placeholder="Örn: Çankaya Vergi Dairesi" value={taxOffice} onChange={(e) => setTaxOffice(e.target.value)} style={inputStyle} />
@@ -200,13 +218,13 @@ export default function CorporateApplicationPage() {
             <input type="text" placeholder="Örn: 0601234" value={tradeLicenseNo} onChange={(e) => setTradeLicenseNo(e.target.value)} style={inputStyle} />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", paddingTop: "6px" }}>
-            <div style={{ padding: "14px", backgroundColor: "#020617", border: "1px dashed #334155", borderRadius: "10px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px", paddingTop: "4px" }}>
+            <div style={{ padding: "12px 14px", backgroundColor: "#060913", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: "8px" }}>
               <label style={labelStyle}>Vergi Levhası (PDF / Görsel) *</label>
               <input type="file" required accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setTaxDoc(e.target.files?.[0] || null)} style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }} />
             </div>
 
-            <div style={{ padding: "14px", backgroundColor: "#020617", border: "1px dashed #334155", borderRadius: "10px" }}>
+            <div style={{ padding: "12px 14px", backgroundColor: "#060913", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: "8px" }}>
               <label style={labelStyle}>Yetki Belgesi (PDF / Görsel)</label>
               <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setLicenseDoc(e.target.files?.[0] || null)} style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }} />
             </div>
@@ -216,23 +234,23 @@ export default function CorporateApplicationPage() {
             type="submit"
             disabled={loading}
             style={{
-              marginTop: "8px",
+              marginTop: "4px",
               width: "100%",
-              padding: "15px",
+              padding: "11px",
               backgroundColor: "#2563eb",
               color: "#ffffff",
-              fontWeight: 700,
-              fontSize: "15px",
-              borderRadius: "12px",
+              fontWeight: 600,
+              fontSize: "13.5px",
+              borderRadius: "8px",
               border: "none",
               cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.6 : 1,
             }}
           >
-            {loading ? "Belgeler Yükleniyor ve Mağaza Oluşturuluyor..." : "Kurumsal Hesabı Oluştur"}
+            {loading ? "Belgeler Yükleniyor..." : "Kurumsal Başvuruyu Tamamla"}
           </button>
         </form>
-      </div>
+      </main>
     </div>
   );
 }
