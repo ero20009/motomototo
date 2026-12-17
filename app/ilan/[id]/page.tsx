@@ -1,4 +1,10 @@
-"use client";
+"use client";              <Link
+                href={`/mesajlar?listingId=${listing.id}`}
+                className="mt-2.5 block w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-center transition"
+              >
+                Satıcıya Mesaj Gönder
+              </Link>
+
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client"; // Supabase istemci yolunuz
