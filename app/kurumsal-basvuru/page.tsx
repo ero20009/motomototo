@@ -10,6 +10,8 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
 export default function CorporateApplicationPage() {
   const router = useRouter();
 
@@ -44,19 +46,42 @@ export default function CorporateApplicationPage() {
     );
   };
 
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: (file: File | null) => void
+  ) => {
+    const file = e.target.files?.[0] || null;
+    if (file && file.size > MAX_FILE_SIZE) {
+      setErrorMsg("Yüklenen belge boyutu en fazla 5 MB olabilir.");
+      e.target.value = "";
+      setter(null);
+      return;
+    }
+    setErrorMsg(null);
+    setter(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
 
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
       if (authError || !user) {
-        throw new Error("Kurumsal başvuru yapabilmek için önce giriş yapmalısınız.");
+        throw new Error(
+          "Kurumsal başvuru yapabilmek için önce hesabınıza giriş yapmalısınız."
+        );
       }
 
       if (!taxDoc) {
-        throw new Error("Lütfen Vergi Levhası (veya Avrupa VAT belgesi) yükleyin.");
+        throw new Error(
+          "Lütfen Vergi Levhası (veya Avrupa VAT belgesi) yükleyin."
+        );
       }
 
       const taxFileExt = taxDoc.name.split(".").pop();
@@ -66,28 +91,36 @@ export default function CorporateApplicationPage() {
         .from("corporate-documents")
         .upload(taxPath, taxDoc);
 
-      if (taxUploadError) throw new Error("Vergi levhası yüklenemedi: " + taxUploadError.message);
+      if (taxUploadError) {
+        throw new Error("Vergi levhası yüklenemedi: " + taxUploadError.message);
+      }
 
+      let licPath: string | null = null;
       if (licenseDoc) {
         const licFileExt = licenseDoc.name.split(".").pop();
-        const licPath = `${user.id}/yetki-belgesi-${Date.now()}.${licFileExt}`;
+        licPath = `${user.id}/yetki-belgesi-${Date.now()}.${licFileExt}`;
         const { error: licUploadError } = await supabase.storage
           .from("corporate-documents")
           .upload(licPath, licenseDoc);
 
-        if (licUploadError) throw new Error("Yetki belgesi yüklenemedi: " + licUploadError.message);
+        if (licUploadError) {
+          throw new Error("Yetki belgesi yüklenemedi: " + licUploadError.message);
+        }
       }
 
       const slug = generateSlug(name);
-      const { error: rpcError } = await supabase.rpc("create_corporate_account", {
-        p_name: name,
-        p_slug: slug,
-        p_tax_office: taxOffice,
-        p_tax_number: taxNumber,
-        p_trade_license_no: tradeLicenseNo || null,
-        p_country_code: countryCode,
-        p_city: city,
-      });
+      const { error: rpcError } = await supabase.rpc(
+        "create_corporate_account",
+        {
+          p_name: name.trim(),
+          p_slug: slug,
+          p_tax_office: taxOffice.trim(),
+          p_tax_number: taxNumber.trim(),
+          p_trade_license_no: tradeLicenseNo.trim() || null,
+          p_country_code: countryCode,
+          p_city: city.trim(),
+        }
+      );
 
       if (rpcError) throw rpcError;
 
@@ -96,97 +129,95 @@ export default function CorporateApplicationPage() {
         router.push("/");
       }, 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Başvuru sırasında bir hata oluştu.");
+      setErrorMsg(err.message || "Başvuru sırasında beklenmeyen bir hata oluştu.");
     } finally {
       setLoading(false);
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "9px 12px",
-    borderRadius: "8px",
-    backgroundColor: "#060913",
-    border: "1px solid rgba(255,255,255,0.1)",
-    color: "#f1f5f9",
-    fontSize: "13px",
-    outline: "none",
-    boxSizing: "border-box",
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: "block",
-    fontSize: "12px",
-    fontWeight: 500,
-    color: "#94a3b8",
-    marginBottom: "5px",
-  };
-
   if (success) {
     return (
-      <div style={{ minHeight: "100vh", backgroundColor: "#060913", color: "#e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
-        <div style={{ maxWidth: "460px", width: "100%", padding: "28px", backgroundColor: "#0c1222", border: "1px solid rgba(16,185,129,0.4)", borderRadius: "12px", textAlign: "center" }}>
-          <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#34d399", margin: "0 0 8px 0" }}>
-            Kurumsal Başvurunuz Alındı
-          </h2>
-          <p style={{ fontSize: "13px", color: "#94a3b8", margin: 0, lineHeight: 1.55 }}>
-            Belgeleriniz şifreli alana yüklendi ve mağazanız oluşturuldu. Onay sürecinin ardından <strong>Onaylı Kurumsal Satıcı</strong> rozetiniz aktif edilecektir.
+      <div className="corp-page center-screen">
+        <style>{styles}</style>
+        <div className="success-card">
+          <div className="success-badge">✓</div>
+          <h2>Kurumsal Başvurunuz Alındı</h2>
+          <p>
+            Belgeleriniz şifreli alana yüklendi ve mağaza kaydınız oluşturuldu.
+            Evrak incelemesinin ardından <strong>Onaylı Kurumsal Satıcı</strong>{" "}
+            rozetiniz aktif edilecektir.
           </p>
+          <span className="redirect-note">Ana sayfaya yönlendiriliyorsunuz...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#060913", color: "#e2e8f0", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+    <div className="corp-page">
+      <style>{styles}</style>
+
       {/* Kurumsal Üst Çubuk */}
-      <header style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", backgroundColor: "#090d1a" }}>
-        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "#fff" }}>
-            <span style={{ width: "28px", height: "28px", borderRadius: "7px", backgroundColor: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "15px" }}>
-              M
-            </span>
-            <span style={{ fontWeight: 800, fontSize: "16px", letterSpacing: "0.02em" }}>
-              MOTOMOT<span style={{ color: "#3b82f6" }}>OTO</span>
+      <header className="corp-header">
+        <div className="header-inner">
+          <Link href="/" className="brand-link">
+            <span className="brand-icon">M</span>
+            <span className="brand-text">
+              MOTOMOT<span>OTO</span>
             </span>
           </Link>
 
-          <Link href="/" style={{ padding: "7px 14px", backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#cbd5e1", borderRadius: "8px", fontSize: "12px", fontWeight: 500, textDecoration: "none" }}>
+          <Link href="/" className="back-btn">
             ← İlanlara Dön
           </Link>
         </div>
       </header>
 
-      {/* Kompakt Başvuru Formu */}
-      <main style={{ maxWidth: "660px", margin: "0 auto", padding: "32px 20px" }}>
-        <div style={{ marginBottom: "20px" }}>
-          <span style={{ fontSize: "11px", fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-            MOTOMOTOTO B2B · GALERİ &amp; YETKİLİ SATICI
-          </span>
-          <h1 style={{ fontSize: "21px", fontWeight: 700, color: "#ffffff", margin: "4px 0 4px 0" }}>
-            Kurumsal Mağaza Başvurusu
-          </h1>
-          <p style={{ fontSize: "13px", color: "#94a3b8", margin: 0 }}>
-            Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, danışman ekleyin ve onaylı galeri rozeti kazanın.
+      {/* Ana Başvuru Alanı */}
+      <main className="corp-main">
+        <div className="page-intro">
+          <span className="eyebrow">MOTOMOTOTO B2B · GALERİ &amp; YETKİLİ SATICI</span>
+          <h1>Kurumsal Mağaza Başvurusu</h1>
+          <p>
+            Türkiye ve Avrupa genelinde sınırsız ilan yayınlayın, satış
+            danışmanı ekleyin ve onaylı galeri rozeti kazanın.
           </p>
         </div>
 
         {errorMsg && (
-          <div style={{ marginBottom: "16px", padding: "11px 14px", backgroundColor: "rgba(185,28,28,0.15)", border: "1px solid rgba(239,68,68,0.4)", color: "#fca5a5", borderRadius: "8px", fontSize: "12.5px" }}>
-            {errorMsg}
+          <div className="error-alert" role="alert">
+            <span>⚠</span>
+            <div>{errorMsg}</div>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ backgroundColor: "#0c1222", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "12px", padding: "22px", display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div>
-            <label style={labelStyle}>Galeri / Şirket Ticari Unvanı *</label>
-            <input type="text" required placeholder="Örn: Yıldız Otomotiv A.Ş." value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+        <form onSubmit={handleSubmit} className="corp-form">
+          <div className="form-section-title">1. Şirket ve Lokasyon Bilgileri</div>
+
+          <div className="form-group">
+            <label htmlFor="companyName">
+              Galeri / Şirket Ticari Unvanı <span className="req">*</span>
+            </label>
+            <input
+              id="companyName"
+              type="text"
+              required
+              placeholder="Örn: Yıldız Otomotiv Ticaret A.Ş."
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
-            <div>
-              <label style={labelStyle}>Ülke *</label>
-              <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} style={inputStyle}>
+          <div className="form-grid">
+            <div className="form-group">
+              <label htmlFor="country">
+                Ülke <span className="req">*</span>
+              </label>
+              <select
+                id="country"
+                value={countryCode}
+                onChange={(e) => setCountryCode(e.target.value)}
+              >
                 <option value="TR">Türkiye (TR)</option>
                 <option value="DE">Almanya (DE)</option>
                 <option value="NL">Hollanda (NL)</option>
@@ -195,63 +226,89 @@ export default function CorporateApplicationPage() {
               </select>
             </div>
 
-            <div>
-              <label style={labelStyle}>Şehir *</label>
-              <input type="text" required placeholder="Ankara, İstanbul, Berlin..." value={city} onChange={(e) => setCity(e.target.value)} style={inputStyle} />
+            <div className="form-group">
+              <label htmlFor="city">
+                Şehir <span className="req">*</span>
+              </label>
+              <input
+                id="city"
+                type="text"
+                required
+                placeholder="Ankara, İstanbul, Berlin..."
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
-            <div>
-              <label style={labelStyle}>Vergi Dairesi *</label>
-              <input type="text" required placeholder="Örn: Çankaya Vergi Dairesi" value={taxOffice} onChange={(e) => setTaxOffice(e.target.value)} style={inputStyle} />
+          <div className="divider" />
+          <div className="form-section-title">2. Vergi ve Yetki Bilgileri</div>
+
+          <div className="form-grid">
+            <div className="form-group">
+              <label htmlFor="taxOffice">
+                Vergi Dairesi <span className="req">*</span>
+              </label>
+              <input
+                id="taxOffice"
+                type="text"
+                required
+                placeholder="Örn: Çankaya Vergi Dairesi"
+                value={taxOffice}
+                onChange={(e) => setTaxOffice(e.target.value)}
+              />
             </div>
 
-            <div>
-              <label style={labelStyle}>Vergi No / Avrupa VAT ID *</label>
-              <input type="text" required placeholder="10 haneli vergi numaranız" value={taxNumber} onChange={(e) => setTaxNumber(e.target.value)} style={inputStyle} />
+            <div className="form-group">
+              <label htmlFor="taxNumber">
+                Vergi No / Avrupa VAT ID <span className="req">*</span>
+              </label>
+              <input
+                id="taxNumber"
+                type="text"
+                required
+                placeholder="10 haneli vergi numaranız"
+                value={taxNumber}
+                onChange={(e) => setTaxNumber(e.target.value)}
+              />
             </div>
           </div>
 
-          <div>
-            <label style={labelStyle}>Ticaret Bakanlığı Yetki Belgesi No (Opsiyonel)</label>
-            <input type="text" placeholder="Örn: 0601234" value={tradeLicenseNo} onChange={(e) => setTradeLicenseNo(e.target.value)} style={inputStyle} />
+          <div className="form-group">
+            <label htmlFor="tradeLicense">
+              Ticaret Bakanlığı Yetki Belgesi No{" "}
+              <span className="opt">(Opsiyonel · Onaylı Rozet İçin Önerilir)</span>
+            </label>
+            <input
+              id="tradeLicense"
+              type="text"
+              placeholder="Örn: 0601234"
+              value={tradeLicenseNo}
+              onChange={(e) => setTradeLicenseNo(e.target.value)}
+            />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px", paddingTop: "4px" }}>
-            <div style={{ padding: "12px 14px", backgroundColor: "#060913", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: "8px" }}>
-              <label style={labelStyle}>Vergi Levhası (PDF / Görsel) *</label>
-              <input type="file" required accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setTaxDoc(e.target.files?.[0] || null)} style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }} />
-            </div>
-
-            <div style={{ padding: "12px 14px", backgroundColor: "#060913", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: "8px" }}>
-              <label style={labelStyle}>Yetki Belgesi (PDF / Görsel)</label>
-              <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setLicenseDoc(e.target.files?.[0] || null)} style={{ fontSize: "12px", color: "#94a3b8", width: "100%" }} />
-            </div>
+          <div className="divider" />
+          <div className="form-section-title">
+            3. Resmi Evrak Yükleme <span className="opt">(PDF, JPG, PNG · Maks. 5 MB)</span>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              marginTop: "4px",
-              width: "100%",
-              padding: "11px",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontWeight: 600,
-              fontSize: "13.5px",
-              borderRadius: "8px",
-              border: "none",
-              cursor: loading ? "not-allowed" : "pointer",
-              opacity: loading ? 0.6 : 1,
-            }}
-          >
-            {loading ? "Belgeler Yükleniyor..." : "Kurumsal Başvuruyu Tamamla"}
-          </button>
-        </form>
-      </main>
-    </div>
-  );
-}
+          <div className="form-grid">
+            <label className={`upload-box ${taxDoc ? "has-file" : ""}`}>
+              <input
+                type="file"
+                required
+                accept=".pdf,image/jpeg,image/png,image/webp"
+                onChange={(e) => handleFileChange(e, setTaxDoc)}
+                className="hidden-input"
+              />
+              <span className="upload-title">
+                Vergi Levhası <span className="req">*</span>
+              </span>
+              <span className="upload-desc">
+                {taxDoc ? `✓ ${taxDoc.name}` : "Dosya seçmek için tıklayın"}
+              </span>
+            </label>
+
+
 
