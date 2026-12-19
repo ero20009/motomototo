@@ -1,17 +1,56 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 
 const SITE_URL = "https://motomototo.com.tr";
+const SITE_NAME = "Motomototo";
 const DESCRIPTION =
-  "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.";
+  "Motomototo'da satılık otomobil, SUV ve ticari araç ilanlarını keşfedin, karşılaştırın ve satıcılarla güvenle iletişime geçin.";
+
+// Türkçe karakterler (ğ, ş, ı, İ) için latin-ext şart.
+// Fontlar derleme sırasında indirilip kendi domaininizden sunulur: ek istek ve render engeli yok.
+const body = DM_Sans({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-body",
+});
+const display = Manrope({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-display",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
+    default: "Motomototo | Güvenilir Araç İlanları Platformu",
     template: "%s | Motomototo",
   },
   description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "satılık araç",
+    "araç ilanları",
+    "otomobil ilanları",
+    "sıfır ve ikinci el araç",
+    "SUV ilanları",
+    "ticari araç ilanları",
+    "Motomototo",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Motomototo | Güvenilir Araç İlanları Platformu",
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Motomototo | Güvenilir Araç İlanları Platformu",
+    description: DESCRIPTION,
+  },
   robots: {
     index: true,
     follow: true,
@@ -19,73 +58,59 @@ export const metadata: Metadata = {
       index: true,
       follow: true,
       "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
-  openGraph: {
-    type: "website",
-    locale: "tr_TR",
-    siteName: "Motomototo",
-    title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
-    description: DESCRIPTION,
-    images: [
-      {
-        url: "/og-banner.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Motomototo Araç Alım Satım Pazaryeri",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
-    description: DESCRIPTION,
-    images: ["/og-banner.jpg"],
-  },
+  formatDetection: { telephone: false, email: false, address: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
+  colorScheme: "light",
+};
+
+// Yapılandırılmış veri: Google'a kurumsal kimliği tanıtır.
+// Telefon/adres/sosyal medya eklemek için sameAs ve contactPoint alanlarını doldurun.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: DESCRIPTION,
+      areaServed: { "@type": "Country", name: "Türkiye" },
+      // logo: `${SITE_URL}/logo.png`,
+      // sameAs: ["https://www.instagram.com/...", "https://www.linkedin.com/company/..."],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: "tr-TR",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
-        url: SITE_URL,
-        name: "Motomototo",
-        description: "Türkiye ve Avrupa araç alım satım pazaryeri",
-        inLanguage: "tr-TR",
-        publisher: { "@id": `${SITE_URL}/#organization` },
-      },
-      {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        name: "Motomototo",
-        url: SITE_URL,
-        image: `${SITE_URL}/og-banner.jpg`,
-        areaServed: [
-          { "@type": "Country", name: "Türkiye" },
-          { "@type": "Place", name: "Avrupa" },
-        ],
-      },
-    ],
-  };
-
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr">
-      <head>
+    <html lang="tr" className={`${body.variable} ${display.variable}`}>
+      <body>
+        {children}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
-      </head>
-      <body>{children}</body>
+      </body>
     </html>
   );
 }
