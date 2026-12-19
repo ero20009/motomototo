@@ -1,7 +1,7 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
 import {
   Search,
   MapPin,
@@ -15,16 +15,10 @@ import {
   Tractor,
   Grid2X2,
   Building2,
+  BadgeCheck,
+  SlidersHorizontal,
   X,
-  CheckCircle2,
-  LogOut,
-  User,
 } from "lucide-react";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
 
 export interface ListingItem {
   id: string;
@@ -51,290 +45,309 @@ const CATEGORIES = [
   { name: "Otomobil", icon: CarFront },
   { name: "SUV & 4x4", icon: CarFront },
   { name: "Motosiklet", icon: Bike },
-  { name: "Ticari araç", icon: Truck },
+  { name: "Ticari Araç", icon: Truck },
   { name: "Karavan", icon: Caravan },
   { name: "Tarım traktörü", icon: Tractor },
 ];
-
-function InlineAuthModal({
-  onClose,
-  onSuccess,
-}: {
-  onClose: () => void;
-  onSuccess: (u: any) => void;
-}) {
-  const [isReg, setIsReg] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setMsg("");
-    if (isReg) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName, phone } },
-      });
-      if (error) setMsg(error.message);
-      else if (data.user) {
-        onSuccess(data.user);
-        onClose();
-      } else {
-        setMsg("Doğrulama bağlantısı e-posta adresinize gönderildi.");
-      }
-    } else {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) setMsg("Giriş hatası: " + error.message);
-      else if (data.user) {
-        onSuccess(data.user);
-        onClose();
-      }
-    }
-    setBusy(false);
-  };
-
-  return (
-    <div
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.8)",
-        zIndex: 9999,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px",
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: "#0f172a",
-          border: "1px solid #1e293b",
-          borderRadius: "16px",
-          padding: "24px",
-          width: "100%",
-          maxWidth: "400px",
-          color: "#fff",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-          <h3 style={{ fontSize: "20px", fontWeight: 800, margin: 0 }}>
-            {isReg ? "Ücretsiz Üye Ol" : "Motomototo Giriş"}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer" }}
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {msg && (
-          <p
-            style={{
-              background: "#450a0a",
-              color: "#fca5a5",
-              padding: "8px 12px",
-              borderRadius: "8px",
-              fontSize: "12px",
-              marginBottom: "12px",
-            }}
-          >
-            {msg}
-          </p>
-        )}
-
-        <form
-          onSubmit={submit}
-          style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-        >
-          {isReg && (
-            <>
-              <input
-                type="text"
-                placeholder="Ad Soyad"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                style={{
-                  padding: "10px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #334155",
-                  background: "#1e293b",
-                  color: "#fff",
-                  fontSize: "14px",
-                }}
-              />
-              <input
-                type="tel"
-                placeholder="Telefon (05XX...)"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                style={{
-                  padding: "10px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #334155",
-                  background: "#1e293b",
-                  color: "#fff",
-                  fontSize: "14px",
-                }}
-              />
-            </>
-          )}
-          <input
-            type="email"
-            placeholder="E-posta adresiniz"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{
-              padding: "10px 12px",
-              borderRadius: "8px",
-              border: "1px solid #334155",
-              background: "#1e293b",
-              color: "#fff",
-              fontSize: "14px",
-            }}
-          />
-          <input
-            type="password"
-            placeholder="Şifreniz"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{
-              padding: "10px 12px",
-              borderRadius: "8px",
-              border: "1px solid #334155",
-              background: "#1e293b",
-              color: "#fff",
-              fontSize: "14px",
-            }}
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            style={{
-              marginTop: "6px",
-              padding: "11px",
-              borderRadius: "8px",
-              border: "none",
-              background: "#ef4444",
-              color: "#fff",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            {busy ? "İşleniyor..." : isReg ? "Kayıt Ol" : "Giriş Yap"}
-          </button>
-        </form>
-
-        <div style={{ marginTop: "14px", textAlign: "center", fontSize: "13px", color: "#94a3b8" }}>
-          {isReg ? "Zaten hesabınız var mı?" : "Hesabınız yok mu?"}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setIsReg(!isReg);
-              setMsg("");
-            }}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#38bdf8",
-              fontWeight: 700,
-              cursor: "pointer",
-              textDecoration: "underline",
-            }}
-          >
-            {isReg ? "Giriş Yap" : "Ücretsiz Üye Ol"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function HomeClient({
   initialListings = [],
 }: {
   initialListings?: ListingItem[];
 }) {
-  const [user, setUser] = useState<any>(null);
-  const [showAuth, setShowAuth] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("Tümü");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchText, setSearchText] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [onlyFavorites, setOnlyFavorites] = useState(false);
-  const [selectedListing, setSelectedListing] = useState<ListingItem | null>(null);
+  const [selectedListing, setSelectedListing] = useState<ListingItem | null>(
+    null
+  );
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (data?.user) setUser(data.user);
-    });
-    try {
-      const saved = localStorage.getItem("motomototo_favs");
-      if (saved) setFavorites(JSON.parse(saved));
-    } catch {}
-  }, []);
-
-  const toggleFavorite = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setFavorites((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      try {
-        localStorage.setItem("motomototo_favs", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
   const cities = useMemo(() => {
-    const set = new Set<string>();
+    const unique = new Set<string>();
     initialListings.forEach((item) => {
-      if (item.city) set.add(item.city);
+      if (item.city) unique.add(item.city);
     });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+    return Array.from(unique).sort((a, b) => a.localeCompare(b, "tr"));
   }, [initialListings]);
 
   const filteredListings = useMemo(() => {
     return initialListings.filter((item) => {
-      if (onlyFavorites && !favorites.includes(item.id)) return false;
-      if (selectedCategory !== "Tümü" && item.category !== selectedCategory) return false;
-      if (selectedCity && item.city !== selectedCity) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const text = `${item.brand} ${item.model} ${item.city} ${item.year} ${item.fuel}`.toLowerCase();
-        if (!text.includes(q)) return false;
-      }
-      return true;
+      const matchCat =
+        selectedCategory === "Tümü" ||
+        item.category?.toLowerCase() === selectedCategory.toLowerCase();
+      const matchCity = !selectedCity || item.city === selectedCity;
+      const q = searchText.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        item.brand?.toLowerCase().includes(q) ||
+        item.model?.toLowerCase().includes(q) ||
+        item.city?.toLowerCase().includes(q) ||
+        String(item.year).includes(q);
+      return matchCat && matchCity && matchSearch;
     });
-  }, [initialListings, selectedCategory, selectedCity, searchQuery, onlyFavorites, favorites]);
+  }, [initialListings, selectedCategory, selectedCity, searchText]);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
+  const formatPrice = (val: string) => {
+    const num = Number(val);
+    if (Number.isNaN(num)) return val;
+    return num.toLocaleString("tr-TR") + " ₺";
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0b1120", color: "#f8fafc", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#0b1120",
+        color: "#f8fafc",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+      }}
+    >
       {/* Üst Bilgi Bandı */}
-      <div style={{ background: "#060913", borderBottom: "1px solid #1e293b", fontSize: "12px", color: "#94a3b8" }}>
-        <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+      <div
+        style={{
+          background: "#060913",
+          borderBottom: "1px solid #1e293b",
+          fontSize: "12px",
+          color: "#94a3b8",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1200px",
+            margin: "0 auto",
+            padding: "8px 16px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "8px",
+          }}
+        >
           <span>Türkiye’nin yeni nesil araç ilan platformu</span>
           <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+            <Link
+              href="/guvenli-alisveris"
+              style={{ color: "#94a3b8", textDecoration: "none" }}
+            >
+              Güvenli Alışveriş
+            </Link>
+            <Link
+              href="/kurumsal-basvuru"
+              style={{ color: "#94a3b8", textDecoration: "none" }}
+            >
+              Kurumsal Başvuru
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Header */}
+      <header
+        style={{
+          background: "rgba(15, 23, 42, 0.92)",
+          backdropFilter: "blur(10px)",
+          borderBottom: "1px solid #1e293b",
+          position: "sticky",
+          top: 0,
+          zIndex: 50,
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1200px",
+            margin: "0 auto",
+            padding: "14px 16px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Link
+            href="/"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              textDecoration: "none",
+              color: "#fff",
+            }}
+          >
+            <span
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "10px",
+                background: "linear-gradient(135deg, #ef4444, #dc2626)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontWeight: 900,
+                fontSize: "18px",
+              }}
+            >
+              M
+            </span>
+            <div>
+              <div style={{ fontWeight: 900, fontSize: "18px", letterSpacing: "0.5px" }}>
+                MOTOMOTOTO
+              </div>
+              <div style={{ fontSize: "10px", color: "#94a3b8", letterSpacing: "1px" }}>
+                ARAÇ PAZARYERİ
+              </div>
+            </div>
+          </Link>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Link
+              href="/giris"
+              style={{
+                padding: "9px 16px",
+                borderRadius: "10px",
+                border: "1px solid #334155",
+                color: "#f8fafc",
+                textDecoration: "none",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Giriş Yap
+            </Link>
+            <Link
+              href="/ilan-ver"
+              style={{
+                padding: "9px 16px",
+                borderRadius: "10px",
+                background: "#ef4444",
+                color: "#fff",
+                textDecoration: "none",
+                fontSize: "14px",
+                fontWeight: 700,
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <Plus size={16} /> Ücretsiz İlan Ver
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero & Arama */}
+      <section
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(15,23,42,0.85) 0%, #0b1120 100%)",
+          borderBottom: "1px solid #1e293b",
+          padding: "48px 16px",
+        }}
+      >
+        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "6px 12px",
+              borderRadius: "999px",
+              background: "rgba(239, 68, 68, 0.15)",
+              color: "#fca5a5",
+              fontSize: "12px",
+              fontWeight: 700,
+              marginBottom: "16px",
+            }}
+          >
+            <ShieldCheck size={14} /> ŞEFFAF İLAN · KOLAY ARAMA · GÜVENLİ İLETİŞİM
+          </div>
+          <h1
+            style={{
+              fontSize: "clamp(28px, 5vw, 46px)",
+              fontWeight: 900,
+              lineHeight: 1.15,
+              margin: "0 0 12px 0",
+            }}
+          >
+            Doğru araç, <span style={{ color: "#ef4444" }}>doğru yerde.</span>
+          </h1>
+          <p
+            style={{
+              color: "#94a3b8",
+              fontSize: "16px",
+              maxWidth: "600px",
+              margin: "0 0 28px 0",
+            }}
+          >
+            Türkiye genelindeki otomobil, motosiklet, ticari araç ve karavan
+            ilanlarını inceleyin, satıcılarla doğrudan iletişime geçin.
+          </p>
+
+          {/* Arama Kutusu */}
+          <div
+            style={{
+              background: "#0f172a",
+              border: "1px solid #1e293b",
+              borderRadius: "16px",
+              padding: "12px",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#1e293b",
+                padding: "10px 14px",
+                borderRadius: "10px",
+              }}
+            >
+              <Search size={18} color="#94a3b8" />
+              <input
+                type="text"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Marka, model veya yıl ara..."
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  outline: "none",
+                  color: "#fff",
+                  width: "100%",
+                  fontSize: "14px",
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#1e293b",
+                padding: "10px 14px",
+                borderRadius: "10px",
+              }}
+            >
+              <MapPin size={18} color="#94a3b8" />
+              <select
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  outline: "none",
+
 
  
 
