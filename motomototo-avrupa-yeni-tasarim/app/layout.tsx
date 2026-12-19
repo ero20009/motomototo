@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const SITE_URL = "https://motomototo.com.tr";
+const DESCRIPTION =
+  "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://motomototo.com.tr"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
     template: "%s | Motomototo",
   },
-  description:
-    "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.",
-  alternates: {
-    canonical: "/",
-    languages: {
-      "tr-TR": "/",
-    },
-  },
+  description: DESCRIPTION,
   robots: {
     index: true,
     follow: true,
@@ -27,11 +24,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    url: "https://motomototo.com.tr",
     siteName: "Motomototo",
     title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
-    description:
-      "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.",
+    description: DESCRIPTION,
     images: [
       {
         url: "/og-banner.jpg",
@@ -44,8 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Motomototo | Türkiye ve Avrupa Araç Alım Satım İlanları",
-    description:
-      "Türkiye ve Avrupa'dan onaylı otomobil, motosiklet ve ticari araç ilanlarını keşfedin. Güvenle araç alın veya ücretsiz ilan verin.",
+    description: DESCRIPTION,
     images: ["/og-banner.jpg"],
   },
 };
@@ -60,29 +54,23 @@ export default function RootLayout({
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": "https://motomototo.com.tr",
-        url: "https://motomototo.com.tr",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
         name: "Motomototo",
         description: "Türkiye ve Avrupa araç alım satım pazaryeri",
         inLanguage: "tr-TR",
-        potentialAction: {
-          "@type": "SearchAction",
-          target: "https://motomototo.com.tr{search_term_string}",
-          "query-input": "required name=search_term_string",
-        },
+        publisher: { "@id": `${SITE_URL}/#organization` },
       },
       {
-        "@type": "AutoDealer",
-        "@id": "https://motomototo.com.tr",
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
         name: "Motomototo",
-        url: "https://motomototo.com.tr",
-        logo: "https://motomototo.com.tr",
-        image: "https://motomototo.com.tr",
-        address: {
-          "@type": "PostalAddress",
-          addressCountry: "TR",
-        },
-        areaServed: ["TR", "EU"],
+        url: SITE_URL,
+        image: `${SITE_URL}/og-banner.jpg`,
+        areaServed: [
+          { "@type": "Country", name: "Türkiye" },
+          { "@type": "Place", name: "Avrupa" },
+        ],
       },
     ],
   };
@@ -92,7 +80,9 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       </head>
       <body>{children}</body>
