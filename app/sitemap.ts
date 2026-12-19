@@ -1,66 +1,55 @@
-import type { MetadataRoute } from 'next';
-import { createClient } from '@supabase/supabase-js';
+import type { MetadataRoute } from "next";
+import { createClient } from "@supabase/supabase-js";
 
-export const revalidate = 3600; // Her 1 saatte bir otomatik güncellenir
+export const revalidate = 3600;
+
+const baseUrl = "https://motomototo.com.tr";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://motomototo.com.tr';
-
   const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
   );
 
-  // 1. Sitede gerçekten var olan ana rotalar
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'hourly',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/ilan-ver`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/kurumsal-basvuru`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
+    { url: baseUrl, changeFrequency: "hourly", priority: 1.0 },
+    { url: `${baseUrl}/kurumsal-basvuru`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/guvenli-alisveris`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/kvkk`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  // 2. Supabase'deki tüm aktif araç ilanları (/ilan/[id])
   const { data: listings } = await supabase
-    .from('listings')
-    .select('id, created_at')
-    .eq('status', 'active')
-    .order('created_at', { ascending: false })
-    .limit(5000);
+    .from("listings")
+    .select("id, created_at, updated_at")
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(1000);
 
-  const listingRoutes: MetadataRoute.Sitemap = (listings || []).map((item) => ({
-    url: `${baseUrl}/ilan/${item.id}`,
-    lastModified: item.created_at ? new Date(item.created_at) : new Date(),
-    changeFrequency: 'daily',
-    priority: 0.9,
-  }));
+  const listingRoutes: MetadataRoute.Sitemap = (listings || []).map((item: any) => {
+    const modified = item.updated_at || item.created_at;
+    return {
+      url: `${baseUrl}/ilan/${item.id}`,
+      ...(modified ? { lastModified: new Date(modified) } : {}),
+      changeFrequency: "daily",
+      priority: 0.9,
+    };
+  });
 
-  // 3. Supabase'deki onaylı kurumsal galeriler (/galeri/[slug])
   const { data: galleries } = await supabase
-    .from('organizations')
-    .select('slug, created_at')
-    .eq('verification_status', 'approved')
-    .limit(2000);
+    .from("organizations")
+    .select("slug, created_at")
+    .eq("verification_status", "approved")
+    .limit(1000);
 
-  const galleryRoutes: MetadataRoute.Sitemap = (galleries || []).map((org) => ({
-    url: `${baseUrl}/galeri/${org.slug}`,
-    lastModified: org.created_at ? new Date(org.created_at) : new Date(),
-    changeFrequency: 'daily',
-    priority: 0.85,
-  }));
+  const galleryRoutes: MetadataRoute.Sitemap = (galleries || [])
+    .filter((org: any) => org.slug)
+    .map((org: any) => ({
+      url: `${baseUrl}/galeri/${org.slug}`,
+      ...(org.created_at ? { lastModified: new Date(org.created_at) } : {}),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
 
   return [...staticRoutes, ...listingRoutes, ...galleryRoutes];
 }
+
