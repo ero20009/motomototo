@@ -18,52 +18,110 @@ export default function HomeClient({ initialListings = [] }: { initialListings?:
     });
   }, [initialListings, cat, city, q]);
 
-  return h("div", { style: { minHeight: "100vh", background: "#0b1120", color: "#f8fafc", fontFamily: "system-ui, sans-serif" } },
-    h("header", { style: { background: "#0f172a", borderBottom: "1px solid #1e293b", padding: "14px 16px" } },
-      h("div", { style: { maxWidth: "1200px", margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" } },
-        h("a", { href: "/", style: { color: "#fff", textDecoration: "none", fontWeight: 900, fontSize: "20px" } }, "MOTOMOTOTO"),
-        h("div", { style: { display: "flex", gap: "10px" } },
-          h("a", { href: "/guvenli-alisveris", style: { color: "#94a3b8", textDecoration: "none", padding: "8px 10px", fontSize: "14px" } }, "Güvenli Alışveriş"),
-          h("a", { href: "/kurumsal-basvuru", style: { color: "#94a3b8", textDecoration: "none", padding: "8px 10px", fontSize: "14px" } }, "Kurumsal"),
-          h("a", { href: "/giris", style: { border: "1px solid #334155", color: "#fff", textDecoration: "none", padding: "8px 14px", borderRadius: "8px", fontSize: "14px" } }, "Giriş Yap"),
-          h("a", { href: "/ilan-ver", style: { background: "#e11d48", color: "#fff", textDecoration: "none", padding: "8px 16px", borderRadius: "8px", fontWeight: 700, fontSize: "14px" } }, "+ İlan Ver")
+  return h(React.Fragment, null,
+    h("div", { className: "topline" },
+      h("div", { className: "wrap topline-inner" },
+        h("span", null, "Türkiye’nin araç ilan platformu"),
+        h("div", null,
+          h("a", { href: "/guvenli-alisveris" }, "Güvenli alışveriş"),
+          h("a", { href: "/kurumsal-basvuru" }, "Kurumsal başvuru"),
+          h("span", null, "TR")
         )
       )
     ),
-    h("section", { style: { background: "linear-gradient(135deg,#0f172a,#1e1b4b)", padding: "40px 16px", borderBottom: "1px solid #1e293b" } },
-      h("div", { style: { maxWidth: "1200px", margin: "0 auto" } },
-        h("h1", { style: { fontSize: "32px", fontWeight: 900, margin: "0 0 10px 0" } }, "Doğru araç, doğru yerde."),
-        h("p", { style: { color: "#cbd5e1", margin: "0 0 20px 0" } }, "Türkiye genelindeki araç ilanlarını inceleyin, filtreleyin ve satıcılarla güvenle iletişime geçin."),
-        h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "10px", background: "#0f172a", padding: "14px", borderRadius: "12px", border: "1px solid #334155" } },
-          h("input", { placeholder: "Marka, model veya yıl...", value: q, onChange: (e: any) => setQ(e.target.value), style: { padding: "10px", borderRadius: "8px", border: "1px solid #334155", background: "#1e293b", color: "#fff" } }),
-          h("input", { placeholder: "Şehir (İstanbul, Ankara...)", value: city, onChange: (e: any) => setCity(e.target.value), style: { padding: "10px", borderRadius: "8px", border: "1px solid #334155", background: "#1e293b", color: "#fff" } }),
-          h("button", { onClick: () => { setCat("Tümü"); setCity(""); setQ(""); }, style: { padding: "10px", borderRadius: "8px", border: "none", background: "#334155", color: "#fff", fontWeight: 700, cursor: "pointer" } }, "Temizle")
+    h("header", { className: "header" },
+      h("div", { className: "wrap nav" },
+        h("a", { className: "logo", href: "/" },
+          h("span", { className: "logo-mark" }, "M"),
+          h("span", null, "MOTOMOTOTO", h("small", null, "ARAÇ PAZARYERİ"))
+        ),
+        h("nav", null,
+          h("a", { className: "active", href: "#ilanlar" }, "Araç bul"),
+          h("a", { href: "#ilanlar" }, "Vitrin ilanları"),
+          h("a", { href: "/kurumsal-basvuru" }, "Kurumsal"),
+          h("a", { href: "/guvenli-alisveris" }, "Nasıl çalışır?")
+        ),
+        h("div", { className: "nav-actions" },
+          h("a", { href: "/giris", className: "login" }, "Giriş yap"),
+          h("a", { href: "/ilan-ver", className: "sell" }, "+ Ücretsiz ilan ver")
         )
       )
     ),
-    h("main", { style: { maxWidth: "1200px", margin: "0 auto", padding: "24px 16px" } },
-      h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "20px" } },
-        cats.map((c) => h("button", { key: c, onClick: () => setCat(c), style: { padding: "7px 14px", borderRadius: "99px", border: "1px solid #334155", background: cat === c ? "#e11d48" : "#0f172a", color: "#fff", cursor: "pointer", fontSize: "13px" } }, c))
+    h("main", { id: "icerik" },
+      h("section", { className: "hero" },
+        h("div", { className: "hero-bg" },
+          h("img", { src: "https://unsplash.com", alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } })
+        ),
+        h("div", { className: "wrap hero-content" },
+          h("div", { className: "eyebrow" }, h("span", null), " YENİ NESİL ARAÇ İLAN PLATFORMU"),
+          h("h1", null, "Doğru araç,", h("br", null), h("em", null, "doğru yerde.")),
+          h("p", null, "Türkiye genelindeki araç ilanlarını tek platformda inceleyin, karşılaştırın ve satıcılarla güvenle iletişime geçin."),
+          h("div", { className: "hero-note" }, "Şeffaf ilan. Kolay arama. Güvenli iletişim.")
+        ),
+        h("div", { className: "wrap search-wrap" },
+          h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "10px", background: "#fff", padding: "14px", borderRadius: "14px", boxShadow: "0 10px 30px rgba(0,0,0,0.15)" } },
+            h("input", { placeholder: "Marka, model veya yıl...", value: q, onChange: (e: any) => setQ(e.target.value), style: { padding: "12px", borderRadius: "8px", border: "1px solid #e2e8f0", color: "#0f172a" } }),
+            h("input", { placeholder: "Şehir (İstanbul, Ankara...)", value: city, onChange: (e: any) => setCity(e.target.value), style: { padding: "12px", borderRadius: "8px", border: "1px solid #e2e8f0", color: "#0f172a" } }),
+            h("button", { onClick: () => { setCat("Tümü"); setCity(""); setQ(""); }, style: { padding: "12px", borderRadius: "8px", border: "none", background: "#e11d48", color: "#fff", fontWeight: 700, cursor: "pointer" } }, "Filtreleri Temizle")
+          )
+        )
       ),
-      h("h2", { style: { fontSize: "20px", fontWeight: 800, marginBottom: "16px" } }, `Vitrin İlanları (${list.length})`),
-      list.length === 0
-        ? h("div", { style: { background: "#0f172a", border: "1px solid #1e293b", borderRadius: "12px", padding: "36px", textAlign: "center" } },
-            h("p", { style: { color: "#cbd5e1", marginBottom: "14px" } }, "Bu kriterlere uygun aktif ilan bulunamadı."),
-            h("a", { href: "/ilan-ver", style: { background: "#e11d48", color: "#fff", textDecoration: "none", padding: "10px 18px", borderRadius: "8px", fontWeight: 700 } }, "İlk İlanı Sen Ver")
+      h("section", { className: "wrap", id: "ilanlar", style: { padding: "40px 16px" } },
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "24px" } },
+          cats.map((c) => h("button", { key: c, onClick: () => setCat(c), style: { padding: "8px 16px", borderRadius: "99px", border: "1px solid #cbd5e1", background: cat === c ? "#e11d48" : "#fff", color: cat === c ? "#fff" : "#0f172a", cursor: "pointer", fontWeight: 600 } }, c))
+        ),
+        h("h2", { style: { fontSize: "24px", fontWeight: 800, marginBottom: "20px" } }, `Vitrin İlanları (${list.length})`),
+        list.length === 0
+          ? h("div", { style: { padding: "40px", textAlign: "center", border: "1px solid #e2e8f0", borderRadius: "16px" } },
+              h("p", null, "Bu kriterlere uygun aktif ilan bulunamadı."),
+              h("a", { href: "/ilan-ver", className: "sell", style: { display: "inline-block", marginTop: "12px" } }, "İlk İlanı Sen Ver")
+            )
+          : h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(270px,1fr))", gap: "20px" } },
+              list.map((i) => h("div", { key: i.id, style: { border: "1px solid #e2e8f0", borderRadius: "14px", overflow: "hidden", background: "#fff" } },
+                h("img", { src: i.image || "/placeholder-car.svg", alt: `${i.brand} ${i.model}`, style: { width: "100%", height: "180px", objectFit: "cover" } }),
+                h("div", { style: { padding: "14px" } },
+                  h("small", { style: { color: "#64748b" } }, `${i.category} · ${i.city || "Türkiye"}`),
+                  h("h3", { style: { fontSize: "17px", fontWeight: 800, margin: "4px 0" } }, `${i.brand} ${i.model}`),
+                  h("div", { style: { fontSize: "13px", color: "#475569", marginBottom: "8px" } }, `${i.year} · ${i.km} ${i.unit} · ${i.fuel || ""} · ${i.gear || ""}`),
+                  h("strong", { style: { fontSize: "18px", color: "#e11d48" } }, `${Number(i.price || 0).toLocaleString("tr-TR")} TL`)
+                )
+              ))
+            )
+      ),
+      h("section", { className: "dealer", id: "kurumsal" },
+        h("div", { className: "wrap dealer-inner" },
+          h("div", null,
+            h("div", { className: "eyebrow" }, "MOTOMOTOTO KURUMSAL"),
+            h("h2", null, "Galeriniz için", h("br", null), h("em", null, "dijital vitrin.")),
+            h("p", null, "Otomotiv profesyonelleri için markanızı öne çıkaran ve ilanlarınızın görünürlüğünü artıran kurumsal çözümler sunuyoruz."),
+            h("a", { href: "/kurumsal-basvuru", className: "dealer-link" }, "Kurumsal çözümleri inceleyin →")
+          ),
+          h("div", { className: "dealer-art" },
+            h("div", { className: "dealer-stat" }, h("strong", null, "360°"), h("span", null, "Markanıza özel mağaza sayfası")),
+            h("div", { className: "dealer-car" },
+              h("img", { src: "https://unsplash.com", alt: "Kurumsal vitrin", style: { width: "100%", borderRadius: "16px" } })
+            )
           )
-        : h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: "16px" } },
-            list.map((i) => h("div", { key: i.id, style: { background: "#0f172a", border: i.isFeatured ? "1px solid #e11d48" : "1px solid #1e293b", borderRadius: "12px", overflow: "hidden" } },
-              h("img", { src: i.image || "/placeholder-car.svg", alt: `${i.brand} ${i.model}`, style: { width: "100%", height: "170px", objectFit: "cover", background: "#1e293b" } }),
-              h("div", { style: { padding: "12px" } },
-                h("div", { style: { fontSize: "12px", color: "#94a3b8" } }, `${i.category} · ${i.city || "Türkiye"}`),
-                h("h3", { style: { fontSize: "16px", fontWeight: 800, margin: "4px 0" } }, `${i.brand} ${i.model}`),
-                h("div", { style: { fontSize: "13px", color: "#cbd5e1", marginBottom: "8px" } }, `${i.year} · ${i.km} ${i.unit} · ${i.fuel || ""} · ${i.gear || ""}`),
-                h("div", { style: { fontSize: "17px", fontWeight: 900, color: "#38bdf8" } }, `${Number(i.price || 0).toLocaleString("tr-TR")} TL`)
-              )
-            ))
-          )
+        )
+      )
     ),
-    h("footer", { style: { borderTop: "1px solid #1e293b", padding: "20px 16px", marginTop: "40px", textAlign: "center", color: "#94a3b8", fontSize: "13px" } }, "© 2026 Motomototo Araç Pazaryeri")
+    h("footer", { id: "yardim" },
+      h("div", { className: "wrap footer-main" },
+        h("div", { className: "footer-brand" },
+          h("a", { className: "logo light", href: "/" },
+            h("span", { className: "logo-mark" }, "M"),
+            h("span", null, "MOTOMOTOTO", h("small", null, "ARAÇ PAZARYERİ"))
+          ),
+          h("p", null, "Türkiye’nin yeni nesil araç ilan platformu.")
+        ),
+        h("div", null, h("b", null, "Keşfet"), h("a", { href: "#ilanlar" }, "Otomobil ilanları"), h("a", { href: "#ilanlar" }, "SUV & 4x4"), h("a", { href: "#ilanlar" }, "Ticari araçlar")),
+        h("div", null, h("b", null, "Motomototo"), h("a", { href: "/kurumsal-basvuru" }, "Kurumsal"), h("a", { href: "/guvenli-alisveris" }, "Güvenli alışveriş"), h("a", { href: "/ilan-ver" }, "İlan ver"))
+      ),
+      h("div", { className: "wrap footer-bottom" },
+        h("span", null, "© 2026 Motomototo. Tüm hakları saklıdır."),
+        h("span", null, "Türkiye · TL / EUR")
+      )
+    )
   );
 }
 
