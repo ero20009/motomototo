@@ -1,14 +1,14 @@
-import type { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
-        userAgent: '*',
-        allow: ['/', '/ilan/', '/galeri/', '/kurumsal-basvuru'],
-        disallow: ['/giris-yap', '/kayit-ol', '/hesabim', '/kurumsal-panel', '/admin', '/api/'],
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin", "/kurumsal-panel", "/mesajlar", "/ilan-ver", "/api/"],
       },
     ],
-    sitemap: 'https://motomototo.com.tr',
+    sitemap: "https://motomototo.com.tr/sitemap.xml",
   };
 }
