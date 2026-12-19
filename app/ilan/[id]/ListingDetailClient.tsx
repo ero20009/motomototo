@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@supabase/supabase-js";
 
 export interface FullListingDetail {
   id: string;
@@ -17,10 +16,7 @@ export interface FullListingDetail {
   currency: string;
   city: string;
   created_at: string;
-  profiles: {
-    full_name: string;
-    is_identity_verified: boolean;
-  } | null;
+  profiles: { full_name: string; is_identity_verified: boolean } | null;
   organizations: {
     name: string;
     slug: string;
@@ -41,20 +37,33 @@ type Props = {
   media: { id: string; url: string }[];
 };
 
+const box = {
+  background: "#0f172a",
+  border: "1px solid #1e293b",
+  borderRadius: 16,
+  padding: 24,
+} as const;
+
+const cell = {
+  padding: 12,
+  background: "#020617",
+  border: "1px solid #1e293b",
+  borderRadius: 12,
+} as const;
+
 export default function ListingDetailClient({ listing, media }: Props) {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [active, setActive] = useState(0);
   const [showPhone, setShowPhone] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
 
-  const activeImageUrl = media[activeImageIndex]?.url ?? null;
-  const isVerifiedCorp =
-    listing.organizations?.verification_status === "approved";
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
+  const verified = listing.organizations?.verification_status === "approved";
+  const title = `${listing.year} ${listing.brand} ${listing.model}`;
 
-  // Telefon numarası sayfa açılışında değil, yalnızca düğmeye basılınca çekilir.
+  // Telefon yalnızca düğmeye basılınca çekilir.
   const togglePhone = async () => {
     if (showPhone) {
       setShowPhone(false);
@@ -62,189 +71,133 @@ export default function ListingDetailClient({ listing, media }: Props) {
     }
     setShowPhone(true);
     if (phoneLoaded) return;
-
     setPhoneLoading(true);
-    const supabase = createClient();
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+    );
     const { data } = await supabase
       .from("listings")
       .select("profiles ( phone )")
       .eq("id", listing.id)
       .maybeSingle();
-    const p = (data as any)?.profiles?.phone ?? null;
-    setPhone(p);
+    setPhone((data as any)?.profiles?.phone ?? null);
     setPhoneLoaded(true);
     setPhoneLoading(false);
   };
 
+  const specs: [string, string][] = [
+    ["Marka", listing.brand],
+    ["Model", listing.model],
+    ["Model Yılı", String(listing.year)],
+    [isHours ? "Çalışma Saati" : "Kilometre", `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}`],
+    ["Yakıt Tipi", listing.fuel_type],
+    ["Vites", listing.transmission],
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto py-8 px-4">
-      <nav
-        aria-label="Konum"
-        className="text-xs text-slate-400 mb-4 flex items-center gap-2"
-      >
-        <Link href="/" className="hover:text-white">
-          Ana Sayfa
-        </Link>
-        <span>/</span>
-        <span>{listing.category}</span>
-        <span>/</span>
-        <span>{listing.brand}</span>
-        <span>/</span>
-        <span className="text-slate-200">{listing.model}</span>
+    <main className="wrap" style={{ padding: "24px 16px", color: "#fff" }}>
+      <nav aria-label="Konum" style={{ fontSize: 13, color: "#94a3b8", marginBottom: 16 }}>
+        <a href="/" style={{ color: "#60a5fa" }}>Ana Sayfa</a> / {listing.category} / {listing.brand} / {listing.model}
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="relative aspect-[16/10] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800">
-            {activeImageUrl ? (
+      <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ position: "relative", aspectRatio: "16 / 10", background: "#020617", borderRadius: 16, overflow: "hidden", border: "1px solid #1e293b" }}>
+            {media[active] ? (
               <img
-                src={activeImageUrl}
-                alt={`${listing.year} ${listing.brand} ${listing.model}`}
-                loading="eager"
+                src={media[active].url}
+                alt={title}
                 fetchPriority="high"
-                className="w-full h-full object-cover"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-600">
+              <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "#64748b" }}>
                 Fotoğraf Mevcut Değil
               </div>
             )}
-
             {media.length > 1 && (
-              <div className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-lg">
-                {activeImageIndex + 1} / {media.length}
-              </div>
+              <span style={{ position: "absolute", right: 12, bottom: 12, background: "rgba(0,0,0,0.7)", padding: "4px 10px", borderRadius: 8, fontSize: 12 }}>
+                {active + 1} / {media.length}
+              </span>
             )}
           </div>
 
           {media.length > 1 && (
-            <div className="flex gap-3 overflow-x-auto pb-2">
-              {media.map((img, idx) => (
+            <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 6 }}>
+              {media.map((m, i) => (
                 <button
-                  key={img.id}
+                  key={m.id}
                   type="button"
-                  onClick={() => setActiveImageIndex(idx)}
-                  aria-label={`Fotoğraf ${idx + 1}`}
-                  className={`relative w-24 h-16 rounded-xl overflow-hidden flex-shrink-0 border-2 transition ${
-                    activeImageIndex === idx
-                      ? "border-blue-500 scale-105"
-                      : "border-slate-800 opacity-60 hover:opacity-100"
-                  }`}
+                  aria-label={`Fotoğraf ${i + 1}`}
+                  onClick={() => setActive(i)}
+                  style={{
+                    width: 96, height: 64, flexShrink: 0, padding: 0, borderRadius: 10, overflow: "hidden", cursor: "pointer",
+                    border: i === active ? "2px solid #3b82f6" : "2px solid #1e293b",
+                    opacity: i === active ? 1 : 0.6,
+                  }}
                 >
-                  <img
-                    src={img.url}
-                    alt={`${listing.brand} ${listing.model} önizleme ${idx + 1}`}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
+                  <img src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </button>
               ))}
             </div>
           )}
 
-          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
-            <h2 className="text-lg font-bold mb-4">Araç Teknik Özellikleri</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
-              {[
-                ["Marka", listing.brand],
-                ["Model", listing.model],
-                ["Model Yılı", String(listing.year)],
-                [
-                  isHours ? "Çalışma Saati" : "Kilometre",
-                  `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}`,
-                ],
-                ["Yakıt Tipi", listing.fuel_type],
-                ["Vites", listing.transmission],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80"
-                >
-                  <span className="block text-xs text-slate-400">{label}</span>
-                  <strong className="text-white">{value}</strong>
+          <section style={box}>
+            <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 14 }}>Araç Teknik Özellikleri</h2>
+            <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
+              {specs.map(([label, value]) => (
+                <div key={label} style={cell}>
+                  <span style={{ display: "block", fontSize: 12, color: "#94a3b8" }}>{label}</span>
+                  <strong>{value}</strong>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
-            <span className="text-xs text-slate-400">
-              {listing.category} · {listing.city}
-            </span>
-            <h1 className="text-2xl font-extrabold text-white mt-1 mb-4">
-              {listing.year} {listing.brand} {listing.model}
-            </h1>
-
-            <div className="text-3xl font-black text-blue-400 pb-5 border-b border-slate-800">
-              {Number(listing.price).toLocaleString("tr-TR")}{" "}
-              {listing.currency === "EUR" ? "€" : "₺"}
-            </div>
-
-            <div className="pt-5">
-              {listing.organizations ? (
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-slate-400">
-                      Kurumsal Satıcı
-                    </span>
-                    {isVerifiedCorp && (
-                      <span className="text-xs font-semibold text-emerald-400">
-                        ✓ Onaylı Galeri
-                      </span>
-                    )}
-                  </div>
-                  <Link
-                    href={`/galeri/${listing.organizations.slug}`}
-                    className="text-base font-bold text-white hover:text-blue-400 block mb-1"
-                  >
-                    {listing.organizations.name} →
-                  </Link>
-                  {listing.organizations.trade_license_no && (
-                    <span className="text-xs text-slate-400 block">
-                      Yetki Belge No: {listing.organizations.trade_license_no}
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 mb-4">
-                  <span className="text-xs text-slate-400 block">
-                    Bireysel Satıcı
-                  </span>
-                  <strong className="text-base text-white block">
-                    {listing.profiles?.full_name || "Doğrulanmış Üye"}
-                  </strong>
-                  {listing.profiles?.is_identity_verified && (
-                    <span className="text-xs text-emerald-400">
-                      ✓ Kimlik Doğrulanmış
-                    </span>
-                  )}
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={togglePhone}
-                className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition"
-              >
-                {showPhone
-                  ? phoneLoading
-                    ? "Yükleniyor..."
-                    : phone || "Telefon bilgisi belirtilmemiş"
-                  : "Satıcı Telefonunu Göster"}
-              </button>
-
-              <Link
-                href={`/mesajlar?listingId=${listing.id}`}
-                className="mt-2.5 block w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-center transition"
-              >
-                Satıcıya Mesaj Gönder
-              </Link>
-            </div>
+        <aside style={{ ...box, alignSelf: "start" }}>
+          <span style={{ fontSize: 12, color: "#94a3b8" }}>{listing.category} · {listing.city}</span>
+          <h1 style={{ fontSize: 24, fontWeight: 800, margin: "4px 0 16px" }}>{title}</h1>
+          <div style={{ fontSize: 30, fontWeight: 900, color: "#60a5fa", paddingBottom: 18, borderBottom: "1px solid #1e293b" }}>
+            {Number(listing.price).toLocaleString("tr-TR")} {listing.currency === "EUR" ? "€" : "₺"}
           </div>
-        </div>
+
+          <div style={{ ...cell, margin: "18px 0 14px" }}>
+            {listing.organizations ? (
+              <>
+                <span style={{ fontSize: 12, color: "#94a3b8" }}>
+                  Kurumsal Satıcı {verified && <b style={{ color: "#34d399" }}>· ✓ Onaylı Galeri</b>}
+                </span>
+                <strong style={{ display: "block", fontSize: 16 }}>{listing.organizations.name}</strong>
+                {listing.organizations.trade_license_no && (
+                  <span style={{ fontSize: 12, color: "#94a3b8" }}>Yetki Belge No: {listing.organizations.trade_license_no}</span>
+                )}
+              </>
+            ) : (
+              <>
+                <span style={{ fontSize: 12, color: "#94a3b8" }}>Bireysel Satıcı</span>
+                <strong style={{ display: "block", fontSize: 16 }}>{listing.profiles?.full_name || "Doğrulanmış Üye"}</strong>
+                {listing.profiles?.is_identity_verified && (
+                  <span style={{ fontSize: 12, color: "#34d399" }}>✓ Kimlik Doğrulanmış</span>
+                )}
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={togglePhone}
+            style={{ width: "100%", padding: "14px 16px", borderRadius: 12, background: "#059669", color: "#fff", fontWeight: 700, border: "none", cursor: "pointer" }}
+          >
+            {showPhone
+              ? phoneLoading
+                ? "Yükleniyor..."
+                : phone || "Telefon bilgisi belirtilmemiş"
+              : "Satıcı Telefonunu Göster"}
+          </button>
+        </aside>
       </div>
-    </div>
+    </main>
   );
 }
