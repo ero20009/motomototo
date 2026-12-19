@@ -3,6 +3,7 @@
 Next.js 15 + React 19 ile hazırlanmış, responsive oto ilan pazaryeri ana sayfa taslağı.
 
 ## Kurulum
+
 ```bash
 npm install
 npm run dev
