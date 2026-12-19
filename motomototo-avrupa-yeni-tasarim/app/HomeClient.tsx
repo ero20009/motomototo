@@ -15,12 +15,10 @@ import {
   Tractor,
   Grid2X2,
   Building2,
-  BadgeCheck,
-  SlidersHorizontal,
-  X,
+  CheckCircle2,
 } from "lucide-react";
 
-export interface ListingItem {
+type Listing = {
   id: string;
   user_id?: string;
   category: string;
@@ -38,67 +36,57 @@ export interface ListingItem {
   isCorporateVerified?: boolean;
   orgName?: string | null;
   orgSlug?: string | null;
-}
+};
 
 const CATEGORIES = [
-  { name: "Tümü", icon: Grid2X2 },
-  { name: "Otomobil", icon: CarFront },
-  { name: "SUV & 4x4", icon: CarFront },
-  { name: "Motosiklet", icon: Bike },
-  { name: "Ticari Araç", icon: Truck },
-  { name: "Karavan", icon: Caravan },
-  { name: "Tarım traktörü", icon: Tractor },
+  { label: "Tümü", value: "ALL", icon: Grid2X2 },
+  { label: "Otomobil", value: "Otomobil", icon: CarFront },
+  { label: "SUV & Arazi", value: "SUV", icon: CarFront },
+  { label: "Motosiklet", value: "Motosiklet", icon: Bike },
+  { label: "Ticari", value: "Ticari", icon: Truck },
+  { label: "Karavan", value: "Karavan", icon: Caravan },
+  { label: "Traktör", value: "Tarım traktörü", icon: Tractor },
 ];
 
 export default function HomeClient({
   initialListings = [],
 }: {
-  initialListings?: ListingItem[];
+  initialListings?: Listing[];
 }) {
-  const [selectedCategory, setSelectedCategory] = useState("Tümü");
-  const [searchText, setSearchText] = useState("");
+  const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedCity, setSelectedCity] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [selectedListing, setSelectedListing] = useState<ListingItem | null>(
-    null
-  );
 
-  const toggleFavorite = (id: string) => {
+  const toggleFav = (id: string) => {
     setFavorites((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
   const cities = useMemo(() => {
-    const unique = new Set<string>();
+    const set = new Set<string>();
     initialListings.forEach((item) => {
-      if (item.city) unique.add(item.city);
+      if (item.city) set.add(item.city);
     });
-    return Array.from(unique).sort((a, b) => a.localeCompare(b, "tr"));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
   }, [initialListings]);
 
-  const filteredListings = useMemo(() => {
+  const filtered = useMemo(() => {
     return initialListings.filter((item) => {
-      const matchCat =
-        selectedCategory === "Tümü" ||
-        item.category?.toLowerCase() === selectedCategory.toLowerCase();
-      const matchCity = !selectedCity || item.city === selectedCity;
-      const q = searchText.trim().toLowerCase();
-      const matchSearch =
+      const matchesCat =
+        selectedCategory === "ALL" ||
+        item.category?.toLowerCase().includes(selectedCategory.toLowerCase());
+      const matchesCity = !selectedCity || item.city === selectedCity;
+      const q = query.trim().toLowerCase();
+      const matchesQuery =
         !q ||
-        item.brand?.toLowerCase().includes(q) ||
-        item.model?.toLowerCase().includes(q) ||
-        item.city?.toLowerCase().includes(q) ||
-        String(item.year).includes(q);
-      return matchCat && matchCity && matchSearch;
+        `${item.brand} ${item.model} ${item.city} ${item.year}`
+          .toLowerCase()
+          .includes(q);
+      return matchesCat && matchesCity && matchesQuery;
     });
-  }, [initialListings, selectedCategory, selectedCity, searchText]);
-
-  const formatPrice = (val: string) => {
-    const num = Number(val);
-    if (Number.isNaN(num)) return val;
-    return num.toLocaleString("tr-TR") + " ₺";
-  };
+  }, [initialListings, selectedCategory, selectedCity, query]);
 
   return (
     <div
@@ -130,17 +118,17 @@ export default function HomeClient({
             gap: "8px",
           }}
         >
-          <span>Türkiye’nin yeni nesil araç ilan platformu</span>
+          <span>Türkiye’nin Yeni Nesil Araç İlan Platformu</span>
           <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
             <Link
               href="/guvenli-alisveris"
-              style={{ color: "#94a3b8", textDecoration: "none" }}
+              style={{ color: "#cbd5e1", textDecoration: "none" }}
             >
               Güvenli Alışveriş
             </Link>
             <Link
               href="/kurumsal-basvuru"
-              style={{ color: "#94a3b8", textDecoration: "none" }}
+              style={{ color: "#cbd5e1", textDecoration: "none" }}
             >
               Kurumsal Başvuru
             </Link>
@@ -148,11 +136,10 @@ export default function HomeClient({
         </div>
       </div>
 
-      {/* Header */}
+      {/* Üst Menü (Header) */}
       <header
         style={{
-          background: "rgba(15, 23, 42, 0.92)",
-          backdropFilter: "blur(10px)",
+          background: "#0f172a",
           borderBottom: "1px solid #1e293b",
           position: "sticky",
           top: 0,
@@ -197,16 +184,22 @@ export default function HomeClient({
               M
             </span>
             <div>
-              <div style={{ fontWeight: 900, fontSize: "18px", letterSpacing: "0.5px" }}>
+              <div style={{ fontWeight: 800, fontSize: "18px", lineHeight: 1 }}>
                 MOTOMOTOTO
               </div>
-              <div style={{ fontSize: "10px", color: "#94a3b8", letterSpacing: "1px" }}>
+              <div
+                style={{
+                  fontSize: "10px",
+                  color: "#94a3b8",
+                  letterSpacing: "1px",
+                }}
+              >
                 ARAÇ PAZARYERİ
               </div>
             </div>
           </Link>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
             <Link
               href="/giris"
               style={{
@@ -242,11 +235,11 @@ export default function HomeClient({
         </div>
       </header>
 
-      {/* Hero & Arama */}
+      {/* Hero & Arama Alanı */}
       <section
         style={{
           background:
-            "linear-gradient(180deg, rgba(15,23,42,0.85) 0%, #0b1120 100%)",
+            "radial-gradient(circle at top right, #1e293b 0%, #0b1120 65%)",
           borderBottom: "1px solid #1e293b",
           padding: "48px 16px",
         }}
@@ -256,41 +249,42 @@ export default function HomeClient({
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "8px",
-              padding: "6px 12px",
-              borderRadius: "999px",
+              gap: "6px",
               background: "rgba(239, 68, 68, 0.15)",
               color: "#fca5a5",
+              padding: "6px 12px",
+              borderRadius: "999px",
               fontSize: "12px",
               fontWeight: 700,
               marginBottom: "16px",
             }}
           >
-            <ShieldCheck size={14} /> ŞEFFAF İLAN · KOLAY ARAMA · GÜVENLİ İLETİŞİM
+            <ShieldCheck size={15} /> Şeffaf İlan · Doğrulanmış Satıcılar
           </div>
+
           <h1
             style={{
-              fontSize: "clamp(28px, 5vw, 46px)",
+              fontSize: "clamp(28px, 4vw, 44px)",
               fontWeight: 900,
               lineHeight: 1.15,
-              margin: "0 0 12px 0",
+              marginBottom: "12px",
             }}
           >
-            Doğru araç, <span style={{ color: "#ef4444" }}>doğru yerde.</span>
+            Hayalinizdeki aracı güvenle bulun.
           </h1>
           <p
             style={{
               color: "#94a3b8",
               fontSize: "16px",
               maxWidth: "600px",
-              margin: "0 0 28px 0",
+              marginBottom: "28px",
             }}
           >
-            Türkiye genelindeki otomobil, motosiklet, ticari araç ve karavan
-            ilanlarını inceleyin, satıcılarla doğrudan iletişime geçin.
+            Türkiye genelindeki bireysel ve kurumsal araç ilanlarını marka,
+            model ve şehre göre saniyeler içinde filtreleyin.
           </p>
 
-          {/* Arama Kutusu */}
+          {/* Arama Çubuğu */}
           <div
             style={{
               background: "#0f172a",
@@ -307,23 +301,25 @@ export default function HomeClient({
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                background: "#1e293b",
-                padding: "10px 14px",
+                background: "#0b1120",
+                border: "1px solid #1e293b",
                 borderRadius: "10px",
+                padding: "0 12px",
               }}
             >
-              <Search size={18} color="#94a3b8" />
+              <Search size={18} color="#64748b" />
               <input
                 type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Marka, model veya yıl ara..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 style={{
+                  width: "100%",
+                  padding: "12px 0",
                   background: "transparent",
                   border: "none",
                   outline: "none",
                   color: "#fff",
-                  width: "100%",
                   fontSize: "14px",
                 }}
               />
@@ -334,19 +330,27 @@ export default function HomeClient({
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                background: "#1e293b",
-                padding: "10px 14px",
+                background: "#0b1120",
+                border: "1px solid #1e293b",
                 borderRadius: "10px",
+                padding: "0 12px",
               }}
             >
-              <MapPin size={18} color="#94a3b8" />
+              <MapPin size={18} color="#64748b" />
               <select
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
                 style={{
+                  width: "100%",
+                  padding: "12px 0",
                   background: "transparent",
                   border: "none",
                   outline: "none",
+                  color: "#fff",
+                  fontSize: "14px",
+                }}
+              >
+
 
 
  
