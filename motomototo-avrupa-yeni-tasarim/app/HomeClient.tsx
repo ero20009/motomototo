@@ -1,355 +1,196 @@
 "use client";
-
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  Search,
-  MapPin,
-  Heart,
-  ShieldCheck,
-  CarFront,
-  Plus,
-  Bike,
-  Truck,
-  Caravan,
-  Tractor,
-  Grid2X2,
-  Building2,
-  CheckCircle2,
-} from "lucide-react";
 
-type Listing = {
-  id: string;
-  user_id?: string;
-  category: string;
-  brand: string;
-  model: string;
-  year: number;
-  km: string;
-  unit: string;
-  fuel: string;
-  gear: string;
-  city: string;
-  price: string;
-  image: string;
-  isFeatured?: boolean;
-  isCorporateVerified?: boolean;
-  orgName?: string | null;
-  orgSlug?: string | null;
-};
+const h = React.createElement;
 
-const CATEGORIES = [
-  { label: "Tümü", value: "ALL", icon: Grid2X2 },
-  { label: "Otomobil", value: "Otomobil", icon: CarFront },
-  { label: "SUV & Arazi", value: "SUV", icon: CarFront },
-  { label: "Motosiklet", value: "Motosiklet", icon: Bike },
-  { label: "Ticari", value: "Ticari", icon: Truck },
-  { label: "Karavan", value: "Karavan", icon: Caravan },
-  { label: "Traktör", value: "Tarım traktörü", icon: Tractor },
-];
-
-export default function HomeClient({
-  initialListings = [],
-}: {
-  initialListings?: Listing[];
-}) {
+export default function HomeClient({ initialListings = [] }: { initialListings?: any[] }) {
+  const [category, setCategory] = useState("Tümü");
+  const [city, setCity] = useState("");
   const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("ALL");
-  const [selectedCity, setSelectedCity] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
 
-  const toggleFav = (id: string) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const cities = useMemo(() => {
-    const set = new Set<string>();
-    initialListings.forEach((item) => {
-      if (item.city) set.add(item.city);
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
-  }, [initialListings]);
+  const categories = ["Tümü", "Otomobil", "SUV & 4x4", "Motosiklet", "Ticari Araç", "Karavan", "Tarım traktörü"];
 
   const filtered = useMemo(() => {
-    return initialListings.filter((item) => {
-      const matchesCat =
-        selectedCategory === "ALL" ||
-        item.category?.toLowerCase().includes(selectedCategory.toLowerCase());
-      const matchesCity = !selectedCity || item.city === selectedCity;
-      const q = query.trim().toLowerCase();
-      const matchesQuery =
-        !q ||
-        `${item.brand} ${item.model} ${item.city} ${item.year}`
-          .toLowerCase()
-          .includes(q);
-      return matchesCat && matchesCity && matchesQuery;
+    return (initialListings || []).filter((item) => {
+      const matchCat = category === "Tümü" || item.category === category;
+      const matchCity = !city || (item.city || "").toLowerCase().includes(city.toLowerCase());
+      const text = `${item.brand || ""} ${item.model || ""} ${item.city || ""} ${item.year || ""}`.toLowerCase();
+      const matchQuery = !query || text.includes(query.toLowerCase());
+      return matchCat && matchCity && matchQuery;
     });
-  }, [initialListings, selectedCategory, selectedCity, query]);
+  }, [initialListings, category, city, query]);
 
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#0b1120",
-        color: "#f8fafc",
-        fontFamily: "system-ui, -apple-system, sans-serif",
-      }}
-    >
-      {/* Üst Bilgi Bandı */}
-      <div
-        style={{
-          background: "#060913",
-          borderBottom: "1px solid #1e293b",
-          fontSize: "12px",
-          color: "#94a3b8",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "8px 16px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "8px",
-          }}
-        >
-          <span>Türkiye’nin Yeni Nesil Araç İlan Platformu</span>
-          <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-            <Link
-              href="/guvenli-alisveris"
-              style={{ color: "#cbd5e1", textDecoration: "none" }}
-            >
-              Güvenli Alışveriş
-            </Link>
-            <Link
-              href="/kurumsal-basvuru"
-              style={{ color: "#cbd5e1", textDecoration: "none" }}
-            >
-              Kurumsal Başvuru
-            </Link>
-          </div>
-        </div>
-      </div>
+  const toggleFav = (id: string) => {
+    setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
 
-      {/* Üst Menü (Header) */}
-      <header
-        style={{
-          background: "#0f172a",
-          borderBottom: "1px solid #1e293b",
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "14px 16px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "12px",
-            flexWrap: "wrap",
-          }}
-        >
-          <Link
-            href="/"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              textDecoration: "none",
-              color: "#fff",
-            }}
-          >
-            <span
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: "10px",
-                background: "linear-gradient(135deg, #ef4444, #dc2626)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 900,
-                fontSize: "18px",
-              }}
-            >
-              M
-            </span>
-            <div>
-              <div style={{ fontWeight: 800, fontSize: "18px", lineHeight: 1 }}>
-                MOTOMOTOTO
-              </div>
-              <div
-                style={{
-                  fontSize: "10px",
-                  color: "#94a3b8",
-                  letterSpacing: "1px",
-                }}
-              >
-                ARAÇ PAZARYERİ
-              </div>
-            </div>
-          </Link>
-
-          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-            <Link
-              href="/giris"
-              style={{
-                padding: "9px 16px",
-                borderRadius: "10px",
-                border: "1px solid #334155",
-                color: "#f8fafc",
-                textDecoration: "none",
-                fontSize: "14px",
-                fontWeight: 600,
-              }}
-            >
-              Giriş Yap
-            </Link>
-            <Link
-              href="/ilan-ver"
-              style={{
-                padding: "9px 16px",
-                borderRadius: "10px",
-                background: "#ef4444",
+  return h(
+    "div",
+    { style: { minHeight: "100vh", background: "#0b1120", color: "#f8fafc", fontFamily: "system-ui, -apple-system, sans-serif" } },
+    h(
+      "div",
+      { style: { background: "#060913", borderBottom: "1px solid #1e293b", fontSize: "12px", color: "#94a3b8" } },
+      h(
+        "div",
+        { style: { maxWidth: "1200px", margin: "0 auto", padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" } },
+        h("span", null, "Türkiye’nin Yeni Nesil Araç İlan Platformu"),
+        h(
+          "div",
+          { style: { display: "flex", gap: "16px" } },
+          h("a", { href: "/guvenli-alisveris", style: { color: "#94a3b8", textDecoration: "none" } }, "Güvenli Alışveriş"),
+          h("a", { href: "/kurumsal-basvuru", style: { color: "#94a3b8", textDecoration: "none" } }, "Kurumsal Başvuru")
+        )
+      )
+    ),
+    h(
+      "header",
+      { style: { background: "#0f172a", borderBottom: "1px solid #1e293b", position: "sticky", top: 0, zIndex: 50 } },
+      h(
+        "div",
+        { style: { maxWidth: "1200px", margin: "0 auto", padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" } },
+        h(
+          "a",
+          { href: "/", style: { display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "#fff" } },
+          h("span", { style: { background: "#e11d48", color: "#fff", fontWeight: 900, width: "36px", height: "36px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px" } }, "M"),
+          h(
+            "div",
+            null,
+            h("div", { style: { fontWeight: 900, fontSize: "18px", letterSpacing: "0.5px" } }, "MOTOMOTOTO"),
+            h("div", { style: { fontSize: "10px", color: "#94a3b8", letterSpacing: "1px" } }, "ARAÇ PAZARYERİ")
+          )
+        ),
+        h(
+          "div",
+          { style: { display: "flex", gap: "10px", alignItems: "center" } },
+          h("a", { href: "/giris", style: { padding: "9px 16px", borderRadius: "10px", border: "1px solid #334155", color: "#f8fafc", textDecoration: "none", fontSize: "14px", fontWeight: 600 } }, "Giriş Yap"),
+          h("a", { href: "/ilan-ver", style: { padding: "9px 18px", borderRadius: "10px", background: "#e11d48", color: "#fff", textDecoration: "none", fontSize: "14px", fontWeight: 700 } }, "+ Ücretsiz İlan Ver")
+        )
+      )
+    ),
+    h(
+      "section",
+      { style: { background: "linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)", padding: "48px 16px", borderBottom: "1px solid #1e293b" } },
+      h(
+        "div",
+        { style: { maxWidth: "1200px", margin: "0 auto" } },
+        h("div", { style: { color: "#fb7185", fontSize: "12px", fontWeight: 700, letterSpacing: "1px", marginBottom: "8px" } }, "ŞEFFAF İLAN · KOLAY ARAMA · GÜVENLİ İLETİŞİM"),
+        h("h1", { style: { fontSize: "36px", fontWeight: 900, margin: "0 0 12px 0", lineHeight: 1.2 } }, "Doğru araç, doğru yerde."),
+        h("p", { style: { color: "#cbd5e1", maxWidth: "600px", margin: "0 0 28px 0", fontSize: "15px" } }, "Türkiye genelindeki bireysel ve kurumsal araç ilanlarını tek platformda inceleyin, karşılaştırın ve satıcılarla güvenle iletişime geçin."),
+        h(
+          "div",
+          { style: { background: "#0f172a", padding: "16px", borderRadius: "16px", border: "1px solid #334155", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" } },
+          h("input", {
+            type: "text",
+            placeholder: "Marka, model veya yıl ara...",
+            value: query,
+            onChange: (e: any) => setQuery(e.target.value),
+            style: { padding: "12px 14px", borderRadius: "10px", border: "1px solid #334155", background: "#1e293b", color: "#fff", fontSize: "14px", outline: "none" }
+          }),
+          h("input", {
+            type: "text",
+            placeholder: "Şehir (örn. İstanbul, Ankara)",
+            value: city,
+            onChange: (e: any) => setCity(e.target.value),
+            style: { padding: "12px 14px", borderRadius: "10px", border: "1px solid #334155", background: "#1e293b", color: "#fff", fontSize: "14px", outline: "none" }
+          }),
+          h(
+            "button",
+            {
+              type: "button",
+              onClick: () => { setCategory("Tümü"); setCity(""); setQuery(""); },
+              style: { padding: "12px 16px", borderRadius: "10px", border: "none", background: "#334155", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: "14px" }
+            },
+            "Filtreleri Temizle"
+          )
+        )
+      )
+    ),
+    h(
+      "main",
+      { style: { maxWidth: "1200px", margin: "0 auto", padding: "32px 16px" } },
+      h(
+        "div",
+        { style: { display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "24px" } },
+        categories.map((cat) =>
+          h(
+            "button",
+            {
+              key: cat,
+              type: "button",
+              onClick: () => setCategory(cat),
+              style: {
+                padding: "8px 16px",
+                borderRadius: "999px",
+                border: category === cat ? "1px solid #e11d48" : "1px solid #334155",
+                background: category === cat ? "#e11d48" : "#0f172a",
                 color: "#fff",
-                textDecoration: "none",
-                fontSize: "14px",
-                fontWeight: 700,
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
-              <Plus size={16} /> Ücretsiz İlan Ver
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero & Arama Alanı */}
-      <section
-        style={{
-          background:
-            "radial-gradient(circle at top right, #1e293b 0%, #0b1120 65%)",
-          borderBottom: "1px solid #1e293b",
-          padding: "48px 16px",
-        }}
-      >
-        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              background: "rgba(239, 68, 68, 0.15)",
-              color: "#fca5a5",
-              padding: "6px 12px",
-              borderRadius: "999px",
-              fontSize: "12px",
-              fontWeight: 700,
-              marginBottom: "16px",
-            }}
-          >
-            <ShieldCheck size={15} /> Şeffaf İlan · Doğrulanmış Satıcılar
-          </div>
-
-          <h1
-            style={{
-              fontSize: "clamp(28px, 4vw, 44px)",
-              fontWeight: 900,
-              lineHeight: 1.15,
-              marginBottom: "12px",
-            }}
-          >
-            Hayalinizdeki aracı güvenle bulun.
-          </h1>
-          <p
-            style={{
-              color: "#94a3b8",
-              fontSize: "16px",
-              maxWidth: "600px",
-              marginBottom: "28px",
-            }}
-          >
-            Türkiye genelindeki bireysel ve kurumsal araç ilanlarını marka,
-            model ve şehre göre saniyeler içinde filtreleyin.
-          </p>
-
-          {/* Arama Çubuğu */}
-          <div
-            style={{
-              background: "#0f172a",
-              border: "1px solid #1e293b",
-              borderRadius: "16px",
-              padding: "12px",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-              gap: "10px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                background: "#0b1120",
-                border: "1px solid #1e293b",
-                borderRadius: "10px",
-                padding: "0 12px",
-              }}
-            >
-              <Search size={18} color="#64748b" />
-              <input
-                type="text"
-                placeholder="Marka, model veya yıl ara..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "12px 0",
-                  background: "transparent",
-                  border: "none",
-                  outline: "none",
-                  color: "#fff",
-                  fontSize: "14px",
-                }}
-              />
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                background: "#0b1120",
-                border: "1px solid #1e293b",
-                borderRadius: "10px",
-                padding: "0 12px",
-              }}
-            >
-              <MapPin size={18} color="#64748b" />
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "12px 0",
-                  background: "transparent",
-                  border: "none",
-                  outline: "none",
-                  color: "#fff",
-                  fontSize: "14px",
-                }}
-              >
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer"
+              }
+            },
+            cat
+          )
+        )
+      ),
+      h(
+        "div",
+        { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" } },
+        h("h2", { style: { fontSize: "22px", fontWeight: 800, margin: 0 } }, "Vitrin İlanları"),
+        h("span", { style: { color: "#94a3b8", fontSize: "14px" } }, `${filtered.length} ilan listeleniyor`)
+      ),
+      filtered.length === 0
+        ? h(
+            "div",
+            { style: { background: "#0f172a", border: "1px solid #1e293b", borderRadius: "16px", padding: "48px 20px", textAlign: "center" } },
+            h("p", { style: { fontSize: "16px", color: "#cbd5e1", marginBottom: "16px" } }, "Şu an bu kriterlere uygun aktif ilan bulunamadı."),
+            h("a", { href: "/ilan-ver", style: { display: "inline-block", padding: "10px 20px", borderRadius: "10px", background: "#e11d48", color: "#fff", textDecoration: "none", fontWeight: 700, fontSize: "14px" } }, "İlk İlanı Sen Ver")
+          )
+        : h(
+            "div",
+            { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "20px" } },
+            filtered.map((item) =>
+              h(
+                "div",
+                {
+                  key: item.id,
+                  style: {
+                    background: "#0f172a",
+                    border: item.isFeatured ? "1px solid #e11d48" : "1px solid #1e293b",
+                    borderRadius: "16px",
+                    overflow: "hidden",
+                    display: "flex",
+                    flexDirection: "column"
+                  }
+                },
+                h(
+                  "div",
+                  { style: { position: "relative", height: "190px", background: "#1e293b" } },
+                  h("img", {
+                    src: item.image || "/placeholder-car.svg",
+                    alt: `${item.brand} ${item.model}`,
+                    style: { width: "100%", height: "100%", objectFit: "cover" }
+                  }),
+                  item.isFeatured &&
+                    h("span", { style: { position: "absolute", top: "10px", left: "10px", background: "#e11d48", color: "#fff", fontSize: "11px", fontWeight: 800, padding: "4px 8px", borderRadius: "6px" } }, "VİTRİN"),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => toggleFav(item.id),
+                      style: { position: "absolute", top: "10px", right: "10px", background: "rgba(15,23,42,0.8)", border: "none", color: favorites.includes(item.id) ? "#e11d48" : "#fff", width: "32px", height: "32px", borderRadius: "50%", cursor: "pointer", fontSize: "16px" }
+                    },
+                    favorites.includes(item.id) ? "♥" : "♡"
+                  )
+                ),
+                h(
+                  "div",
+                  { style: { padding: "16px", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" } },
+                  h(
+                    "div",
+                    null,
+                    h("div", { style: { fontSize: "12px", color: "#94a3b8", marginBottom: "4px" } }, `${item.category} · ${item.city || "Türkiye"}`),
 
 
 
