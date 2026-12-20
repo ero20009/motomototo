@@ -32,15 +32,15 @@ export default function SafeShoppingPage() {
         .gs-hero { background: linear-gradient(135deg, #060b17 0%, #0d1a30 50%, #060b17 100%); padding: 64px 0 52px; border-bottom: 1px solid rgba(255,255,255,0.07); position: relative; overflow: hidden; }
         .gs-hero::before { content: ""; position: absolute; top: -80px; right: -80px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(210,58,47,.12) 0%, transparent 70%); pointer-events: none; }
         .gs-hero-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-        .gs-eyebrow { font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #d23a2f; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-        .gs-eyebrow::before { content: ""; width: 20px; height: 2px; background: #d23a2f; }
-        .gs-hero h1 { font-size: 48px; font-weight: 800; color: #fff; margin: 0 0 16px; letter-spacing: -1.5px; line-height: 1.1; }
-        .gs-hero h1 em { font-style: normal; color: #f0786d; }
-        .gs-hero p { font-size: 16px; color: #94a3b8; max-width: 540px; line-height: 1.75; margin: 0 0 28px; }
-        .gs-hero-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+        .gs-eyebrow { font-size: 11px; letter-spacing: 2.5px; font-weight: 800; color: #94a3b8; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .gs-eyebrow::before { content: ""; width: 20px; height: 2px; background: #fff; flex-shrink: 0; }
+        .gs-hero h1 { font-size: 48px; font-weight: 800; color: #ffffff; margin: 0 0 18px; letter-spacing: -1.5px; line-height: 1.1; }
+        .gs-hero h1 em { font-style: normal; color: #ffffff; border-bottom: 3px solid #d23a2f; padding-bottom: 2px; }
+        .gs-hero p { font-size: 16px; color: #cbd5e1; max-width: 540px; line-height: 1.75; margin: 0 0 32px; }
+        .gs-hero-stats { display: flex; gap: 40px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid rgba(255,255,255,0.1); }
         .gs-stat { display: flex; flex-direction: column; }
-        .gs-stat strong { font-size: 22px; font-weight: 800; color: #fff; }
-        .gs-stat span { font-size: 12px; color: #64748b; margin-top: 2px; }
+        .gs-stat strong { font-size: 24px; font-weight: 800; color: #ffffff; }
+        .gs-stat span { font-size: 12px; color: #94a3b8; margin-top: 3px; letter-spacing: .3px; }
 
         /* Ana içerik */
         .gs-main { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
