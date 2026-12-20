@@ -289,3 +289,288 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 
   .floating-note { left: 12px; right: 12px; bottom: 10px; max-width: none; font-size: 12px; }
 }
+
+/* ==========================================
+   MOTOMOTOTO PREMIUM OTOMATİK ANA VİTRİN
+   ========================================== */
+
+.showcase {
+  margin: 30px 0 34px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #142c4b;
+  box-shadow: 0 15px 38px rgba(20, 44, 75, .13);
+}
+
+.showcase-image {
+  position: relative;
+  min-height: 430px;
+  overflow: hidden;
+  background: #142c4b;
+}
+
+.showcase-image > img {
+  object-fit: cover;
+  object-position: center;
+  animation: showcaseImageIn .7s ease both;
+}
+
+.showcase-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 27, 47, .96) 0%,
+    rgba(13, 35, 59, .82) 43%,
+    rgba(13, 35, 59, .08) 100%
+  );
+}
+
+.showcase-label {
+  position: absolute;
+  top: 28px;
+  left: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.showcase-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e34b40;
+  box-shadow: 0 0 0 5px rgba(227, 75, 64, .18);
+}
+
+.showcase-content {
+  position: relative;
+  z-index: 1;
+  width: min(580px, 65%);
+  padding: 100px 34px 45px;
+  color: white;
+  animation: showcaseTextIn .5s ease both;
+}
+
+.showcase-tag {
+  display: inline-block;
+  background: #d23a2f;
+  color: #fff;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.showcase-brand {
+  margin-top: 23px;
+  color: #d5dfeb;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.showcase-content h2 {
+  margin: 5px 0 20px;
+  color: #fff;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+}
+
+.showcase-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: #e1e8f0;
+  font-size: 13px;
+}
+
+.showcase-specs span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.showcase-specs svg {
+  color: #f0786d;
+}
+
+.showcase-bottom {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-top: 30px;
+  padding-top: 23px;
+  border-top: 1px solid rgba(255,255,255,.22);
+}
+
+.showcase-bottom small,
+.showcase-bottom strong {
+  display: block;
+}
+
+.showcase-bottom small {
+  color: #c4d0dd;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+}
+
+.showcase-bottom strong {
+  margin-top: 5px;
+  font-size: 27px;
+  color: #fff;
+}
+
+.showcase-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 7px;
+  background: #d23a2f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background .2s, transform .2s;
+}
+
+.showcase-link:hover {
+  background: #b9301f;
+  transform: translateY(-2px);
+}
+
+.showcase-controls {
+  position: absolute;
+  z-index: 2;
+  right: 28px;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.showcase-controls button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  transition: background .2s;
+}
+
+.showcase-controls button:hover {
+  background: #d23a2f;
+  border-color: #d23a2f;
+}
+
+.showcase-progress {
+  display: flex;
+  height: 4px;
+  background: #e8edf3;
+}
+
+.showcase-progress span {
+  flex: 1;
+  background: #dfe5ed;
+  transition: background .2s;
+}
+
+.showcase-progress span.active {
+  background: #d23a2f;
+}
+
+@keyframes showcaseImageIn {
+  from { transform: scale(1.035); opacity: .75; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes showcaseTextIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .showcase {
+    margin: 22px 0 26px;
+    border-radius: 12px;
+  }
+
+  .showcase-image {
+    min-height: 440px;
+  }
+
+  .showcase-image > img {
+    object-position: 60% center;
+  }
+
+  .showcase-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(10,27,47,.94),
+      rgba(13,35,59,.62)
+    );
+  }
+
+  .showcase-label {
+    top: 20px;
+    left: 20px;
+    font-size: 9px;
+  }
+
+  .showcase-content {
+    width: 100%;
+    padding: 90px 20px 75px;
+  }
+
+  .showcase-content h2 {
+    font-size: 34px;
+  }
+
+  .showcase-specs {
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .showcase-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .showcase-bottom strong {
+    font-size: 24px;
+  }
+
+  .showcase-controls {
+    right: 16px;
+    bottom: 18px;
+    gap: 9px;
+  }
+
+  .showcase-controls button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-image > img,
+  .showcase-content {
+    animation: none;
+  }
+}
