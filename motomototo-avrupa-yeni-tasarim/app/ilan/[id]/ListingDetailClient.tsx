@@ -17,13 +17,7 @@ export interface FullListingDetail {
   city: string;
   created_at: string;
   profiles: null;
-  organizations: {
-    name: string;
-    slug: string;
-    city: string;
-    trade_license_no: string | null;
-    verification_status: string;
-  } | null;
+  organizations: null;
   listing_media: {
     id: string;
     storage_key: string;
@@ -61,7 +55,6 @@ export default function ListingDetailClient({ listing, media }: Props) {
 
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
-  const verified = listing.organizations?.verification_status === "approved";
   const title = `${listing.year} ${listing.brand} ${listing.model}`;
 
   const togglePhone = async () => {
@@ -145,20 +138,8 @@ export default function ListingDetailClient({ listing, media }: Props) {
           </div>
 
           <div style={{ ...cell, margin: "18px 0 14px" }}>
-            {listing.organizations ? (
-              <>
-                <span style={{ fontSize: 12, color: "var(--muted)" }}>Kurumsal satıcı {verified && <b style={{ color: "#15803d" }}>· ✓ Onaylı galeri</b>}</span>
-                <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>{listing.organizations.name}</strong>
-                {listing.organizations.trade_license_no && (
-                  <span style={{ fontSize: 12, color: "var(--muted)" }}>Yetki belge no: {listing.organizations.trade_license_no}</span>
-                )}
-              </>
-            ) : (
-              <>
-                <span style={{ fontSize: 12, color: "var(--muted)" }}>Bireysel satıcı</span>
-                <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>Üye</strong>
-              </>
-            )}
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>Satıcı</span>
+            <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>Üye</strong>
           </div>
 
           <button type="button" onClick={togglePhone}
