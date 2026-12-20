@@ -1,18 +1,27 @@
-import Link from "next/link";
-
 export default function NotFound() {
   return (
-    <div className="max-w-xl mx-auto py-20 px-4 text-center">
-      <h1 className="text-2xl font-bold mb-2">İlan Bulunamadı</h1>
-      <p className="text-slate-400 text-sm mb-6">
+    <main
+      className="wrap"
+      style={{ padding: "80px 0", textAlign: "center", color: "var(--ink)" }}
+    >
+      <h1 style={{ fontSize: 26, fontWeight: 800, color: "var(--navy)", marginBottom: 8 }}>
+        İlan bulunamadı
+      </h1>
+      <p style={{ color: "var(--muted)", fontSize: 15, marginBottom: 24 }}>
         Bu ilan yayından kaldırılmış veya satılmış olabilir.
       </p>
-      <Link
+      <a
         href="/"
-        className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium"
+        style={{
+          padding: "12px 20px",
+          background: "var(--red)",
+          color: "#fff",
+          borderRadius: 8,
+          fontWeight: 700,
+        }}
       >
-        Ana Sayfaya Dön
-      </Link>
-    </div>
+        Ana sayfaya dön
+      </a>
+    </main>
   );
 }
