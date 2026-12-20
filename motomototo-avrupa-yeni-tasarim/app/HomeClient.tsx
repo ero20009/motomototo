@@ -151,6 +151,7 @@ function HeroVitrin({ listings }: { listings: Listing[] }) {
     </div>
   );
 }
+export default function HomeClient({
   initialListings = [],
 }: {
   initialListings?: Listing[];
