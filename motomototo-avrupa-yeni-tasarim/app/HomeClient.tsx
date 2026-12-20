@@ -136,7 +136,7 @@ export default function HomeClient({
           <a className="logo" href="/">
             <span className="logo-mark">M</span>
             <span>
-              MOTOMOTOTO
+              MOTOMOT<span style={{color:"#d23a2f"}}>OTO</span>
               <small>ARAÇ PAZARYERİ</small>
             </span>
           </a>
@@ -166,7 +166,7 @@ export default function HomeClient({
           </button>
         </div>
         {menu && (
-          <div className="mobile-panel" onClick={() => setMenu(false)}>
+        <div className="mobile-panel" onClick={() => setMenu(false)}>
             <a href="#ilanlar">Araç bul</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
@@ -480,7 +480,7 @@ export default function HomeClient({
             <a className="logo light" href="/">
               <span className="logo-mark">M</span>
               <span>
-                MOTOMOTOTO
+                MOTOMOT<span style={{color:"#f0786d"}}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
             </a>
