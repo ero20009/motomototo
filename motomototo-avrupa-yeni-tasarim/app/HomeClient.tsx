@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ArrowRight,
+  BadgeCheck,
   Building2,
   Calendar,
   Cog,
@@ -14,6 +15,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import QuickListingModal from "./QuickListingModal";
 
 type Listing = {
   id: string;
@@ -49,35 +51,41 @@ export default function HomeClient({
 }: {
   initialListings?: Listing[];
 }) {
+  /* ── Filtre durumu ── */
   const [cat, setCat] = useState("Tümü");
   const [city, setCity] = useState("Tüm şehirler");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("default");
+
+  /* ── UI durumu ── */
   const [favs, setFavs] = useState<string[]>([]);
   const [menu, setMenu] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  /* ── Canlı ilan listesi (Supabase'den gelenler + yeni eklenenler) ── */
+  const [liveListings, setLiveListings] = useState<Listing[]>(initialListings);
+
+  /* Yeni ilan eklenince çağrılır, sayfa yenilenmez */
+  const handleListingAdded = useCallback((newListing: Listing) => {
+    setLiveListings((prev) => [newListing, ...prev]);
+  }, []);
 
   const cities = useMemo(
     () =>
       Array.from(
-        new Set(
-          initialListings
-            .map((i) => i.city)
-            .filter((c): c is string => Boolean(c))
-        )
+        new Set(liveListings.map((i) => i.city).filter((c): c is string => Boolean(c)))
       ).sort((a, b) => a.localeCompare(b, "tr")),
-    [initialListings]
+    [liveListings]
   );
 
   const list = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase("tr-TR");
-    const out = initialListings.filter((i) => {
+    const out = liveListings.filter((i) => {
       if (cat !== "Tümü" && i.category !== cat) return false;
       if (city !== "Tüm şehirler" && i.city !== city) return false;
       if (
         needle &&
-        !`${i.brand} ${i.model} ${i.year}`
-          .toLocaleLowerCase("tr-TR")
-          .includes(needle)
+        !`${i.brand} ${i.model} ${i.year}`.toLocaleLowerCase("tr-TR").includes(needle)
       )
         return false;
       return true;
@@ -88,7 +96,7 @@ export default function HomeClient({
     if (sort === "year_desc")
       out.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
     return out;
-  }, [initialListings, cat, city, q, sort]);
+  }, [liveListings, cat, city, q, sort]);
 
   const reset = () => {
     setCat("Tümü");
@@ -105,6 +113,13 @@ export default function HomeClient({
 
   return (
     <>
+      {/* ── Hızlı İlan Ver Modal ── */}
+      <QuickListingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onListingAdded={handleListingAdded}
+      />
+
       <div className="topline">
         <div className="wrap topline-inner">
           <span>Türkiye genelinde araç ilanları</span>
@@ -132,9 +147,13 @@ export default function HomeClient({
           </nav>
           <div className="nav-actions">
             <a href="/giris" className="login">Giriş yap</a>
-            <a href="/ilan-ver" className="sell">
+            <button
+              type="button"
+              className="sell"
+              onClick={() => setModalOpen(true)}
+            >
               <Plus size={17} /> Ücretsiz ilan ver
-            </a>
+            </button>
           </div>
           <button
             type="button"
@@ -152,12 +171,19 @@ export default function HomeClient({
             <a href="/kurumsal-basvuru">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
             <a href="/giris">Giriş yap</a>
-            <a href="/ilan-ver" className="mobile-cta">Ücretsiz ilan ver</a>
+            <button
+              type="button"
+              className="mobile-cta"
+              onClick={() => { setMenu(false); setModalOpen(true); }}
+            >
+              Ücretsiz ilan ver
+            </button>
           </div>
         )}
       </header>
 
       <main>
+        {/* ── Hero ── */}
         <section className="hero">
           <div className="hero-bg" />
           <div className="wrap hero-content">
@@ -175,6 +201,23 @@ export default function HomeClient({
               inceleyin. Marka, model ve şehre göre filtreleyin, ücretsiz ilan
               verin.
             </p>
+
+            {/* ── Hero içi Hızlı İlan Ver + Kurumsal Erişim ── */}
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="hero-ilan-btn"
+                onClick={() => setModalOpen(true)}
+              >
+                <Plus size={18} />
+                Hızlı İlan Ver
+              </button>
+              <a href="/kurumsal-basvuru" className="hero-corp-btn">
+                <Building2 size={16} />
+                Kurumsal Satıcı Girişi / Başvurusu
+              </a>
+            </div>
+
             <div className="hero-note">
               <Search size={16} />
               Marka, model ve şehre göre anında filtreleyin
@@ -182,6 +225,7 @@ export default function HomeClient({
           </div>
         </section>
 
+        {/* ── Arama Paneli ── */}
         <div className="wrap search-wrap">
           <div className="search-panel">
             <div className="search-tabs">
@@ -221,12 +265,22 @@ export default function HomeClient({
               </button>
             </div>
             <div className="search-bottom">
-              <span>{initialListings.length} aktif ilan</span>
-              <span>Bireysel ve kurumsal ilanlar</span>
+              {/* aria-live: yeni ilan eklenince sayaç anında güncellenir */}
+              <span aria-live="polite" aria-atomic="true">
+                <b>{liveListings.length}</b> aktif ilan
+              </span>
+              <button
+                type="button"
+                className="search-quick-ilan"
+                onClick={() => setModalOpen(true)}
+              >
+                <Plus size={13} /> Hızlı İlan Ver
+              </button>
             </div>
           </div>
         </div>
 
+        {/* ── Güven şeridi ── */}
         <section className="wrap trust-row">
           <div>
             <span className="trust-icon"><Gauge /></span>
@@ -258,6 +312,7 @@ export default function HomeClient({
           </div>
         </section>
 
+        {/* ── İlanlar ── */}
         <section className="wrap listings" id="ilanlar">
           <div className="section-head">
             <div>
@@ -273,7 +328,10 @@ export default function HomeClient({
           </div>
 
           <div className="listing-tools">
-            <span>{list.length} ilan gösteriliyor</span>
+            {/* Canlı sayaç */}
+            <span aria-live="polite" aria-atomic="true">
+              {list.length} ilan gösteriliyor
+            </span>
             <div>
               <select
                 className="currency"
@@ -294,22 +352,28 @@ export default function HomeClient({
 
           {list.length === 0 ? (
             <div className="empty">
-              {initialListings.length === 0
+              {liveListings.length === 0
                 ? "Henüz yayında ilan yok. "
                 : "Bu kriterlere uygun ilan bulunamadı. "}
-              <a href="/ilan-ver" style={{ color: "var(--red)", fontWeight: 700 }}>
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                style={{ color: "var(--red)", fontWeight: 700, background: "none", border: 0, cursor: "pointer", fontSize: "inherit" }}
+              >
                 Ücretsiz ilan ver →
-              </a>
+              </button>
             </div>
           ) : (
             <div className="car-grid">
               {list.map((i) => {
                 const saved = favs.includes(i.id);
+                /* Kart etiketi: öne çıkan > onaylı kurumsal > yeni (boşsa hiç göstermez) */
                 const tag = i.isFeatured
                   ? "VİTRİN"
                   : i.isCorporateVerified
                   ? "ONAYLI GALERİ"
                   : null;
+
                 return (
                   <article key={i.id} className="car-card">
                     <div className="car-image">
@@ -334,6 +398,7 @@ export default function HomeClient({
                         <Heart size={18} fill={saved ? "currentColor" : "none"} />
                       </button>
                     </div>
+
                     <div className="car-info">
                       <div className="car-brand">
                         {i.category} · {i.city || "Türkiye"}
@@ -351,9 +416,26 @@ export default function HomeClient({
                         <span><Fuel size={14} /> {i.fuel || "-"}</span>
                         <span><Cog size={14} /> {i.gear || "-"}</span>
                       </div>
+
+                      {/* Kurumsal satıcı bilgisi + rozet */}
+                      {i.orgName && (
+                        <div className="car-org">
+                          {i.isCorporateVerified && (
+                            <BadgeCheck size={13} className="corp-verified-icon" />
+                          )}
+                          <span>{i.orgName}</span>
+                        </div>
+                      )}
+
                       <div className="car-foot">
                         <b>{Number(i.price || 0).toLocaleString("tr-TR")} ₺</b>
-                        <span>{i.orgName || "Bireysel"}</span>
+                        <span>
+                          {i.isCorporateVerified
+                            ? "Kurumsal"
+                            : i.orgName
+                            ? "Galeri"
+                            : "Bireysel"}
+                        </span>
                       </div>
                     </div>
                   </article>
@@ -363,6 +445,7 @@ export default function HomeClient({
           )}
         </section>
 
+        {/* ── Kurumsal bölüm ── */}
         <section className="dealer">
           <div className="wrap dealer-inner">
             <div>
@@ -375,7 +458,7 @@ export default function HomeClient({
               </h2>
               <p>
                 Kurumsal başvuru yapın, ilanlarınız mağazanız adına
-                yayınlansın.
+                yayınlansın, onaylı galeri rozetini kazanın.
               </p>
               <a className="dealer-link" href="/kurumsal-basvuru">
                 Kurumsal başvuru yap <ArrowRight size={16} />
@@ -406,7 +489,13 @@ export default function HomeClient({
           <div>
             <b>Keşfet</b>
             <a href="#ilanlar">Araç bul</a>
-            <a href="/ilan-ver">İlan ver</a>
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              style={{ background: "none", border: 0, color: "#a9b7c8", fontSize: 14, cursor: "pointer", textAlign: "left", padding: 0 }}
+            >
+              İlan ver
+            </button>
           </div>
           <div>
             <b>Kurumsal</b>
@@ -426,10 +515,3 @@ export default function HomeClient({
     </>
   );
 }
-
-
-
- 
-
-    
-
