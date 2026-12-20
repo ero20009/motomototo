@@ -16,7 +16,7 @@ export interface FullListingDetail {
   currency: string;
   city: string;
   created_at: string;
-  profiles: { full_name: string; is_identity_verified: boolean } | null;
+  profiles: null;
   organizations: {
     name: string;
     slug: string;
@@ -156,10 +156,7 @@ export default function ListingDetailClient({ listing, media }: Props) {
             ) : (
               <>
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>Bireysel satıcı</span>
-                <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>{listing.profiles?.full_name || "Üye"}</strong>
-                {listing.profiles?.is_identity_verified && (
-                  <span style={{ fontSize: 12, color: "#15803d" }}>✓ Kimlik doğrulanmış</span>
-                )}
+                <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>Üye</strong>
               </>
             )}
           </div>

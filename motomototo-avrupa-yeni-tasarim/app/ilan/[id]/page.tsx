@@ -12,7 +12,6 @@ export const revalidate = 60;
 
 const SELECT = `
   id, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
-  profiles ( full_name, is_identity_verified ),
   organizations ( name, slug, city, trade_license_no, verification_status ),
   listing_media ( id, storage_key, sort_order, is_cover )
 `;
