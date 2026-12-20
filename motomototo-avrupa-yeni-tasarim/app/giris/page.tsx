@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, BadgeCheck, Building2, Mail, Phone, ShieldCheck, User } from "lucide-react";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -49,62 +50,214 @@ export default function LoginPage() {
     setLoading(false);
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "13px 14px",
-    borderRadius: "10px",
-    backgroundColor: "#020617",
-    border: "1px solid #1e293b",
-    color: "#f8fafc",
-    fontSize: "14px",
-    outline: "none",
-    boxSizing: "border-box",
-  };
-
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#050811", color: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <div style={{ width: "100%", maxWidth: "420px", backgroundColor: "#0f172a", border: "1px solid #1e293b", borderRadius: "18px", padding: "32px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-          <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b82f6", letterSpacing: "0.08em" }}>MOTOMOTOTO HESAP</span>
-          <Link href="/" style={{ fontSize: "12px", color: "#94a3b8", textDecoration: "none" }}>← Ana Sayfa</Link>
-        </div>
+    <>
+      <style>{`
+        .gp-page { min-height: 100vh; background: #f6f8fb; display: flex; flex-direction: column; font-family: var(--font-body, system-ui, sans-serif); }
 
-        <h1 style={{ fontSize: "24px", fontWeight: 800, margin: "0 0 6px 0" }}>
-          {isRegister ? "Ücretsiz Üye Ol" : "Giriş Yap"}
-        </h1>
-        <p style={{ fontSize: "13px", color: "#94a3b8", margin: "0 0 20px 0" }}>
-          {isRegister ? "Bireysel (3 ücretsiz ilan) veya kurumsal mağaza için hemen üye olun." : "İlan vermek ve kurumsal panelinize erişmek için giriş yapın."}
-        </p>
+        /* Header */
+        .gp-header { background: #fff; border-bottom: 1px solid #e6eaf0; }
+        .gp-header-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; }
+        .gp-logo { display: flex; align-items: center; gap: 10px; color: #142c4b; font-size: 18px; font-weight: 800; letter-spacing: -.5px; text-decoration: none; }
+        .gp-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #d23a2f; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
+        .gp-logo small { display: block; font-size: 8px; letter-spacing: 2px; color: #8793a2; font-weight: 700; margin-top: 1px; }
+        .gp-back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #455468; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: background .15s; }
+        .gp-back:hover { background: #e2e8f0; color: #142c4b; }
 
-        {msg && (
-          <div style={{ marginBottom: "16px", padding: "12px", borderRadius: "10px", fontSize: "13px", backgroundColor: msg.type === "ok" ? "#064e3b" : "#450a0a", color: msg.type === "ok" ? "#6ee7b7" : "#fecaca", border: `1px solid ${msg.type === "ok" ? "#059669" : "#b91c1c"}` }}>
-            {msg.text}
+        /* Ana layout */
+        .gp-body { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 68px); }
+
+        /* Sol panel */
+        .gp-left { background: #142c4b; padding: 60px 56px; display: flex; flex-direction: column; justify-content: center; }
+        .gp-left-eyebrow { font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #90aec9; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .gp-left-eyebrow::before { content: ""; width: 20px; height: 2px; background: #d23a2f; }
+        .gp-left h2 { font-size: 36px; font-weight: 800; color: #fff; margin: 0 0 14px; letter-spacing: -1px; line-height: 1.15; }
+        .gp-left h2 em { font-style: normal; color: #f0786d; }
+        .gp-left p { font-size: 15px; color: #90aec9; line-height: 1.75; margin: 0 0 36px; max-width: 380px; }
+        .gp-features { display: flex; flex-direction: column; gap: 18px; }
+        .gp-feature { display: flex; align-items: flex-start; gap: 14px; }
+        .gp-feature-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.08); color: #90aec9; display: grid; place-items: center; flex-shrink: 0; }
+        .gp-feature b { font-size: 14px; color: #fff; display: block; margin-bottom: 3px; }
+        .gp-feature span { font-size: 13px; color: #90aec9; line-height: 1.5; }
+
+        /* Sağ panel */
+        .gp-right { display: flex; align-items: center; justify-content: center; padding: 48px 24px; background: #f6f8fb; }
+        .gp-card { width: 100%; max-width: 420px; background: #fff; border: 1px solid #e3e8ee; border-radius: 20px; padding: 40px; box-shadow: 0 8px 40px rgba(20,44,75,.08); }
+
+        /* Tab */
+        .gp-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 28px; gap: 4px; }
+        .gp-tab { padding: 10px; border: 0; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 700; color: #8793a2; cursor: pointer; transition: background .15s, color .15s; font-family: inherit; }
+        .gp-tab.active { background: #fff; color: #142c4b; box-shadow: 0 2px 8px rgba(20,44,75,.1); }
+
+        /* Form başlık */
+        .gp-form-title { font-size: 22px; font-weight: 800; color: #142c4b; margin: 0 0 6px; }
+        .gp-form-sub { font-size: 13px; color: #8793a2; margin: 0 0 24px; line-height: 1.55; }
+
+        /* Alert */
+        .gp-alert { padding: 12px 14px; border-radius: 9px; font-size: 13px; margin-bottom: 18px; line-height: 1.5; }
+        .gp-alert.ok  { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+        .gp-alert.err { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+
+        /* Form alanları */
+        .gp-form { display: flex; flex-direction: column; gap: 14px; }
+        .gp-field { display: flex; flex-direction: column; gap: 5px; }
+        .gp-field label { font-size: 12px; font-weight: 700; color: #455468; display: flex; align-items: center; gap: 5px; }
+        .gp-field input { height: 48px; padding: 0 14px; border: 1px solid #d9e0e8; border-radius: 9px; font-size: 14px; color: #142c4b; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit; width: 100%; box-sizing: border-box; }
+        .gp-field input:focus { border-color: #1d4773; box-shadow: 0 0 0 3px #1d477325; }
+        .gp-field input::placeholder { color: #b0bac6; }
+
+        /* Submit */
+        .gp-submit { width: 100%; padding: 15px; background: #142c4b; color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px; transition: background .15s; font-family: inherit; }
+        .gp-submit:hover:not(:disabled) { background: #1d4773; }
+        .gp-submit:disabled { opacity: .55; cursor: not-allowed; }
+
+        /* Alt link */
+        .gp-switch { margin-top: 20px; padding-top: 18px; border-top: 1px solid #e6eaf0; text-align: center; font-size: 13px; color: #8793a2; }
+        .gp-switch button { background: none; border: none; color: #d23a2f; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 13px; }
+        .gp-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        /* Kurumsal link */
+        .gp-corp-link { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 16px; background: #f6f8fb; border: 1px solid #e3e8ee; border-radius: 10px; text-decoration: none; transition: border-color .15s, background .15s; }
+        .gp-corp-link:hover { border-color: #c8d3de; background: #eef3f8; }
+        .gp-corp-link-icon { width: 34px; height: 34px; border-radius: 8px; background: #142c4b; color: #90aec9; display: grid; place-items: center; flex-shrink: 0; }
+        .gp-corp-link b { font-size: 13px; color: #142c4b; display: block; }
+        .gp-corp-link span { font-size: 12px; color: #8793a2; }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+          .gp-body { grid-template-columns: 1fr; }
+          .gp-left { display: none; }
+          .gp-right { padding: 32px 16px; min-height: calc(100vh - 68px); }
+        }
+      `}</style>
+
+      <div className="gp-page">
+
+        {/* Header */}
+        <header className="gp-header">
+          <div className="gp-header-inner">
+            <Link href="/" className="gp-logo">
+              <span className="gp-logo-mark">M</span>
+              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+            </Link>
+            <Link href="/" className="gp-back">
+              <ArrowLeft size={14} /> Ana Sayfa
+            </Link>
           </div>
-        )}
+        </header>
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          {isRegister && (
-            <>
-              <input type="text" required placeholder="Adınız Soyadınız" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inputStyle} />
-              <input type="tel" required placeholder="Telefon (+90 5XX XXX XX XX)" value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
-            </>
-          )}
-          <input type="email" required placeholder="E-posta adresiniz" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
-          <input type="password" required minLength={6} placeholder="Şifreniz (en az 6 karakter)" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} />
+        <div className="gp-body">
 
-          <button type="submit" disabled={loading} style={{ marginTop: "6px", padding: "14px", backgroundColor: "#2563eb", color: "#fff", fontWeight: 700, fontSize: "15px", borderRadius: "12px", border: "none", cursor: "pointer" }}>
-            {loading ? "İşleniyor..." : isRegister ? "Kayıt Ol" : "Giriş Yap"}
-          </button>
-        </form>
+          {/* Sol — tanıtım paneli */}
+          <div className="gp-left">
+            <div className="gp-left-eyebrow">Motomototo Hesap</div>
+            <h2>Araç alım satımında<br /><em>güvenilir platform</em></h2>
+            <p>Üye olarak ücretsiz ilan verin, kurumsal mağaza açın ve onaylı galeri rozetini kazanın.</p>
+            <div className="gp-features">
+              <div className="gp-feature">
+                <span className="gp-feature-icon"><ShieldCheck size={18} /></span>
+                <div>
+                  <b>Güvenli Alışveriş</b>
+                  <span>Şifreli bağlantı ve onaylı satıcı sistemi</span>
+                </div>
+              </div>
+              <div className="gp-feature">
+                <span className="gp-feature-icon"><BadgeCheck size={18} /></span>
+                <div>
+                  <b>Onaylı Kurumsal Rozet</b>
+                  <span>Belge doğrulamasıyla güven kazanın</span>
+                </div>
+              </div>
+              <div className="gp-feature">
+                <span className="gp-feature-icon"><Building2 size={18} /></span>
+                <div>
+                  <b>Kurumsal Mağaza</b>
+                  <span>Galeriniz için sınırsız ilan hakkı</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div style={{ marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #1e293b", textAlign: "center", fontSize: "13px", color: "#94a3b8" }}>
-          {isRegister ? (
-            <>Zaten hesabınız var mı? <button type="button" onClick={() => setIsRegister(false)} style={{ background: "none", border: "none", color: "#60a5fa", fontWeight: 700, cursor: "pointer" }}>Giriş Yapın</button></>
-          ) : (
-            <>Henüz hesabınız yok mu? <button type="button" onClick={() => setIsRegister(true)} style={{ background: "none", border: "none", color: "#60a5fa", fontWeight: 700, cursor: "pointer" }}>Hemen Üye Olun</button></>
-          )}
+          {/* Sağ — form */}
+          <div className="gp-right">
+            <div className="gp-card">
+
+              {/* Tab */}
+              <div className="gp-tabs">
+                <button
+                  type="button"
+                  className={`gp-tab${!isRegister ? " active" : ""}`}
+                  onClick={() => { setIsRegister(false); setMsg(null); }}
+                >
+                  Giriş Yap
+                </button>
+                <button
+                  type="button"
+                  className={`gp-tab${isRegister ? " active" : ""}`}
+                  onClick={() => { setIsRegister(true); setMsg(null); }}
+                >
+                  Üye Ol
+                </button>
+              </div>
+
+              <div className="gp-form-title">
+                {isRegister ? "Ücretsiz Hesap Oluştur" : "Hesabınıza Giriş Yapın"}
+              </div>
+              <div className="gp-form-sub">
+                {isRegister
+                  ? "3 ücretsiz ilan hakkı ve kurumsal başvuru için kayıt olun."
+                  : "İlan vermek ve panele erişmek için giriş yapın."}
+              </div>
+
+              {msg && (
+                <div className={`gp-alert ${msg.type}`}>{msg.text}</div>
+              )}
+
+              <form className="gp-form" onSubmit={handleSubmit}>
+                {isRegister && (
+                  <>
+                    <div className="gp-field">
+                      <label><User size={12} /> Ad Soyad</label>
+                      <input type="text" required placeholder="Adınız Soyadınız" value={fullName} onChange={e => setFullName(e.target.value)} />
+                    </div>
+                    <div className="gp-field">
+                      <label><Phone size={12} /> Telefon</label>
+                      <input type="tel" required placeholder="+90 5XX XXX XX XX" value={phone} onChange={e => setPhone(e.target.value)} />
+                    </div>
+                  </>
+                )}
+                <div className="gp-field">
+                  <label><Mail size={12} /> E-posta</label>
+                  <input type="email" required placeholder="ornek@mail.com" value={email} onChange={e => setEmail(e.target.value)} />
+                </div>
+                <div className="gp-field">
+                  <label>Şifre</label>
+                  <input type="password" required minLength={6} placeholder="En az 6 karakter" value={password} onChange={e => setPassword(e.target.value)} />
+                </div>
+
+                <button type="submit" disabled={loading} className="gp-submit">
+                  {loading ? "İşleniyor…" : isRegister ? "Hesap Oluştur" : "Giriş Yap"}
+                </button>
+              </form>
+
+              <div className="gp-switch">
+                {isRegister
+                  ? <>Zaten hesabınız var mı? <button type="button" onClick={() => { setIsRegister(false); setMsg(null); }}>Giriş yapın</button></>
+                  : <>Hesabınız yok mu? <button type="button" onClick={() => { setIsRegister(true); setMsg(null); }}>Üye olun</button></>}
+              </div>
+
+              <a href="/kurumsal-basvuru" className="gp-corp-link">
+                <span className="gp-corp-link-icon"><Building2 size={16} /></span>
+                <div>
+                  <b>Kurumsal Mağaza Başvurusu</b>
+                  <span>Galeri ve yetkili satıcılar için</span>
+                </div>
+              </a>
+
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
