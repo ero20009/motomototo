@@ -16,33 +16,47 @@ async function getListings() {
 
   const { data, error } = await supabase
     .from("listings")
-    .select("*, listing_media(storage_key, is_cover)")
+    .select("*")
     .eq("status", "active")
     .order("created_at", { ascending: false });
 
   if (error) console.error("listings sorgusu başarısız:", error.message);
   if (error || !data) return [];
 
-  // Kurumsal bilgiler ayrı çekilir; başarısız olursa ilanlar yine görünür
+  const ids = data.map((r: any) => r.id);
+
+  const covers: Record<string, string> = {};
+  if (ids.length > 0) {
+    const { data: media, error: mErr } = await supabase
+      .from("listing_media")
+      .select("listing_id, storage_key, is_cover, sort_order")
+      .in("listing_id", ids)
+      .order("sort_order", { ascending: true });
+    if (mErr) console.error("listing_media sorgusu başarısız:", mErr.message);
+    (media || []).forEach((m: any) => {
+      const key = String(m.listing_id);
+      if (!covers[key] || m.is_cover) covers[key] = m.storage_key;
+    });
+  }
+
   const orgIds = Array.from(
     new Set(data.map((r: any) => r.organization_id).filter(Boolean))
   );
   const orgs: Record<string, any> = {};
   if (orgIds.length > 0) {
-    const { data: orgRows, error: orgErr } = await supabase
+    const { data: orgRows, error: oErr } = await supabase
       .from("organizations")
       .select("id, name, verification_status")
       .in("id", orgIds);
-    if (orgErr) console.error("organizations sorgusu başarısız:", orgErr.message);
+    if (oErr) console.error("organizations sorgusu başarısız:", oErr.message);
     (orgRows || []).forEach((o: any) => (orgs[o.id] = o));
   }
 
   const mapped = data.map((r: any) => {
-    const cover =
-      r.listing_media?.find((m: any) => m.is_cover) || r.listing_media?.[0];
-    const image = cover
-      ? supabase.storage.from("listing-images").getPublicUrl(cover.storage_key)
-          .data.publicUrl
+    const key = covers[String(r.id)];
+    const image = key
+      ? supabase.storage.from("listing-images").getPublicUrl(key).data
+          .publicUrl
       : "/placeholder-car.svg";
     const org = r.organization_id ? orgs[r.organization_id] : null;
     return {
@@ -58,14 +72,15 @@ async function getListings() {
       city: r.city,
       price: String(Math.round(Number(r.price) || 0)),
       image,
-      isFeatured: Boolean(r.is_featured),
+      isFeatured:
+        Boolean(r.is_featured) &&
+        (!r.featured_until || new Date(r.featured_until) > new Date()),
       isCorporateVerified: org?.verification_status === "approved",
       orgName: org?.name || null,
       _boost: Number(r.boost_score) || 0,
     };
   });
 
-  // Öne çıkanlar ve yükseltilmiş ilanlar üstte, sonra yeniden eskiye
   mapped.sort(
     (a: any, b: any) =>
       Number(b.isFeatured) - Number(a.isFeatured) || b._boost - a._boost
