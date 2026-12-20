@@ -86,7 +86,7 @@ h1, h2 { text-wrap: balance; }
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, rgba(12,31,53,.97) 0%, rgba(14,37,63,.85) 42%, rgba(13,34,57,.22) 100%);
 }
-.hero-content { position: relative; color: #fff; padding-top: 72px; }
+.hero-content { position: relative; color: #fff; }
 
 .eyebrow { font-size: 12px; letter-spacing: 1.8px; font-weight: 800; color: #dbe5f0; display: flex; align-items: center; gap: 10px; }
 .eyebrow span { width: 22px; height: 2px; background: var(--red-soft); flex-shrink: 0; }
@@ -576,8 +576,146 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 
 /* ==========================================================================
-   Hero Hızlı İlan Ver + Kurumsal Erişim Butonları
+   Hero Split Layout + Vitrin Banner
    ========================================================================== */
+
+.hero-split {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 48px;
+  align-items: center;
+  padding-top: 64px;
+  padding-bottom: 40px;
+}
+
+/* Vitrin sarmalayıcı */
+.hv-wrap {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px;
+  padding: 18px;
+  backdrop-filter: blur(8px);
+  animation: hvFadeIn .5s ease both;
+}
+
+@keyframes hvFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hv-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.hv-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52,211,153,.2);
+  animation: hvPulse 2s infinite;
+  flex-shrink: 0;
+}
+@keyframes hvPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(52,211,153,.2); }
+  50%       { box-shadow: 0 0 0 7px rgba(52,211,153,.08); }
+}
+.hv-label { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #90aec9; flex: 1; }
+.hv-count { font-size: 11px; color: #64748b; font-weight: 600; }
+
+/* Ana kart */
+.hv-main-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  animation: hvCardIn .4s ease both;
+}
+@keyframes hvCardIn {
+  from { opacity: 0; transform: scale(.98); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.hv-main-img { position: relative; height: 160px; overflow: hidden; }
+.hv-main-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hv-corp-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: #059669; color: #fff;
+  font-size: 10px; font-weight: 800;
+  padding: 4px 8px; border-radius: 5px;
+}
+.hv-feat-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: #d23a2f; color: #fff;
+  font-size: 10px; font-weight: 800;
+  padding: 4px 8px; border-radius: 5px;
+}
+.hv-main-info { padding: 12px 14px 14px; }
+.hv-main-brand { font-size: 11px; font-weight: 800; color: #8793a2; letter-spacing: .5px; text-transform: uppercase; }
+.hv-main-model { font-size: 16px; font-weight: 800; color: #142c4b; margin: 2px 0 6px; }
+.hv-main-specs { display: flex; gap: 6px; font-size: 12px; color: #8793a2; margin-bottom: 8px; }
+.hv-main-price { font-size: 20px; font-weight: 800; color: #142c4b; margin-bottom: 10px; letter-spacing: -.3px; }
+.hv-main-link {
+  display: inline-flex; align-items: center;
+  padding: 7px 14px;
+  background: #142c4b; color: #fff;
+  border-radius: 7px; font-size: 12px; font-weight: 700;
+  transition: background .15s;
+  text-decoration: none;
+}
+.hv-main-link:hover { background: #1d4773; }
+
+/* Küçük kartlar */
+.hv-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hv-thumb {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color .15s, transform .15s;
+  display: flex;
+  flex-direction: column;
+}
+.hv-thumb:hover { border-color: rgba(255,255,255,.3); transform: translateY(-1px); }
+.hv-thumb.active { border-color: #d23a2f; }
+.hv-thumb img { width: 100%; height: 44px; object-fit: cover; display: block; }
+.hv-thumb span { font-size: 9px; color: #90aec9; padding: 3px 4px; line-height: 1.3; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Dots */
+.hv-dots { display: flex; justify-content: center; gap: 5px; }
+.hv-dot-btn {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  border: 0; padding: 0; cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.hv-dot-btn.active { background: #d23a2f; transform: scale(1.3); }
+
+/* Boş durum */
+.hv-empty {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 32px 16px; text-align: center; gap: 8px;
+}
+.hv-empty-icon { font-size: 32px; }
+.hv-empty b { font-size: 14px; color: #fff; }
+.hv-empty p { font-size: 12px; color: #64748b; margin: 0; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .hero-split { grid-template-columns: 1fr 340px; gap: 32px; }
+}
+@media (max-width: 768px) {
+  .hero-split { grid-template-columns: 1fr; padding-top: 44px; }
+  .hv-wrap { display: none; }
+}
 
 .hero-actions {
   display: flex;

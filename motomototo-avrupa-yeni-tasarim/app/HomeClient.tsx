@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -46,7 +46,111 @@ const CATEGORIES = [
   "Diğer araçlar",
 ];
 
-export default function HomeClient({
+const nf = new Intl.NumberFormat("tr-TR");
+
+function HeroVitrin({ listings }: { listings: Listing[] }) {
+  const pool = listings.slice(0, 12);
+  const [idx, setIdx] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startTimer = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setIdx((i) => (i + 1) % Math.max(pool.length, 1));
+    }, 3200);
+  };
+
+  useEffect(() => {
+    if (pool.length < 2) return;
+    startTimer();
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [pool.length]);
+
+  if (pool.length === 0) {
+    return (
+      <div className="hv-wrap">
+        <div className="hv-empty">
+          <span className="hv-empty-icon">🚗</span>
+          <b>Henüz ilan yok</b>
+          <p>İlk ilanı siz verin!</p>
+        </div>
+      </div>
+    );
+  }
+
+  const cur = pool[idx % pool.length];
+  const shown = pool.slice(0, Math.min(4, pool.length));
+
+  return (
+    <div className="hv-wrap">
+      <div className="hv-header">
+        <span className="hv-dot" />
+        <span className="hv-label">CANLI İLANLAR</span>
+        <span className="hv-count">{pool.length} ilan</span>
+      </div>
+
+      {/* Ana kart */}
+      <div className="hv-main-card" key={cur.id}>
+        <div className="hv-main-img">
+          <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.brand} ${cur.model}`} />
+          {cur.isCorporateVerified && (
+            <span className="hv-corp-badge">✓ Onaylı</span>
+          )}
+          {cur.isFeatured && (
+            <span className="hv-feat-badge">VİTRİN</span>
+          )}
+        </div>
+        <div className="hv-main-info">
+          <div className="hv-main-brand">{cur.brand}</div>
+          <div className="hv-main-model">{cur.model}</div>
+          <div className="hv-main-specs">
+            <span>{cur.year}</span>
+            <span>·</span>
+            <span>{cur.km} {cur.unit}</span>
+            <span>·</span>
+            <span>{cur.city}</span>
+          </div>
+          <div className="hv-main-price">
+            {Number(cur.price || 0).toLocaleString("tr-TR")} ₺
+          </div>
+          <a href={`/ilan/${cur.id}`} className="hv-main-link">İlanı İncele →</a>
+        </div>
+      </div>
+
+      {/* Küçük kartlar */}
+      {pool.length > 1 && (
+        <div className="hv-thumbs">
+          {shown.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`hv-thumb${i === idx % pool.length ? " active" : ""}`}
+              onClick={() => { setIdx(i); startTimer(); }}
+            >
+              <img src={item.image || "/placeholder-car.svg"} alt={item.model} />
+              <span>{item.brand} {item.model}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Dots */}
+      {pool.length > 1 && (
+        <div className="hv-dots">
+          {pool.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`hv-dot-btn${i === idx % pool.length ? " active" : ""}`}
+              onClick={() => { setIdx(i); startTimer(); }}
+              aria-label={`İlan ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
   initialListings = [],
 }: {
   initialListings?: Listing[];
@@ -186,42 +290,47 @@ export default function HomeClient({
         {/* ── Hero ── */}
         <section className="hero">
           <div className="hero-bg" />
-          <div className="wrap hero-content">
-            <div className="eyebrow">
-              <span />
-              ARAÇ İLAN PLATFORMU
-            </div>
-            <h1>
-              Doğru araç,
-              <br />
-              <em>doğru yerde.</em>
-            </h1>
-            <p>
-              Bireysel ve kurumsal satıcıların araç ilanlarını tek yerde
-              inceleyin. Marka, model ve şehre göre filtreleyin, ücretsiz ilan
-              verin.
-            </p>
+          <div className="wrap hero-split">
 
-            {/* ── Hero içi Hızlı İlan Ver + Kurumsal Erişim ── */}
-            <div className="hero-actions">
-              <button
-                type="button"
-                className="hero-ilan-btn"
-                onClick={() => setModalOpen(true)}
-              >
-                <Plus size={18} />
-                Hızlı İlan Ver
-              </button>
-              <a href="/kurumsal-basvuru" className="hero-corp-btn">
-                <Building2 size={16} />
-                Kurumsal Satıcı Girişi / Başvurusu
-              </a>
+            {/* Sol — metin */}
+            <div className="hero-content">
+              <div className="eyebrow">
+                <span />
+                ARAÇ İLAN PLATFORMU
+              </div>
+              <h1>
+                Doğru araç,
+                <br />
+                <em>doğru yerde.</em>
+              </h1>
+              <p>
+                Bireysel ve kurumsal satıcıların araç ilanlarını tek yerde
+                inceleyin. Marka, model ve şehre göre filtreleyin, ücretsiz ilan
+                verin.
+              </p>
+              <div className="hero-actions">
+                <button
+                  type="button"
+                  className="hero-ilan-btn"
+                  onClick={() => setModalOpen(true)}
+                >
+                  <Plus size={18} />
+                  Hızlı İlan Ver
+                </button>
+                <a href="/kurumsal-basvuru" className="hero-corp-btn">
+                  <Building2 size={16} />
+                  Kurumsal Başvuru
+                </a>
+              </div>
+              <div className="hero-note">
+                <Search size={16} />
+                Marka, model ve şehre göre anında filtreleyin
+              </div>
             </div>
 
-            <div className="hero-note">
-              <Search size={16} />
-              Marka, model ve şehre göre anında filtreleyin
-            </div>
+            {/* Sağ — dönen vitrin */}
+            <HeroVitrin listings={liveListings} />
+
           </div>
         </section>
 
