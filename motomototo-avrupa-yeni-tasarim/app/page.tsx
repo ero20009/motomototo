@@ -16,22 +16,37 @@ async function getListings() {
 
   const { data, error } = await supabase
     .from("listings")
-    .select("*, organizations(name, slug, verification_status), listing_media(storage_key, is_cover)")
+    .select("*, listing_media(storage_key, is_cover)")
     .eq("status", "active")
-    .order("is_featured", { ascending: false })
-    .order("boost_score", { ascending: false })
     .order("created_at", { ascending: false });
 
+  if (error) console.error("listings sorgusu başarısız:", error.message);
   if (error || !data) return [];
 
-  return data.map((r: any) => {
-    const cover = r.listing_media?.find((m: any) => m.is_cover) || r.listing_media?.[0];
+  // Kurumsal bilgiler ayrı çekilir; başarısız olursa ilanlar yine görünür
+  const orgIds = Array.from(
+    new Set(data.map((r: any) => r.organization_id).filter(Boolean))
+  );
+  const orgs: Record<string, any> = {};
+  if (orgIds.length > 0) {
+    const { data: orgRows, error: orgErr } = await supabase
+      .from("organizations")
+      .select("id, name, verification_status")
+      .in("id", orgIds);
+    if (orgErr) console.error("organizations sorgusu başarısız:", orgErr.message);
+    (orgRows || []).forEach((o: any) => (orgs[o.id] = o));
+  }
+
+  const mapped = data.map((r: any) => {
+    const cover =
+      r.listing_media?.find((m: any) => m.is_cover) || r.listing_media?.[0];
     const image = cover
-      ? supabase.storage.from("listing-images").getPublicUrl(cover.storage_key).data.publicUrl
+      ? supabase.storage.from("listing-images").getPublicUrl(cover.storage_key)
+          .data.publicUrl
       : "/placeholder-car.svg";
+    const org = r.organization_id ? orgs[r.organization_id] : null;
     return {
       id: String(r.id),
-      user_id: r.user_id,
       category: r.category || "Otomobil",
       brand: r.brand,
       model: r.model,
@@ -44,11 +59,18 @@ async function getListings() {
       price: String(Math.round(Number(r.price) || 0)),
       image,
       isFeatured: Boolean(r.is_featured),
-      isCorporateVerified: r.organizations?.verification_status === "approved",
-      orgName: r.organizations?.name || null,
-      orgSlug: r.organizations?.slug || null,
+      isCorporateVerified: org?.verification_status === "approved",
+      orgName: org?.name || null,
+      _boost: Number(r.boost_score) || 0,
     };
   });
+
+  // Öne çıkanlar ve yükseltilmiş ilanlar üstte, sonra yeniden eskiye
+  mapped.sort(
+    (a: any, b: any) =>
+      Number(b.isFeatured) - Number(a.isFeatured) || b._boost - a._boost
+  );
+  return mapped.map(({ _boost, ...rest }: any) => rest);
 }
 
 export default async function Page() {
