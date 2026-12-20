@@ -191,7 +191,22 @@ export default function HomeClient({ initialListings = [] }: { initialListings?:
                   )
                 )
               ),
-          h("aside", { className: "seller-card" },
+                h("aside", { className: "seller-card" },
+            h("h3", null, "Aracınızı kolayca ", h("em", null, "satın.")),
+            h("a", { href: "/ilan-ver", className: "seller-button", style: { textDecoration: "none", marginBottom: "10px" } }, "Ücretsiz ilan ver →"),
+            h("a", { href: "/kurumsal-basvuru", className: "seller-button", style: { textDecoration: "none" } }, "Kurumsal mağaza aç")
+          )
+        )
+      )
+    ),
+    h("footer", { id: "yardim" },
+      h("div", { className: "wrap footer-bottom" },
+        h("span", null, "© 2026 Motomototo"),
+        h("span", null, "Türkiye · TL")
+      )
+    )
+  );
+}
 
 
 
