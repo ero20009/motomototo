@@ -14,20 +14,11 @@ async function fetchBytes(url: string): Promise<Buffer | null> {
   }
 }
 
-async function fallbackBanner(): Promise<Buffer | null> {
-  try {
-    const fs = await import("node:fs/promises");
-    const path = await import("node:path");
-    return await fs.readFile(path.join(process.cwd(), "public", "og-banner.jpg"));
-  } catch {
-    return null;
-  }
-}
-
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const origin = new URL(req.url).origin;
   const { id } = await params;
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -57,8 +48,8 @@ export async function GET(
     source = null;
   }
 
-  if (!source) source = await fallbackBanner();
-  if (!source) return new Response("Not found", { status: 404 });
+  // Fotoğrafı olmayan veya bulunamayan ilanlarda site geneli paylaşım görseline yönlendir.
+  if (!source) return Response.redirect(`${origin}/og-banner.jpg`, 307);
 
   try {
     const jpeg = await sharp(source)
