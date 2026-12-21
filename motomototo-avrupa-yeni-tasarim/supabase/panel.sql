@@ -1,4 +1,4 @@
--- Kullanıcı paneli: ilan görüntülenme kayıtları
+-- Kullanıcı paneli: ilan görüntülenme kayıtları + profil adres sütunu
 -- Supabase SQL Editor'de bir kez çalıştırın. Tablo yoksa panel bu tarayıcıdaki sayımı gösterir.
 
 create table if not exists public.listing_views (
@@ -7,6 +7,8 @@ create table if not exists public.listing_views (
   viewer_id uuid null,
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists address text;
 
 create index if not exists listing_views_listing_idx
   on public.listing_views (listing_id);

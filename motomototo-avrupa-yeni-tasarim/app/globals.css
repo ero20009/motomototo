@@ -2435,8 +2435,21 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   width: 100%;
   box-sizing: border-box;
 }
-.pn-field input:focus { border-color: #1d4773; box-shadow: 0 0 0 3px #1d477325; }
+.pn-field input:focus, .pn-field textarea:focus { border-color: #1d4773; box-shadow: 0 0 0 3px #1d477325; }
 .pn-field input:disabled { background: #f4f7fa; color: #8793a2; }
+.pn-field textarea {
+  padding: 10px 13px;
+  border: 1px solid #d9e0e8;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--navy);
+  outline: none;
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 76px;
+}
 .pn-alert { padding: 11px 13px; border-radius: 9px; font-size: 13px; }
 .pn-alert.ok { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
 .pn-alert.err { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }

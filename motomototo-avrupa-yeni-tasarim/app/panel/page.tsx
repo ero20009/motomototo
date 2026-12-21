@@ -135,6 +135,7 @@ export default function PanelPage() {
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -191,6 +192,7 @@ export default function PanelPage() {
       const meta = user.user_metadata || {};
       setFullName(meta.full_name || "");
       setPhone(meta.phone || "");
+      setAddress(meta.address || "");
 
       const [profRes, listRes, convRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
@@ -210,6 +212,7 @@ export default function PanelPage() {
         const p = profRes.data as any;
         if (p.full_name) setFullName(p.full_name);
         if (p.phone) setPhone(p.phone);
+        if (p.address) setAddress(p.address);
       }
 
       const my = (listRes.data as ListingRow[]) || [];
@@ -435,12 +438,23 @@ export default function PanelPage() {
     setProfileSaving(true);
     setProfileMsg(null);
 
-    const { error: pErr } = await supabase
-      .from("profiles")
-      .update({ full_name: fullName, phone })
-      .eq("id", userId);
+    let pErr: { message: string } | null = (
+      await supabase
+        .from("profiles")
+        .update({ full_name: fullName, phone, address })
+        .eq("id", userId)
+    ).error;
+    /* profiles tablosunda address sütunu yoksa adres olmadan tekrar dene */
+    if (pErr && /address/i.test(pErr.message || "")) {
+      pErr = (
+        await supabase
+          .from("profiles")
+          .update({ full_name: fullName, phone })
+          .eq("id", userId)
+      ).error;
+    }
     const { error: aErr } = await supabase.auth.updateUser({
-      data: { full_name: fullName, phone },
+      data: { full_name: fullName, phone, address },
     });
 
     if (pErr && aErr) {
@@ -802,7 +816,7 @@ export default function PanelPage() {
               <div className="pn-head">
                 <div>
                   <h2>Profil bilgilerim</h2>
-                  <p>Adınız ve telefon numaranız ilanlarınızda ve mesajlarınızda kullanılır.</p>
+                  <p>Adınız, telefon numaranız ve adresiniz profil kaydınızda saklanır.</p>
                 </div>
               </div>
 
@@ -831,6 +845,16 @@ export default function PanelPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+90 5XX XXX XX XX"
+                  />
+                </div>
+                <div className="pn-field">
+                  <label htmlFor="pn-address">Adres</label>
+                  <textarea
+                    id="pn-address"
+                    rows={3}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="İl, ilçe, mahalle, sokak, kapı no"
                   />
                 </div>
                 <div className="pn-field">
