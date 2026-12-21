@@ -55,7 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const currencySign = listing.currency === "EUR" ? "€" : "₺";
   const title = `${listing.year} ${listing.brand} ${listing.model} - ${listing.city}`;
   const description = `${listing.year} model ${listing.brand} ${listing.model}, ${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}, ${listing.fuel_type}, ${listing.transmission}. ${listing.city}'da ${Number(listing.price).toLocaleString("tr-TR")} ${currencySign}.`;
-  const image = media[0]?.url || "/og-banner.jpg";
+  // Sosyal paylaşım için ilan fotoğrafından üretilen 1200x630 JPG görsel.
+  // WebP fotoğrafları bazı platformlarda görünmediği için bu rota JPEG döndürür.
+  const image = `/ilan/${listing.id}/image`;
 
   return {
     title,
@@ -68,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/ilan/${listing.id}`,
       title,
       description,
-      images: [{ url: image }],
+      images: [{ url: image, width: 1200, height: 630, type: "image/jpeg", alt: title }],
     },
     twitter: {
       card: "summary_large_image",
