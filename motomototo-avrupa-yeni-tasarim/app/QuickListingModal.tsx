@@ -29,7 +29,7 @@ interface Props {
 }
 
 /* Bir ilanın yayına alınabilmesi için zorunlu en az fotoğraf sayısı */
-const MIN_PHOTOS = 8;
+const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 10;
 
 const FUELS = ["Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"];

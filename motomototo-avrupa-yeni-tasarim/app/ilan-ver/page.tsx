@@ -16,7 +16,7 @@ const supabase = createClient(
 );
 
 /* Bir ilanın yayına alınabilmesi için zorunlu en az fotoğraf sayısı */
-const MIN_PHOTOS = 8;
+const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 15;
 
 async function compressAndUploadWebP(file: File, userId: string, listingId: string) {
@@ -380,7 +380,7 @@ export default function CreateListingPage() {
                   <h3>İlan İpuçları</h3>
                   <div className="iv-tip">
                     <span className="iv-tip-icon"><Camera size={14} /></span>
-                    <span>En az 8 fotoğraf zorunludur. İlk fotoğraf liste kapağı olarak görünür.</span>
+                    <span>En az 5 fotoğraf zorunludur. İlk fotoğraf liste kapağı olarak görünür.</span>
                   </div>
                   <div className="iv-tip">
                     <span className="iv-tip-icon"><Gauge size={14} /></span>
