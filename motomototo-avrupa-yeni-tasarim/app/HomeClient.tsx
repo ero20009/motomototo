@@ -476,13 +476,13 @@ export default function HomeClient({
                 VİTRİN · ARAÇ İLAN PLATFORMU
               </div>
               <h1>
-                Araçlara
+                Otomobil dünyasının
                 <br />
-                <em>doyasıya bakın.</em>
+                <em>en keyifli vitrini.</em>
               </h1>
               <p>
-                Fotoğraf odaklı vitrinde araçları keşfedin. Marka, model, fiyat,
-                yıl, kilometre ve konuma göre saniyeler içinde daraltın.
+                Sıkıcı listeleri unut. Bol fotoğraflı ilanlar arasında özgürce
+                dolaş, tarzına uyan modelleri tek dokunuşla yakala.
               </p>
               <div className="hero-actions">
                 <button type="button" className="hero-ilan-btn" onClick={() => setModalOpen(true)}>
