@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { useFavorites } from "@/lib/favorites";
+import { recordListingView } from "@/lib/savedSearches";
 import {
   buildVehicleSummary,
   formatDate,
@@ -96,6 +97,25 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
     () => setActive((i) => (i - 1 + images.length) % images.length),
     [images.length]
   );
+
+  /* Görüntülenme kaydı: önce bu tarayıcıda, sonra veritabanı tablosu varsa orada */
+  useEffect(() => {
+    recordListingView(listing.id);
+    (async () => {
+      try {
+        const client = createClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+        );
+        const { data: sess } = await client.auth.getSession();
+        await client.from("listing_views").insert([
+          { listing_id: listing.id, viewer_id: sess.session?.user.id ?? null },
+        ]);
+      } catch {
+        /* tablo yoksa sessizce geç */
+      }
+    })();
+  }, [listing.id]);
 
   /* Işık kutusu: klavye ile gezinme, Escape ile kapatma, arka plan kaydırma kilidi */
   useEffect(() => {

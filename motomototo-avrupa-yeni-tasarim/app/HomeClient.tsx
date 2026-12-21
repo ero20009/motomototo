@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
+  Bookmark,
+  Check,
   BadgeCheck,
   Building2,
   Calendar,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import QuickListingModal from "./QuickListingModal";
 import { useFavorites } from "@/lib/favorites";
+import { saveSearch } from "@/lib/savedSearches";
 import {
   CATEGORY_OPTIONS,
   FUEL_OPTIONS,
@@ -170,6 +173,8 @@ export default function HomeClient({
   const [sort, setSort] = useState("default");
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* ── UI durumu ── */
   const { favs, toggle } = useFavorites();
@@ -180,6 +185,42 @@ export default function HomeClient({
 
   const handleListingAdded = useCallback((newListing: ListingCard) => {
     setLiveListings((prev) => [newListing, ...prev]);
+  }, []);
+
+  /* ── URL'deki kayıtlı arama parametrelerini uygula ── */
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const pick = (k: string) => sp.get(k) || "";
+    if (!Array.from(sp.keys()).length) return;
+    if (pick("category")) setCategory(pick("category"));
+    if (pick("q")) setQ(pick("q"));
+    if (pick("brand")) setBrand(pick("brand"));
+    if (pick("model")) setModel(pick("model"));
+    if (pick("province")) setProvince(pick("province"));
+    if (pick("district")) setDistrict(pick("district"));
+    if (pick("priceMin")) setPriceMin(pick("priceMin"));
+    if (pick("priceMax")) setPriceMax(pick("priceMax"));
+    if (pick("yearMin")) setYearMin(pick("yearMin"));
+    if (pick("yearMax")) setYearMax(pick("yearMax"));
+    if (pick("kmMin")) setKmMin(pick("kmMin"));
+    if (pick("kmMax")) setKmMax(pick("kmMax"));
+    if (pick("fuel")) setFuel(pick("fuel"));
+    if (pick("gear")) setGear(pick("gear"));
+    if (pick("seller")) setSeller(pick("seller"));
+    if (pick("sort")) setSort(pick("sort"));
+    if (
+      ["district", "yearMin", "yearMax", "kmMin", "kmMax", "fuel", "gear", "seller", "priceMin", "priceMax", "model"].some(
+        (k) => pick(k)
+      )
+    ) {
+      setShowAdvanced(true);
+    }
+    if (!window.location.hash) {
+      setTimeout(
+        () => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" }),
+        150
+      );
+    }
   }, []);
 
   /* ── Seçenekler: yalnızca yayındaki ilanlardan türetilir ── */
@@ -231,6 +272,21 @@ export default function HomeClient({
     ];
     return values.filter((v) => String(v).trim() !== "").length;
   }, [category, q, brand, model, province, district, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]);
+
+  const handleSaveSearch = () => {
+    if (activeFilterCount === 0 && sort === "default") {
+      setSaveNotice("Önce bir filtre seçin");
+    } else {
+      const entry = saveSearch({
+        category, q, brand, model, province, district,
+        priceMin, priceMax, yearMin, yearMax, kmMin, kmMax,
+        fuel, gear, seller, sort,
+      });
+      setSaveNotice(entry ? "Arama kaydedildi" : "Önce bir filtre seçin");
+    }
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => setSaveNotice(null), 2600);
+  };
 
   const list = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase("tr-TR");
@@ -346,6 +402,7 @@ export default function HomeClient({
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
           </nav>
           <div className="nav-actions">
+            <a href="/panel" className="login">Panelim</a>
             <a href="/giris" className="login">Giriş yap</a>
             <button type="button" className="sell" onClick={() => setModalOpen(true)}>
               <Plus size={17} /> Ücretsiz ilan ver
@@ -367,6 +424,7 @@ export default function HomeClient({
             <a href="#arama">Gelişmiş arama</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/panel">Panelim</a>
             <a href="/giris">Giriş yap</a>
             <button
               type="button"
@@ -641,6 +699,12 @@ export default function HomeClient({
                 >
                   <RotateCcw size={13} /> Filtreleri temizle
                 </button>
+                {saveNotice && (
+                  <span className="vsearch-saved"><Check size={13} /> {saveNotice}</span>
+                )}
+                <button type="button" className="vsearch-save" onClick={handleSaveSearch}>
+                  <Bookmark size={13} /> Aramayı kaydet
+                </button>
                 <button type="button" className="search-quick-ilan" onClick={() => setModalOpen(true)}>
                   <Plus size={13} /> Hızlı İlan Ver
                 </button>
@@ -898,6 +962,7 @@ export default function HomeClient({
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
             <a href="/kvkk">KVKK ve Gizlilik</a>
             <a href="mailto:destek@motomototo.com.tr">İletişim</a>
+            <a href="/panel">Panelim</a>
             <a href="/giris">Giriş yap</a>
           </div>
         </div>
