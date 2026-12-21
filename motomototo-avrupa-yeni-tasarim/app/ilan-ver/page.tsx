@@ -8,6 +8,7 @@ import {
   ArrowLeft, Building2, Camera, Car, ChevronDown,
   Fuel, Gauge, MapPin, Plus, User,
 } from "lucide-react";
+import { PROVINCES, composeCity } from "@/lib/listings";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -60,7 +61,8 @@ export default function CreateListingPage() {
   const [transmission, setTransmission] = useState("Otomatik");
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState("TRY");
-  const [city, setCity] = useState("");
+  const [province, setProvince] = useState("");
+  const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
 
   useEffect(() => {
@@ -86,6 +88,7 @@ export default function CreateListingPage() {
     e.preventDefault(); setLoading(true); setErrorMsg(null);
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
+      if (!province.trim()) throw new Error("Lütfen il seçin.");
       if (files.length === 0) throw new Error("Lütfen en az 1 adet araç fotoğrafı seçin.");
       setStatusText("İlan kaydı oluşturuluyor…");
 
@@ -97,7 +100,7 @@ export default function CreateListingPage() {
           year: Number(year), mileage: Number(mileage),
           fuel_type: fuelType, transmission,
           price: Number(price), currency,
-          city: city.trim(), status: "active",
+          city: composeCity(province, district), status: "active",
         }])
         .select("id").single();
       if (insertError) throw insertError;
@@ -327,8 +330,18 @@ export default function CreateListingPage() {
                     </div>
                   </div>
                   <div className="iv-field">
-                    <label><MapPin size={12} /> Şehir <span className="req">*</span></label>
-                    <input type="text" required placeholder="İstanbul, Ankara…" value={city} onChange={e=>setCity(e.target.value)} />
+                    <label><MapPin size={12} /> İl <span className="req">*</span></label>
+                    <div className="iv-select-wrap">
+                      <select required value={province} onChange={e=>setProvince(e.target.value)}>
+                        <option value="">İl seçin</option>
+                        {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                  <div className="iv-field">
+                    <label><MapPin size={12} /> İlçe</label>
+                    <input type="text" placeholder="Örn. Çankaya" value={district} onChange={e=>setDistrict(e.target.value)} />
                   </div>
                 </div>
 

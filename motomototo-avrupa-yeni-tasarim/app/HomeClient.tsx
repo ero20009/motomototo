@@ -6,73 +6,76 @@ import {
   BadgeCheck,
   Building2,
   Calendar,
+  ChevronDown,
   Cog,
   Fuel,
   Gauge,
   Heart,
+  MapPin,
   Menu,
   Plus,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import QuickListingModal from "./QuickListingModal";
+import { useFavorites } from "@/lib/favorites";
+import {
+  CATEGORY_OPTIONS,
+  FUEL_OPTIONS,
+  GEAR_OPTIONS,
+  formatDate,
+  formatPrice,
+  parseCity,
+  statusLabel,
+  type ListingCard,
+} from "@/lib/listings";
 
-type Listing = {
-  id: string;
-  category: string;
-  brand: string;
-  model: string;
-  year: number;
-  km: string;
-  unit: string;
-  fuel: string;
-  gear: string;
-  city: string;
-  price: string;
-  image: string;
-  isFeatured: boolean;
-  isCorporateVerified: boolean;
-  orgName: string | null;
-};
+function uniqueSorted(values: string[]): string[] {
+  return Array.from(new Set(values.filter(Boolean))).sort((a, b) =>
+    a.localeCompare(b, "tr")
+  );
+}
 
-const CATEGORIES = [
-  "Tümü",
-  "Otomobil",
-  "Motosiklet",
-  "Ticari araç",
-  "Kamyon & çekici",
-  "Karavan",
-  "Tarım traktörü",
-  "Diğer araçlar",
-];
+function toNumberOrNull(value: string): number | null {
+  if (value.trim() === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
-const nf = new Intl.NumberFormat("tr-TR");
-
-function HeroVitrin({ listings }: { listings: Listing[] }) {
+/* ── Hero vitrin (dönen büyük kart) ── */
+function HeroVitrin({ listings }: { listings: ListingCard[] }) {
   const pool = listings.slice(0, 12);
   const [idx, setIdx] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
+    if (pool.length < 2) return;
     timerRef.current = setInterval(() => {
-      setIdx((i) => (i + 1) % Math.max(pool.length, 1));
-    }, 3200);
+      setIdx((i) => (i + 1) % pool.length);
+    }, 3800);
   };
 
   useEffect(() => {
-    if (pool.length < 2) return;
     startTimer();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool.length]);
 
   if (pool.length === 0) {
     return (
-      <div className="hv-wrap">
+      <div className="hv-wrap hv-wrap-empty">
+        <div className="hv-empty-visual">
+          <img src="/og-banner.jpg" alt="Motomototo araç vitrini" />
+        </div>
         <div className="hv-empty">
           <span className="hv-empty-icon">🚗</span>
           <b>Henüz ilan yok</b>
-          <p>İlk ilanı siz verin!</p>
+          <p>İlk ilanı siz verin, vitrinde ilk sırada siz olun.</p>
         </div>
       </div>
     );
@@ -85,21 +88,16 @@ function HeroVitrin({ listings }: { listings: Listing[] }) {
     <div className="hv-wrap">
       <div className="hv-header">
         <span className="hv-dot" />
-        <span className="hv-label">CANLI İLANLAR</span>
+        <span className="hv-label">CANLI VİTRİN</span>
         <span className="hv-count">{pool.length} ilan</span>
       </div>
 
-      {/* Ana kart */}
       <div className="hv-main-card" key={cur.id}>
-        <div className="hv-main-img">
-          <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.brand} ${cur.model}`} />
-          {cur.isCorporateVerified && (
-            <span className="hv-corp-badge">✓ Onaylı</span>
-          )}
-          {cur.isFeatured && (
-            <span className="hv-feat-badge">VİTRİN</span>
-          )}
-        </div>
+        <a href={`/ilan/${cur.id}`} className="hv-main-img" aria-label={`${cur.brand} ${cur.model}`}>
+          <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.year} ${cur.brand} ${cur.model}`} />
+          {cur.isCorporateVerified && <span className="hv-corp-badge">✓ Onaylı</span>}
+          {cur.isFeatured && <span className="hv-feat-badge">VİTRİN</span>}
+        </a>
         <div className="hv-main-info">
           <div className="hv-main-brand">{cur.brand}</div>
           <div className="hv-main-model">{cur.model}</div>
@@ -110,14 +108,11 @@ function HeroVitrin({ listings }: { listings: Listing[] }) {
             <span>·</span>
             <span>{cur.city}</span>
           </div>
-          <div className="hv-main-price">
-            {Number(cur.price || 0).toLocaleString("tr-TR")} ₺
-          </div>
+          <div className="hv-main-price">{formatPrice(cur.price, cur.currency)}</div>
           <a href={`/ilan/${cur.id}`} className="hv-main-link">İlanı İncele →</a>
         </div>
       </div>
 
-      {/* Küçük kartlar */}
       {pool.length > 1 && (
         <div className="hv-thumbs">
           {shown.map((item, i) => (
@@ -134,7 +129,6 @@ function HeroVitrin({ listings }: { listings: Listing[] }) {
         </div>
       )}
 
-      {/* Dots */}
       {pool.length > 1 && (
         <div className="hv-dots">
           {pool.map((_, i) => (
@@ -151,74 +145,174 @@ function HeroVitrin({ listings }: { listings: Listing[] }) {
     </div>
   );
 }
+
 export default function HomeClient({
   initialListings = [],
 }: {
-  initialListings?: Listing[];
+  initialListings?: ListingCard[];
 }) {
   /* ── Filtre durumu ── */
-  const [cat, setCat] = useState("Tümü");
-  const [city, setCity] = useState("Tüm şehirler");
+  const [category, setCategory] = useState("Tümü");
   const [q, setQ] = useState("");
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [province, setProvince] = useState("");
+  const [district, setDistrict] = useState("");
+  const [priceMin, setPriceMin] = useState("");
+  const [priceMax, setPriceMax] = useState("");
+  const [yearMin, setYearMin] = useState("");
+  const [yearMax, setYearMax] = useState("");
+  const [kmMin, setKmMin] = useState("");
+  const [kmMax, setKmMax] = useState("");
+  const [fuel, setFuel] = useState("");
+  const [gear, setGear] = useState("");
+  const [seller, setSeller] = useState("");
   const [sort, setSort] = useState("default");
+  const [onlyFavs, setOnlyFavs] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   /* ── UI durumu ── */
-  const [favs, setFavs] = useState<string[]>([]);
+  const { favs, toggle } = useFavorites();
   const [menu, setMenu] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
-  /* ── Canlı ilan listesi (Supabase'den gelenler + yeni eklenenler) ── */
-  const [liveListings, setLiveListings] = useState<Listing[]>(initialListings);
+  const [liveListings, setLiveListings] = useState<ListingCard[]>(initialListings);
 
-  /* Yeni ilan eklenince çağrılır, sayfa yenilenmez */
-  const handleListingAdded = useCallback((newListing: Listing) => {
+  const handleListingAdded = useCallback((newListing: ListingCard) => {
     setLiveListings((prev) => [newListing, ...prev]);
   }, []);
 
-  const cities = useMemo(
-    () =>
-      Array.from(
-        new Set(liveListings.map((i) => i.city).filter((c): c is string => Boolean(c)))
-      ).sort((a, b) => a.localeCompare(b, "tr")),
+  /* ── Seçenekler: yalnızca yayındaki ilanlardan türetilir ── */
+  const brandOptions = useMemo(
+    () => uniqueSorted(liveListings.map((i) => i.brand)),
     [liveListings]
   );
 
+  const modelOptions = useMemo(() => {
+    if (!brand) return [];
+    return uniqueSorted(
+      liveListings.filter((i) => i.brand === brand).map((i) => i.model)
+    );
+  }, [liveListings, brand]);
+
+  const provinceOptions = useMemo(
+    () => uniqueSorted(liveListings.map((i) => parseCity(i.city).province)),
+    [liveListings]
+  );
+
+  const fuelOptions = useMemo(
+    () => uniqueSorted([...FUEL_OPTIONS, ...liveListings.map((i) => i.fuel)]),
+    [liveListings]
+  );
+
+  const gearOptions = useMemo(
+    () => uniqueSorted([...GEAR_OPTIONS, ...liveListings.map((i) => i.gear)]),
+    [liveListings]
+  );
+
+  /* ── Gelişmiş filtre sayacı ── */
+  const activeFilterCount = useMemo(() => {
+    const values = [
+      category !== "Tümü" ? category : "",
+      q,
+      brand,
+      model,
+      province,
+      district,
+      priceMin,
+      priceMax,
+      yearMin,
+      yearMax,
+      kmMin,
+      kmMax,
+      fuel,
+      gear,
+      seller,
+    ];
+    return values.filter((v) => String(v).trim() !== "").length;
+  }, [category, q, brand, model, province, district, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]);
+
   const list = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase("tr-TR");
+    const districtNeedle = district.trim().toLocaleLowerCase("tr-TR");
+    const pMin = toNumberOrNull(priceMin);
+    const pMax = toNumberOrNull(priceMax);
+    const yMin = toNumberOrNull(yearMin);
+    const yMax = toNumberOrNull(yearMax);
+    const kMin = toNumberOrNull(kmMin);
+    const kMax = toNumberOrNull(kmMax);
+
     const out = liveListings.filter((i) => {
-      if (cat !== "Tümü" && i.category !== cat) return false;
-      if (city !== "Tüm şehirler" && i.city !== city) return false;
+      if (category !== "Tümü" && i.category !== category) return false;
+      if (brand && i.brand !== brand) return false;
+      if (model && i.model !== model) return false;
+
+      const loc = parseCity(i.city);
+      if (province && loc.province !== province) return false;
       if (
-        needle &&
-        !`${i.brand} ${i.model} ${i.year}`.toLocaleLowerCase("tr-TR").includes(needle)
+        districtNeedle &&
+        !`${loc.district} ${i.city}`.toLocaleLowerCase("tr-TR").includes(districtNeedle)
       )
         return false;
+
+      if (needle) {
+        const hay = `${i.brand} ${i.model} ${i.year} ${i.city} ${i.category} ${i.fuel} ${i.gear}`.toLocaleLowerCase("tr-TR");
+        if (!hay.includes(needle)) return false;
+      }
+
+      const price = Number(i.price) || 0;
+      if (pMin !== null && price < pMin) return false;
+      if (pMax !== null && price > pMax) return false;
+
+      if (yMin !== null && i.year < yMin) return false;
+      if (yMax !== null && i.year > yMax) return false;
+
+      if (kMin !== null && i.mileage < kMin) return false;
+      if (kMax !== null && i.mileage > kMax) return false;
+
+      if (fuel && i.fuel !== fuel) return false;
+      if (gear && i.gear !== gear) return false;
+      if (seller && i.sellerType !== seller) return false;
+      if (onlyFavs && !favs.includes(i.id)) return false;
       return true;
     });
-    const price = (x: Listing) => Number(x.price) || 0;
+
+    const price = (x: ListingCard) => Number(x.price) || 0;
+    const time = (x: ListingCard) => (x.createdAt ? new Date(x.createdAt).getTime() : 0);
     if (sort === "price_asc") out.sort((a, b) => price(a) - price(b));
     if (sort === "price_desc") out.sort((a, b) => price(b) - price(a));
-    if (sort === "year_desc")
-      out.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+    if (sort === "year_desc") out.sort((a, b) => b.year - a.year);
+    if (sort === "year_asc") out.sort((a, b) => a.year - b.year);
+    if (sort === "km_asc") out.sort((a, b) => a.mileage - b.mileage);
+    if (sort === "newest") out.sort((a, b) => time(b) - time(a));
     return out;
-  }, [liveListings, cat, city, q, sort]);
+  }, [liveListings, category, q, brand, model, province, district, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller, sort, onlyFavs, favs]);
 
   const reset = () => {
-    setCat("Tümü");
-    setCity("Tüm şehirler");
+    setCategory("Tümü");
     setQ("");
+    setBrand("");
+    setModel("");
+    setProvince("");
+    setDistrict("");
+    setPriceMin("");
+    setPriceMax("");
+    setYearMin("");
+    setYearMax("");
+    setKmMin("");
+    setKmMax("");
+    setFuel("");
+    setGear("");
+    setSeller("");
     setSort("default");
+    setOnlyFavs(false);
   };
-
-  const toggleFav = (id: string) =>
-    setFavs((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   const goToListings = () =>
     document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <>
-      {/* ── Hızlı İlan Ver Modal ── */}
       <QuickListingModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -241,22 +335,19 @@ export default function HomeClient({
           <a className="logo" href="/">
             <span className="logo-mark">M</span>
             <span>
-              MOTOMOT<span style={{color:"#d23a2f"}}>OTO</span>
+              MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span>
               <small>ARAÇ PAZARYERİ</small>
             </span>
           </a>
           <nav>
-            <a className="active" href="#ilanlar">Araç bul</a>
+            <a className="active" href="#ilanlar">Vitrin</a>
+            <a href="#arama">Gelişmiş arama</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
           </nav>
           <div className="nav-actions">
             <a href="/giris" className="login">Giriş yap</a>
-            <button
-              type="button"
-              className="sell"
-              onClick={() => setModalOpen(true)}
-            >
+            <button type="button" className="sell" onClick={() => setModalOpen(true)}>
               <Plus size={17} /> Ücretsiz ilan ver
             </button>
           </div>
@@ -271,8 +362,9 @@ export default function HomeClient({
           </button>
         </div>
         {menu && (
-        <div className="mobile-panel" onClick={() => setMenu(false)}>
-            <a href="#ilanlar">Araç bul</a>
+          <div className="mobile-panel" onClick={() => setMenu(false)}>
+            <a href="#ilanlar">Vitrin</a>
+            <a href="#arama">Gelişmiş arama</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
             <a href="/giris">Giriş yap</a>
@@ -292,29 +384,22 @@ export default function HomeClient({
         <section className="hero">
           <div className="hero-bg" />
           <div className="wrap hero-split">
-
-            {/* Sol — metin */}
             <div className="hero-content">
               <div className="eyebrow">
                 <span />
-                ARAÇ İLAN PLATFORMU
+                VİTRİN · ARAÇ İLAN PLATFORMU
               </div>
               <h1>
-                Doğru araç,
+                Araçlara
                 <br />
-                <em>doğru yerde.</em>
+                <em>doyasıya bakın.</em>
               </h1>
               <p>
-                Bireysel ve kurumsal satıcıların araç ilanlarını tek yerde
-                inceleyin. Marka, model ve şehre göre filtreleyin, ücretsiz ilan
-                verin.
+                Fotoğraf odaklı vitrinde araçları keşfedin. Marka, model, fiyat,
+                yıl, kilometre ve konuma göre saniyeler içinde daraltın.
               </p>
               <div className="hero-actions">
-                <button
-                  type="button"
-                  className="hero-ilan-btn"
-                  onClick={() => setModalOpen(true)}
-                >
+                <button type="button" className="hero-ilan-btn" onClick={() => setModalOpen(true)}>
                   <Plus size={18} />
                   Hızlı İlan Ver
                 </button>
@@ -325,70 +410,244 @@ export default function HomeClient({
               </div>
               <div className="hero-note">
                 <Search size={16} />
-                Marka, model ve şehre göre anında filtreleyin
+                Gelişmiş filtrelerle size uygun aracı bulun
               </div>
             </div>
 
-            {/* Sağ — dönen vitrin */}
             <HeroVitrin listings={liveListings} />
-
           </div>
         </section>
 
-        {/* ── Arama Paneli ── */}
-        <div className="wrap search-wrap">
-          <div className="search-panel">
-            <div className="search-tabs">
-              <span className="selected">
-                <i className="tab-dot" />
-                Araç ara
-              </span>
+        {/* ── Gelişmiş Arama Paneli ── */}
+        <section className="wrap search-wrap" id="arama">
+          <div className="vsearch-panel">
+            <div className="vsearch-top">
+              <div className="vsearch-cats" role="group" aria-label="Araç türü">
+                {["Tümü", ...CATEGORY_OPTIONS].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={`vsearch-chip${category === c ? " active" : ""}`}
+                    aria-pressed={category === c}
+                    onClick={() => setCategory(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={`vsearch-toggle${showAdvanced ? " open" : ""}`}
+                aria-expanded={showAdvanced}
+                onClick={() => setShowAdvanced((v) => !v)}
+              >
+                <SlidersHorizontal size={15} />
+                Gelişmiş filtreler
+                {activeFilterCount > 0 && <span className="vsearch-count">{activeFilterCount}</span>}
+                <ChevronDown size={15} className="vsearch-chevron" />
+              </button>
             </div>
-            <div className="search-fields">
-              <label className="field">
-                <span>KATEGORİ</span>
-                <select value={cat} onChange={(e) => setCat(e.target.value)}>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+
+            <div className="vsearch-main">
+              <label className="vsearch-field grow">
+                <span>MARKA / MODEL / KELİME</span>
+                <div className="vsearch-input-icon">
+                  <Search size={15} />
+                  <input
+                    placeholder="Örn. BMW 520i, 2023, otomatik"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                  />
+                </div>
+              </label>
+
+              <label className="vsearch-field">
+                <span>MARKA</span>
+                <select
+                  value={brand}
+                  onChange={(e) => {
+                    setBrand(e.target.value);
+                    setModel("");
+                  }}
+                >
+                  <option value="">Tüm markalar</option>
+                  {brandOptions.map((b) => (
+                    <option key={b} value={b}>{b}</option>
                   ))}
                 </select>
               </label>
-              <label className="field">
-                <span>MARKA / MODEL / YIL</span>
-                <input
-                  placeholder="Örn. BMW 520i, 2023"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                />
-              </label>
-              <label className="field">
-                <span>ŞEHİR</span>
-                <select value={city} onChange={(e) => setCity(e.target.value)}>
-                  <option value="Tüm şehirler">Tüm şehirler</option>
-                  {cities.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+
+              <label className="vsearch-field">
+                <span>MODEL</span>
+                <select
+                  value={model}
+                  disabled={!brand}
+                  onChange={(e) => setModel(e.target.value)}
+                >
+                  <option value="">{brand ? "Tüm modeller" : "Önce marka seçin"}</option>
+                  {modelOptions.map((m) => (
+                    <option key={m} value={m}>{m}</option>
                   ))}
                 </select>
               </label>
-              <button type="button" className="search-btn" onClick={goToListings}>
+
+              <label className="vsearch-field">
+                <span>İL</span>
+                <select value={province} onChange={(e) => setProvince(e.target.value)}>
+                  <option value="">Tüm iller</option>
+                  {provinceOptions.map((p) => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="vsearch-field vsearch-range">
+                <span>FİYAT (₺)</span>
+                <div>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    placeholder="Min"
+                    value={priceMin}
+                    onChange={(e) => setPriceMin(e.target.value)}
+                    aria-label="Minimum fiyat"
+                  />
+                  <i>—</i>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    placeholder="Maks"
+                    value={priceMax}
+                    onChange={(e) => setPriceMax(e.target.value)}
+                    aria-label="Maksimum fiyat"
+                  />
+                </div>
+              </div>
+
+              <button type="button" className="search-btn vsearch-submit" onClick={goToListings}>
                 <Search size={18} /> İlanları gör
               </button>
             </div>
-            <div className="search-bottom">
-              {/* aria-live: yeni ilan eklenince sayaç anında güncellenir */}
+
+            {showAdvanced && (
+              <div className="vsearch-adv">
+                <label className="vsearch-field">
+                  <span>İLÇE</span>
+                  <input
+                    placeholder="Örn. Çankaya"
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                  />
+                </label>
+
+                <div className="vsearch-field vsearch-range">
+                  <span>MODEL YILI</span>
+                  <div>
+                    <input
+                      type="number"
+                      min={1960}
+                      max={2030}
+                      placeholder="Min"
+                      value={yearMin}
+                      onChange={(e) => setYearMin(e.target.value)}
+                      aria-label="Minimum model yılı"
+                    />
+                    <i>—</i>
+                    <input
+                      type="number"
+                      min={1960}
+                      max={2030}
+                      placeholder="Maks"
+                      value={yearMax}
+                      onChange={(e) => setYearMax(e.target.value)}
+                      aria-label="Maksimum model yılı"
+                    />
+                  </div>
+                </div>
+
+                <div className="vsearch-field vsearch-range">
+                  <span>KİLOMETRE</span>
+                  <div>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="Min"
+                      value={kmMin}
+                      onChange={(e) => setKmMin(e.target.value)}
+                      aria-label="Minimum kilometre"
+                    />
+                    <i>—</i>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="Maks"
+                      value={kmMax}
+                      onChange={(e) => setKmMax(e.target.value)}
+                      aria-label="Maksimum kilometre"
+                    />
+                  </div>
+                </div>
+
+                <label className="vsearch-field">
+                  <span>YAKIT</span>
+                  <select value={fuel} onChange={(e) => setFuel(e.target.value)}>
+                    <option value="">Tümü</option>
+                    {fuelOptions.map((f) => (
+                      <option key={f} value={f}>{f}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="vsearch-field">
+                  <span>VİTES</span>
+                  <select value={gear} onChange={(e) => setGear(e.target.value)}>
+                    <option value="">Tümü</option>
+                    {gearOptions.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="vsearch-field">
+                  <span>SATICI</span>
+                  <select value={seller} onChange={(e) => setSeller(e.target.value)}>
+                    <option value="">Tümü</option>
+                    <option value="Bireysel">Bireysel</option>
+                    <option value="Galeri">Galeri</option>
+                  </select>
+                </label>
+
+                <div className="vsearch-adv-info">
+                  <span><Gauge size={14} /> Km aralığı,</span>
+                  <span><Calendar size={14} /> yıl aralığı,</span>
+                  <span><MapPin size={14} /> il ve ilçe birlikte çalışır.</span>
+                </div>
+              </div>
+            )}
+
+            <div className="vsearch-bottom">
               <span aria-live="polite" aria-atomic="true">
-                <b>{liveListings.length}</b> aktif ilan
+                <b>{list.length}</b> ilan eşleşiyor
+                {activeFilterCount > 0 && ` · ${activeFilterCount} filtre etkin`}
               </span>
-              <button
-                type="button"
-                className="search-quick-ilan"
-                onClick={() => setModalOpen(true)}
-              >
-                <Plus size={13} /> Hızlı İlan Ver
-              </button>
+              <div className="vsearch-bottom-actions">
+                <button
+                  type="button"
+                  className="vsearch-reset"
+                  onClick={reset}
+                  disabled={activeFilterCount === 0 && !onlyFavs}
+                >
+                  <RotateCcw size={13} /> Filtreleri temizle
+                </button>
+                <button type="button" className="search-quick-ilan" onClick={() => setModalOpen(true)}>
+                  <Plus size={13} /> Hızlı İlan Ver
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* ── Güven şeridi ── */}
         <section className="wrap trust-row">
@@ -400,10 +659,10 @@ export default function HomeClient({
             </div>
           </div>
           <div>
-            <span className="trust-icon"><Search /></span>
+            <span className="trust-icon"><SlidersHorizontal /></span>
             <div>
-              <b>Hızlı arama</b>
-              <small>Kategori, marka, model ve şehre göre filtreleme</small>
+              <b>Gelişmiş arama</b>
+              <small>Marka, model, fiyat, yıl, km, il ve ilçe filtresi</small>
             </div>
           </div>
           <div>
@@ -417,32 +676,41 @@ export default function HomeClient({
             <span className="trust-icon"><Heart /></span>
             <div>
               <b>Favoriler</b>
-              <small>Beğendiğiniz ilanları işaretleyin</small>
+              <small>Beğendiğiniz ilanları işaretleyin, sonra dönün</small>
             </div>
           </div>
         </section>
 
-        {/* ── İlanlar ── */}
-        <section className="wrap listings" id="ilanlar">
+        {/* ── Vitrin ── */}
+        <section className="wrap listings vit-section" id="ilanlar">
           <div className="section-head">
             <div>
               <div className="eyebrow dark">
                 <span />
-                İLANLAR
+                VİTRİN
               </div>
               <h2>
-                Güncel <em>araç ilanları</em>
+                Göz atmaya <em>değer araçlar</em>
               </h2>
-              <p>Bireysel ve kurumsal satıcıların ilanları</p>
+              <p>Fotoğrafa tıklayın, tüm detaylara geçin.</p>
             </div>
           </div>
 
-          <div className="listing-tools">
-            {/* Canlı sayaç */}
+          <div className="listing-tools vit-tools">
             <span aria-live="polite" aria-atomic="true">
               {list.length} ilan gösteriliyor
             </span>
-            <div>
+            <div className="vit-tools-right">
+              <button
+                type="button"
+                className={`fav-toggle${onlyFavs ? " active" : ""}`}
+                aria-pressed={onlyFavs}
+                onClick={() => setOnlyFavs((v) => !v)}
+              >
+                <Heart size={15} fill={onlyFavs ? "currentColor" : "none"} />
+                Favorilerim
+                {favs.length > 0 && <b>{favs.length}</b>}
+              </button>
               <select
                 className="currency"
                 value={sort}
@@ -450,47 +718,59 @@ export default function HomeClient({
                 aria-label="Sıralama"
               >
                 <option value="default">Sıralama: Öne çıkanlar</option>
+                <option value="newest">En yeni ilanlar</option>
                 <option value="price_asc">Fiyat: En düşük</option>
                 <option value="price_desc">Fiyat: En yüksek</option>
                 <option value="year_desc">Model yılı: En yeni</option>
+                <option value="year_asc">Model yılı: En eski</option>
+                <option value="km_asc">Kilometre: En düşük</option>
               </select>
-              <button type="button" className="filter" onClick={reset}>
-                Filtreleri temizle
-              </button>
             </div>
           </div>
 
           {list.length === 0 ? (
-            <div className="empty">
-              {liveListings.length === 0
-                ? "Henüz yayında ilan yok. "
-                : "Bu kriterlere uygun ilan bulunamadı. "}
-              <button
-                type="button"
-                onClick={() => setModalOpen(true)}
-                style={{ color: "var(--red)", fontWeight: 700, background: "none", border: 0, cursor: "pointer", fontSize: "inherit" }}
-              >
-                Ücretsiz ilan ver →
-              </button>
+            <div className="vit-empty">
+              <div className="vit-empty-icon">🚘</div>
+              <b>
+                {liveListings.length === 0
+                  ? "Henüz yayında ilan yok."
+                  : onlyFavs && favs.length === 0
+                  ? "Henüz favori ilanınız yok."
+                  : "Bu filtrelere uygun ilan bulunamadı."}
+              </b>
+              <p>
+                {liveListings.length === 0
+                  ? "İlk ilanı siz verin, vitrinde yerinizi alın."
+                  : "Filtreleri değiştirin ya da temizleyin."}
+              </p>
+              <div className="vit-empty-actions">
+                {liveListings.length > 0 && (
+                  <button type="button" className="vit-empty-clear" onClick={reset}>
+                    <RotateCcw size={14} /> Filtreleri temizle
+                  </button>
+                )}
+                <button type="button" className="hero-ilan-btn" onClick={() => setModalOpen(true)}>
+                  <Plus size={16} /> Ücretsiz ilan ver
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="car-grid">
-              {list.map((i) => {
+            <div className="vit-grid">
+              {list.map((i, idx) => {
                 const saved = favs.includes(i.id);
-                /* Kart etiketi: öne çıkan > onaylı kurumsal > yeni (boşsa hiç göstermez) */
-                const tag = i.isFeatured
-                  ? "VİTRİN"
+                const st = statusLabel(i);
+                const statusClass = i.isFeatured
+                  ? "feat"
                   : i.isCorporateVerified
-                  ? "ONAYLI GALERİ"
-                  : null;
-
+                  ? "corp"
+                  : "live";
+                const loc = parseCity(i.city);
                 return (
-                  <article key={i.id} className="car-card">
-                    <div className="car-image">
+                  <article key={i.id} className={`vit-card vit-ratio-${idx % 5}`}>
+                    <div className="vit-media">
                       <a
                         href={`/ilan/${i.id}`}
-                        style={{ display: "block", height: "100%" }}
-                        aria-label={`${i.brand} ${i.model} ilanını aç`}
+                        aria-label={`${i.year} ${i.brand} ${i.model} ilanını aç`}
                       >
                         <img
                           src={i.image || "/placeholder-car.svg"}
@@ -498,55 +778,56 @@ export default function HomeClient({
                           loading="lazy"
                         />
                       </a>
-                      {tag && <span className="car-tag">{tag}</span>}
+                      <span className={`vit-status ${statusClass}`}>
+                        <i /> {st}
+                      </span>
                       <button
                         type="button"
                         className={saved ? "fav saved" : "fav"}
                         aria-label={saved ? "Favorilerden çıkar" : "Favorilere ekle"}
-                        onClick={() => toggleFav(i.id)}
+                        aria-pressed={saved}
+                        onClick={() => toggle(i.id)}
                       >
                         <Heart size={18} fill={saved ? "currentColor" : "none"} />
                       </button>
+                      <a className="vit-hover" href={`/ilan/${i.id}`}>
+                        İlanı incele <ArrowRight size={14} />
+                      </a>
                     </div>
 
-                    <div className="car-info">
-                      <div className="car-brand">
-                        {i.category} · {i.city || "Türkiye"}
+                    <div className="vit-body">
+                      <div className="vit-meta">
+                        <span>{i.category}</span>
+                        <span>
+                          <MapPin size={12} />
+                          {loc.district ? `${loc.province}, ${loc.district}` : i.city || "Türkiye"}
+                        </span>
                       </div>
+
                       <h3>
                         <a href={`/ilan/${i.id}`}>
                           {i.brand} {i.model}
                         </a>
                       </h3>
-                      <div className="specs">
+
+                      <div className="vit-specs">
                         <span><Calendar size={14} /> {i.year}</span>
                         <span><Gauge size={14} /> {i.km} {i.unit}</span>
-                      </div>
-                      <div className="specs second">
-                        <span><Fuel size={14} /> {i.fuel || "-"}</span>
-                        <span><Cog size={14} /> {i.gear || "-"}</span>
+                        {i.fuel && <span><Fuel size={14} /> {i.fuel}</span>}
+                        {i.gear && <span><Cog size={14} /> {i.gear}</span>}
                       </div>
 
-                      {/* Kurumsal satıcı bilgisi + rozet */}
-                      {i.orgName && (
-                        <div className="car-org">
-                          {i.isCorporateVerified && (
-                            <BadgeCheck size={13} className="corp-verified-icon" />
-                          )}
-                          <span>{i.orgName}</span>
+                      <div className="vit-foot">
+                        <b>{formatPrice(i.price, i.currency)}</b>
+                        <span className="vit-date">{formatDate(i.createdAt)}</span>
+                      </div>
+
+                      {(i.sellerType === "Galeri" || i.orgName) && (
+                        <div className="vit-seller">
+                          {i.isCorporateVerified && <BadgeCheck size={13} className="corp-verified-icon" />}
+                          <span>{i.orgName || "Galeri"} · {i.sellerType}</span>
                         </div>
                       )}
-
-                      <div className="car-foot">
-                        <b>{Number(i.price || 0).toLocaleString("tr-TR")} ₺</b>
-                        <span>
-                          {i.isCorporateVerified
-                            ? "Kurumsal"
-                            : i.orgName
-                            ? "Galeri"
-                            : "Bireysel"}
-                        </span>
-                      </div>
                     </div>
                   </article>
                 );
@@ -590,7 +871,7 @@ export default function HomeClient({
             <a className="logo light" href="/">
               <span className="logo-mark">M</span>
               <span>
-                MOTOMOT<span style={{color:"#f0786d"}}>OTO</span>
+                MOTOMOT<span style={{ color: "#f0786d" }}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
             </a>
@@ -598,7 +879,8 @@ export default function HomeClient({
           </div>
           <div>
             <b>Keşfet</b>
-            <a href="#ilanlar">Araç bul</a>
+            <a href="#ilanlar">Vitrin</a>
+            <a href="#arama">Gelişmiş arama</a>
             <button
               type="button"
               onClick={() => setModalOpen(true)}

@@ -1,7 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createClient } from "@supabase/supabase-js";
+import {
+  BadgeCheck,
+  Building2,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Cog,
+  ExternalLink,
+  Fuel,
+  Gauge,
+  Heart,
+  MapPin,
+  Maximize2,
+  MessageSquare,
+  Phone,
+  ShieldCheck,
+  Tag,
+  User,
+  X,
+} from "lucide-react";
+import { useFavorites } from "@/lib/favorites";
+import {
+  buildVehicleSummary,
+  formatDate,
+  formatPrice,
+  parseCity,
+  type SimilarListing,
+} from "@/lib/listings";
 
 export interface FullListingDetail {
   id: string;
@@ -16,8 +45,8 @@ export interface FullListingDetail {
   currency: string;
   city: string;
   created_at: string;
-  profiles: null;
-  organizations: null;
+  organization_id?: string | null;
+  status?: string;
   listing_media: {
     id: string;
     storage_key: string;
@@ -26,27 +55,26 @@ export interface FullListingDetail {
   }[];
 }
 
+export type SellerInfo = {
+  type: "Bireysel" | "Galeri";
+  name: string;
+  verified: boolean;
+};
+
 type Props = {
   listing: FullListingDetail;
   media: { id: string; url: string }[];
+  seller: SellerInfo;
+  similar: SimilarListing[];
 };
 
-const box = {
-  background: "#fff",
-  border: "1px solid var(--line)",
-  borderRadius: 12,
-  padding: 24,
-} as const;
+export default function ListingDetailClient({ listing, media, seller, similar }: Props) {
+  const { favs, toggle } = useFavorites();
+  const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
 
-const cell = {
-  padding: 12,
-  background: "var(--bg)",
-  border: "1px solid var(--line)",
-  borderRadius: 10,
-} as const;
-
-export default function ListingDetailClient({ listing, media }: Props) {
   const [active, setActive] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
+
   const [showPhone, setShowPhone] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoaded, setPhoneLoaded] = useState(false);
@@ -56,9 +84,41 @@ export default function ListingDetailClient({ listing, media }: Props) {
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
   const title = `${listing.year} ${listing.brand} ${listing.model}`;
+  const loc = parseCity(listing.city);
+  const saved = favs.includes(listing.id);
+  const statusText = (listing.status || "active") === "active" ? "Yayında" : listing.status || "Yayında";
+
+  const next = useCallback(
+    () => setActive((i) => (i + 1) % images.length),
+    [images.length]
+  );
+  const prev = useCallback(
+    () => setActive((i) => (i - 1 + images.length) % images.length),
+    [images.length]
+  );
+
+  /* Işık kutusu: klavye ile gezinme, Escape ile kapatma, arka plan kaydırma kilidi */
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightbox, next, prev]);
 
   const togglePhone = async () => {
-    if (showPhone) { setShowPhone(false); return; }
+    if (showPhone) {
+      setShowPhone(false);
+      return;
+    }
     setShowPhone(true);
     if (phoneLoaded) return;
     setPhoneLoading(true);
@@ -68,107 +128,334 @@ export default function ListingDetailClient({ listing, media }: Props) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
     );
     const { data: sess } = await supabase.auth.getSession();
-    if (!sess.session) { setNeedLogin(true); setPhoneLoading(false); return; }
+    if (!sess.session) {
+      setNeedLogin(true);
+      setPhoneLoading(false);
+      return;
+    }
     const { data } = await supabase.rpc("get_listing_phone", { p_listing_id: listing.id });
     setPhone((data as string | null) ?? null);
     setPhoneLoaded(true);
     setPhoneLoading(false);
   };
 
-  const specs: [string, string][] = [
-    ["Marka", listing.brand],
-    ["Model", listing.model],
-    ["Model yılı", String(listing.year)],
-    [isHours ? "Çalışma saati" : "Kilometre", `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}`],
-    ["Yakıt", listing.fuel_type],
-    ["Vites", listing.transmission],
+  const specs: { label: string; value: string; icon?: ReactNode }[] = [
+    { label: "Marka", value: listing.brand },
+    { label: "Model", value: listing.model },
+    { label: "Model yılı", value: String(listing.year), icon: <Calendar size={14} /> },
+    {
+      label: isHours ? "Çalışma saati" : "Kilometre",
+      value: `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}`,
+      icon: <Gauge size={14} />,
+    },
+    { label: "Yakıt", value: listing.fuel_type || "-", icon: <Fuel size={14} /> },
+    { label: "Vites", value: listing.transmission || "-", icon: <Cog size={14} /> },
+    { label: "Kategori", value: listing.category, icon: <Tag size={14} /> },
+    { label: "Konum", value: listing.city || "Türkiye", icon: <MapPin size={14} /> },
+    { label: "İlan tarihi", value: formatDate(listing.created_at), icon: <Clock size={14} /> },
+    { label: "İlan durumu", value: statusText, icon: <ShieldCheck size={14} /> },
   ];
+
+  const summary = buildVehicleSummary({
+    year: listing.year,
+    brand: listing.brand,
+    model: listing.model,
+    km: Number(listing.mileage).toLocaleString("tr-TR"),
+    unit,
+    fuel: listing.fuel_type,
+    gear: listing.transmission,
+    city: listing.city,
+    category: listing.category,
+  });
+
+  const mapQuery = encodeURIComponent(
+    [loc.province, loc.district, "Türkiye"].filter(Boolean).join(", ")
+  );
 
   return (
     <>
-    <main className="wrap" style={{ padding: "28px 0 64px", color: "var(--ink)" }}>
-      <nav aria-label="Konum" style={{ fontSize: 13, color: "var(--muted)", marginBottom: 18 }}>
-        <a href="/" style={{ color: "var(--blue)", fontWeight: 600 }}>Ana sayfa</a>{" "}
-        / {listing.category} / {listing.brand} / {listing.model}
-      </nav>
+      <main className="vd-page">
+        <div className="vd-top">
+          <div className="wrap vd-top-inner">
+            <nav aria-label="Konum" className="vd-crumb">
+              <a href="/">Ana sayfa</a>
+              <span>/</span>
+              <a href="/#ilanlar">{listing.category}</a>
+              <span>/</span>
+              <span>{listing.brand} {listing.model}</span>
+            </nav>
+            <a href="/#ilanlar" className="vd-back">
+              <ChevronLeft size={15} /> Tüm ilanlar
+            </a>
+          </div>
+        </div>
 
-      <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ position: "relative", aspectRatio: "16 / 10", background: "#edf1f5", borderRadius: 12, overflow: "hidden", border: "1px solid var(--line)" }}>
-            {media[active] ? (
-              <img src={media[active].url} alt={title} fetchPriority="high" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            ) : (
-              <img src="/placeholder-car.svg" alt={title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            )}
-            {media.length > 1 && (
-              <span style={{ position: "absolute", right: 12, bottom: 12, background: "rgba(20,44,75,0.85)", color: "#fff", padding: "4px 10px", borderRadius: 8, fontSize: 12 }}>
-                {active + 1} / {media.length}
-              </span>
-            )}
+        <div className="wrap vd-layout">
+          {/* ── Sol: galeri + bilgiler ── */}
+          <div className="vd-left">
+            <section className="vd-gallery" aria-label="Fotoğraf galerisi">
+              <div className="vd-main-photo">
+                <button
+                  type="button"
+                  className="vd-photo-btn"
+                  onClick={() => setLightbox(true)}
+                  aria-label="Fotoğrafı büyüt"
+                >
+                  <img
+                    src={images[active].url}
+                    alt={`${title} fotoğraf ${active + 1}`}
+                    fetchPriority="high"
+                  />
+                </button>
+
+                {images.length > 1 && (
+                  <>
+                    <button type="button" className="vd-nav prev" onClick={prev} aria-label="Önceki fotoğraf">
+                      <ChevronLeft size={22} />
+                    </button>
+                    <button type="button" className="vd-nav next" onClick={next} aria-label="Sonraki fotoğraf">
+                      <ChevronRight size={22} />
+                    </button>
+                    <span className="vd-counter">{active + 1} / {images.length}</span>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  className="vd-expand"
+                  onClick={() => setLightbox(true)}
+                  aria-label="Tam ekran"
+                >
+                  <Maximize2 size={16} />
+                </button>
+
+                <span className="vd-photo-status"><i /> {statusText}</span>
+              </div>
+
+              {images.length > 1 && (
+                <div className="vd-thumbs">
+                  {images.map((m, i) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`vd-thumb${i === active ? " active" : ""}`}
+                      aria-label={`Fotoğraf ${i + 1}`}
+                      aria-current={i === active}
+                      onClick={() => setActive(i)}
+                    >
+                      <img src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="vd-box">
+              <h2>Teknik özellikler</h2>
+              <div className="vd-spec-grid">
+                {specs.map((s) => (
+                  <div key={s.label} className="vd-spec">
+                    <span>{s.icon}{s.label}</span>
+                    <strong>{s.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="vd-box">
+              <h2>Araç açıklaması</h2>
+              <p className="vd-desc">{summary}</p>
+              <p className="vd-desc-note">
+                Satıcı bu ilan için ayrıca açıklama eklemedi. Araç hakkında daha fazla bilgi için
+                satıcıyla iletişime geçin.
+              </p>
+            </section>
+
+            <section className="vd-box vd-loc">
+              <h2>Konum bilgisi</h2>
+              <div className="vd-loc-row">
+                <span className="vd-loc-icon"><MapPin size={18} /></span>
+                <div>
+                  <strong>{loc.district ? `${loc.province}, ${loc.district}` : listing.city || "Türkiye"}</strong>
+                  <span>İlan sahibinin belirttiği konum</span>
+                </div>
+                <a
+                  className="vd-map-link"
+                  href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Haritada gör <ExternalLink size={13} />
+                </a>
+              </div>
+            </section>
           </div>
 
-          {media.length > 1 && (
-            <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 6 }}>
-              {media.map((m, i) => (
-                <button key={m.id} type="button" aria-label={`Fotoğraf ${i + 1}`} onClick={() => setActive(i)}
-                  style={{ width: 96, height: 64, flexShrink: 0, padding: 0, borderRadius: 8, overflow: "hidden", cursor: "pointer", background: "#fff", border: i === active ? "2px solid var(--red)" : "2px solid var(--line)", opacity: i === active ? 1 : 0.7 }}>
-                  <img src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                </button>
-              ))}
-            </div>
-          )}
+          {/* ── Sağ: fiyat, satıcı, iletişim ── */}
+          <aside className="vd-side">
+            <div className="vd-side-card">
+              <div className="vd-chips">
+                <span>{listing.category}</span>
+                <span><MapPin size={12} /> {listing.city || "Türkiye"}</span>
+              </div>
 
-          <section style={box}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 14px", color: "var(--navy)" }}>Araç bilgileri</h2>
-            <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
-              {specs.map(([label, value]) => (
-                <div key={label} style={cell}>
-                  <span style={{ display: "block", fontSize: 12, color: "var(--muted)" }}>{label}</span>
-                  <strong style={{ color: "var(--navy)" }}>{value}</strong>
+              <h1>{title}</h1>
+              <div className="vd-price">{formatPrice(listing.price, listing.currency)}</div>
+
+              <div className="vd-quick">
+                <span><Calendar size={14} /> {listing.year}</span>
+                <span><Gauge size={14} /> {Number(listing.mileage).toLocaleString("tr-TR")} {unit}</span>
+                <span><Fuel size={14} /> {listing.fuel_type || "-"}</span>
+                <span><Cog size={14} /> {listing.transmission || "-"}</span>
+              </div>
+
+              <div className="vd-side-actions">
+                <button
+                  type="button"
+                  className={saved ? "vd-fav saved" : "vd-fav"}
+                  aria-pressed={saved}
+                  onClick={() => toggle(listing.id)}
+                >
+                  <Heart size={17} fill={saved ? "currentColor" : "none"} />
+                  {saved ? "Favorilerde" : "Favorilere ekle"}
+                </button>
+                <span className="vd-date"><Clock size={13} /> {formatDate(listing.created_at)}</span>
+              </div>
+
+              <div className="vd-seller">
+                <span className="vd-seller-avatar">
+                  {seller.type === "Galeri" ? <Building2 size={20} /> : <User size={20} />}
+                </span>
+                <div>
+                  <small>Satıcı bilgileri · {seller.type}</small>
+                  <strong>{seller.name}</strong>
+                  {seller.verified ? (
+                    <span className="vd-verified"><BadgeCheck size={13} /> Onaylı galeri</span>
+                  ) : (
+                    <span className="vd-seller-note">
+                      {seller.type === "Galeri" ? "Kurumsal satıcı" : "Bireysel satıcı"}
+                    </span>
+                  )}
                 </div>
+              </div>
+
+              <button type="button" className="vd-btn primary" onClick={togglePhone}>
+                <Phone size={17} />
+                {showPhone
+                  ? phoneLoading
+                    ? "Yükleniyor..."
+                    : needLogin
+                    ? "Telefonu görmek için giriş yapın"
+                    : phone || "Telefon bilgisi belirtilmemiş"
+                  : "Satıcı telefonunu göster"}
+              </button>
+              {showPhone && needLogin && (
+                <a href="/giris" className="vd-login-link">Giriş yap →</a>
+              )}
+
+              <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
+                <MessageSquare size={17} /> Mesaj gönder
+              </a>
+
+              <a href="/guvenli-alisveris" className="vd-safe">
+                <ShieldCheck size={14} /> Güvenli alışveriş ipuçları
+              </a>
+            </div>
+          </aside>
+        </div>
+
+        {/* ── Benzer ilanlar ── */}
+        {similar.length > 0 && (
+          <section className="wrap vd-similar">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow dark"><span />BENZER İLANLAR</div>
+                <h2>Bunlar da <em>ilginizi çekebilir</em></h2>
+              </div>
+            </div>
+            <div className="vd-sim-grid">
+              {similar.map((s) => (
+                <a key={s.id} className="vd-sim-card" href={`/ilan/${s.id}`}>
+                  <div className="vd-sim-media">
+                    <img src={s.image} alt={`${s.year} ${s.brand} ${s.model}`} loading="lazy" />
+                  </div>
+                  <div className="vd-sim-body">
+                    <h3>{s.brand} {s.model}</h3>
+                    <div className="vd-sim-meta">
+                      <span>{s.year}</span>
+                      <span>{s.km} {s.unit}</span>
+                      <span>{s.city || "Türkiye"}</span>
+                    </div>
+                    <b>{formatPrice(s.price, s.currency)}</b>
+                  </div>
+                </a>
               ))}
             </div>
           </section>
+        )}
+      </main>
+
+      <footer style={{ background: "#0e2138", color: "#cdd7e3" }}>
+        <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "22px 0", fontSize: 13 }}>
+          <span>© 2026 Motomototo</span>
+          <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+            <a href="/guvenli-alisveris" style={{ color: "#cdd7e3" }}>Güvenli alışveriş</a>
+            <a href="/kvkk" style={{ color: "#cdd7e3" }}>KVKK ve Gizlilik</a>
+            <a href="mailto:destek@motomototo.com.tr" style={{ color: "#cdd7e3" }}>İletişim</a>
+          </span>
         </div>
+      </footer>
 
-        <aside style={box}>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>{listing.category} · {listing.city}</span>
-          <h1 style={{ fontSize: 26, fontWeight: 800, margin: "4px 0 16px", color: "var(--navy)", letterSpacing: "-0.5px" }}>{title}</h1>
-          <div style={{ fontSize: 30, fontWeight: 800, color: "var(--red)", paddingBottom: 18, borderBottom: "1px solid var(--line)" }}>
-            {Number(listing.price).toLocaleString("tr-TR")} {listing.currency === "EUR" ? "€" : "₺"}
-          </div>
-
-          <div style={{ ...cell, margin: "18px 0 14px" }}>
-            <span style={{ fontSize: 12, color: "var(--muted)" }}>Satıcı</span>
-            <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>Üye</strong>
-          </div>
-
-          <button type="button" onClick={togglePhone}
-            style={{ width: "100%", padding: "14px 16px", borderRadius: 8, background: "var(--red)", color: "#fff", fontWeight: 700, border: "none", cursor: "pointer" }}>
-            {showPhone
-              ? phoneLoading ? "Yükleniyor..."
-                : needLogin ? "Telefonu görmek için giriş yapın"
-                : phone || "Telefon bilgisi belirtilmemiş"
-              : "Satıcı telefonunu göster"}
+      {/* ── Tam ekran fotoğraf görüntüleyici ── */}
+      {lightbox && (
+        <div
+          className="vd-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} fotoğraf görüntüleyici`}
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            type="button"
+            className="vd-lb-close"
+            onClick={() => setLightbox(false)}
+            aria-label="Kapat"
+          >
+            <X size={24} />
           </button>
-          {showPhone && needLogin && (
-            <a href="/giris" style={{ display: "block", textAlign: "center", marginTop: 10, fontSize: 13, color: "var(--blue)", fontWeight: 700 }}>
-              Giriş yap →
-            </a>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              className="vd-lb-nav prev"
+              onClick={(e) => { e.stopPropagation(); prev(); }}
+              aria-label="Önceki fotoğraf"
+            >
+              <ChevronLeft size={30} />
+            </button>
           )}
-        </aside>
-      </div>
-    </main>
-    <footer style={{ background: "#0e2138", color: "#cdd7e3" }}>
-      <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "22px 0", fontSize: 13 }}>
-        <span>© 2026 Motomototo</span>
-        <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-          <a href="/guvenli-alisveris" style={{ color: "#cdd7e3" }}>Güvenli alışveriş</a>
-          <a href="/kvkk" style={{ color: "#cdd7e3" }}>KVKK ve Gizlilik</a>
-          <a href="mailto:destek@motomototo.com.tr" style={{ color: "#cdd7e3" }}>İletişim</a>
-        </span>
-      </div>
-    </footer>
+
+          <img
+            className="vd-lb-img"
+            src={images[active].url}
+            alt={`${title} fotoğraf ${active + 1}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              className="vd-lb-nav next"
+              onClick={(e) => { e.stopPropagation(); next(); }}
+              aria-label="Sonraki fotoğraf"
+            >
+              <ChevronRight size={30} />
+            </button>
+          )}
+
+          <span className="vd-lb-counter">{active + 1} / {images.length}</span>
+        </div>
+      )}
     </>
   );
 }

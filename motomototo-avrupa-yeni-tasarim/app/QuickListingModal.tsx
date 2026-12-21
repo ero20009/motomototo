@@ -13,6 +13,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { PROVINCES, composeCity, type ListingCard } from "@/lib/listings";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -21,28 +22,10 @@ const supabase = createClient(
 
 type SellerType = "bireysel" | "kurumsal";
 
-type NewListing = {
-  id: string;
-  category: string;
-  brand: string;
-  model: string;
-  year: number;
-  km: string;
-  unit: string;
-  fuel: string;
-  gear: string;
-  city: string;
-  price: string;
-  image: string;
-  isFeatured: boolean;
-  isCorporateVerified: boolean;
-  orgName: string | null;
-};
-
 interface Props {
   open: boolean;
   onClose: () => void;
-  onListingAdded: (listing: NewListing) => void;
+  onListingAdded: (listing: ListingCard) => void;
 }
 
 const FUELS = ["Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"];
@@ -69,7 +52,8 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const [fuel, setFuel] = useState("Benzin");
   const [gear, setGear] = useState("Otomatik");
   const [price, setPrice] = useState("");
-  const [city, setCity] = useState("");
+  const [province, setProvince] = useState("");
+  const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
 
   const [loading, setLoading] = useState(false);
@@ -98,7 +82,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
 
   const reset = () => {
     setBrand(""); setModel(""); setYear(new Date().getFullYear());
-    setMileage(""); setPrice(""); setCity(""); setFiles([]);
+    setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
     setFuel("Benzin"); setGear("Otomatik"); setCategory("Otomobil");
     setSellerType("bireysel"); setError(null); setStatus(""); setDone(false);
   };
@@ -129,8 +113,13 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!province.trim()) {
+      setError("Lütfen il seçin.");
+      return;
+    }
     setLoading(true);
     setError(null);
+    const cityValue = composeCity(province, district);
 
     try {
       const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -177,7 +166,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
           transmission: gear,
           price: Number(price),
           currency: "TRY",
-          city: city.trim(),
+          city: cityValue,
           status: "active",
         }])
         .select("id")
@@ -213,22 +202,27 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
       }
 
       /* State güncellemesi — sayfa yenilenmez */
-      const newListing: NewListing = {
+      const newListing: ListingCard = {
         id: String(inserted.id),
         category,
         brand: brand.trim(),
         model: model.trim(),
         year: Number(year),
         km: (Number(mileage) || 0).toLocaleString("tr-TR"),
+        mileage: Number(mileage) || 0,
         unit: category === "Tarım traktörü" ? "saat" : "km",
         fuel,
         gear,
-        city: city.trim(),
+        city: cityValue,
         price: String(Number(price)),
+        currency: "TRY",
         image: coverImage,
+        createdAt: new Date().toISOString(),
+        status: "active",
         isFeatured: false,
         isCorporateVerified,
         orgName,
+        sellerType: orgId ? "Galeri" : "Bireysel",
       };
 
       onListingAdded(newListing);
@@ -405,13 +399,29 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
             </label>
 
             <label className="qlm-field">
-              <span><MapPin size={12} /> ŞEHİR *</span>
+              <span><MapPin size={12} /> İL *</span>
+              <div className="qlm-select-wrap">
+                <select
+                  required
+                  value={province}
+                  onChange={(e) => setProvince(e.target.value)}
+                >
+                  <option value="">İl seçin</option>
+                  {PROVINCES.map((p) => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+
+            <label className="qlm-field">
+              <span>İLÇE</span>
               <input
                 type="text"
-                required
-                placeholder="İstanbul, Ankara…"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
+                placeholder="Örn. Çankaya"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
               />
             </label>
           </div>
