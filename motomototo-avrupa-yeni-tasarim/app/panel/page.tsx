@@ -138,6 +138,9 @@ export default function PanelPage() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteMsg, setDeleteMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
   const { favs, toggle } = useFavorites();
 
   const loadCovers = useCallback(async (ids: string[]) => {
@@ -288,6 +291,44 @@ export default function PanelPage() {
       cancelled = true;
     };
   }, [favs, userId, loadCovers]);
+
+  const handleDeleteListing = useCallback(
+    async (l: ListingRow) => {
+      if (!userId || deletingId) return;
+      const ok = window.confirm(
+        `"${listingTitle(l)}" ilanı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.`
+      );
+      if (!ok) return;
+      setDeletingId(l.id);
+      setDeleteMsg(null);
+      try {
+        const { data, error } = await supabase
+          .from("listings")
+          .delete()
+          .eq("id", l.id)
+          .eq("user_id", userId)
+          .select("id");
+        if (error) {
+          setDeleteMsg({ type: "err", text: `İlan silinemedi: ${error.message}` });
+          return;
+        }
+        if (!data || data.length === 0) {
+          setDeleteMsg({
+            type: "err",
+            text: "İlan silinemedi. Supabase'de ilan sahibine silme izni (DELETE policy) tanımlı olmalı.",
+          });
+          return;
+        }
+        setMyListings((prev) => prev.filter((x) => x.id !== l.id));
+        setDeleteMsg({ type: "ok", text: "İlan silindi." });
+      } catch {
+        setDeleteMsg({ type: "err", text: "İlan silinemedi. Lütfen tekrar deneyin." });
+      } finally {
+        setDeletingId(null);
+      }
+    },
+    [userId, deletingId]
+  );
 
   const viewCountOf = useCallback(
     (id: string) => (viewsDbOk ? dbViews[id] || 0 : getLocalViews(id)),
@@ -495,6 +536,12 @@ export default function PanelPage() {
                 <a href="/ilan-ver" className="pn-btn primary"><Plus size={14} /> Yeni ilan ver</a>
               </div>
 
+              {deleteMsg && (
+                <div className={`pn-alert ${deleteMsg.type}`} style={{ marginBottom: 12 }}>
+                  {deleteMsg.text}
+                </div>
+              )}
+
               {myListings.length === 0 ? (
                 <div className="pn-empty">
                   <b>Henüz ilanınız yok.</b>
@@ -524,6 +571,14 @@ export default function PanelPage() {
                         <span className="pn-pill views">
                           <Eye size={12} /> {viewCountOf(l.id)} görüntülenme
                         </span>
+                        <button
+                          type="button"
+                          className="pn-del"
+                          onClick={() => handleDeleteListing(l)}
+                          disabled={deletingId === l.id}
+                        >
+                          <Trash2 size={12} /> {deletingId === l.id ? "Siliniyor..." : "Sil"}
+                        </button>
                       </div>
                     </article>
                   ))}

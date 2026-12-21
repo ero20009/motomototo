@@ -2313,6 +2313,23 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 .pn-pill.off { background: #fdecec; color: #b91c1c; }
 .pn-pill.views { background: #eef3f8; color: #455468; }
+.pn-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #f0cdc9;
+  background: #fff;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.pn-del:hover { background: #fdecec; }
+.pn-del:disabled { opacity: .6; cursor: default; }
 .pn-link { font-size: 12px; font-weight: 800; color: var(--red); text-decoration: none; }
 .pn-link:hover { text-decoration: underline; }
 .pn-btn {
