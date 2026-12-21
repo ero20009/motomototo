@@ -614,6 +614,8 @@ export default function HomeClient({
           <div>
             <b>Yardım</b>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/kvkk">KVKK ve Gizlilik</a>
+            <a href="mailto:destek@motomototo.com.tr">İletişim</a>
             <a href="/giris">Giriş yap</a>
           </div>
         </div>

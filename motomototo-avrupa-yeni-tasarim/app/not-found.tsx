@@ -1,0 +1,89 @@
+import Link from "next/link";
+
+export default function NotFound() {
+  return (
+    <main
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#f6f8fb",
+        padding: "40px 16px",
+        color: "var(--ink, #1d2938)",
+        fontFamily: "var(--font-body, system-ui, sans-serif)",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 520,
+          width: "100%",
+          background: "#fff",
+          border: "1px solid #e6eaf0",
+          borderRadius: 16,
+          padding: "44px 32px",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 14,
+            background: "#d23a2f",
+            color: "#fff",
+            display: "inline-grid",
+            placeItems: "center",
+            fontSize: 28,
+            fontWeight: 800,
+            fontStyle: "italic",
+            marginBottom: 18,
+          }}
+        >
+          M
+        </div>
+        <p style={{ fontSize: 12, letterSpacing: 2, fontWeight: 800, color: "#d23a2f", margin: "0 0 10px" }}>
+          HATA 404
+        </p>
+        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#142c4b", margin: "0 0 10px", letterSpacing: "-0.5px" }}>
+          Sayfa bulunamadı
+        </h1>
+        <p style={{ fontSize: 15, color: "#5f6d7e", lineHeight: 1.7, margin: "0 0 26px" }}>
+          Aradığınız sayfa taşınmış, kaldırılmış veya adres yanlış yazılmış olabilir.
+          Ana sayfadan tüm güncel araç ilanlarına ulaşabilirsiniz.
+        </p>
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+          <Link
+            href="/"
+            style={{
+              padding: "12px 22px",
+              background: "#d23a2f",
+              color: "#fff",
+              borderRadius: 9,
+              fontWeight: 700,
+              fontSize: 14,
+              textDecoration: "none",
+            }}
+          >
+            Ana sayfaya dön
+          </Link>
+          <Link
+            href="/guvenli-alisveris"
+            style={{
+              padding: "12px 22px",
+              background: "#f1f5f9",
+              border: "1px solid #e2e8f0",
+              color: "#455468",
+              borderRadius: 9,
+              fontWeight: 600,
+              fontSize: 14,
+              textDecoration: "none",
+            }}
+          >
+            Güvenli alışveriş
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

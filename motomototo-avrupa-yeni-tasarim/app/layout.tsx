@@ -28,16 +28,6 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: [
-    "satılık araç",
-    "araç ilanları",
-    "otomobil ilanları",
-    "sıfır ve ikinci el araç",
-    "SUV ilanları",
-    "ticari araç ilanları",
-    "Motomototo",
-  ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "tr_TR",
@@ -45,11 +35,18 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "Motomototo | Güvenilir Araç İlanları Platformu",
     description: DESCRIPTION,
+    images: [
+      {
+        url: "/og-banner.jpg",
+        alt: "Motomototo araç ilanları platformu",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Motomototo | Güvenilir Araç İlanları Platformu",
     description: DESCRIPTION,
+    images: ["/og-banner.jpg"],
   },
   robots: {
     index: true,

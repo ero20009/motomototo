@@ -85,6 +85,7 @@ export default function ListingDetailClient({ listing, media }: Props) {
   ];
 
   return (
+    <>
     <main className="wrap" style={{ padding: "28px 0 64px", color: "var(--ink)" }}>
       <nav aria-label="Konum" style={{ fontSize: 13, color: "var(--muted)", marginBottom: 18 }}>
         <a href="/" style={{ color: "var(--blue)", fontWeight: 600 }}>Ana sayfa</a>{" "}
@@ -158,5 +159,16 @@ export default function ListingDetailClient({ listing, media }: Props) {
         </aside>
       </div>
     </main>
+    <footer style={{ background: "#0e2138", color: "#cdd7e3" }}>
+      <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "22px 0", fontSize: 13 }}>
+        <span>© 2026 Motomototo</span>
+        <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+          <a href="/guvenli-alisveris" style={{ color: "#cdd7e3" }}>Güvenli alışveriş</a>
+          <a href="/kvkk" style={{ color: "#cdd7e3" }}>KVKK ve Gizlilik</a>
+          <a href="mailto:destek@motomototo.com.tr" style={{ color: "#cdd7e3" }}>İletişim</a>
+        </span>
+      </div>
+    </footer>
+    </>
   );
 }

@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: baseUrl, changeFrequency: "hourly", priority: 1.0 },
     { url: `${baseUrl}/kurumsal-basvuru`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/guvenli-alisveris`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/kvkk`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const { data: listings } = await supabase
