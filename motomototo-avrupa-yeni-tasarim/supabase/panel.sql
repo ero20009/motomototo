@@ -13,6 +13,12 @@ create index if not exists listing_views_listing_idx
 
 alter table public.listing_views enable row level security;
 
+-- Tablo izinleri: ziyaretçi ekleyebilsin, ilan sahibi okuyabilsin (RLS ayrıca kısıtlar)
+grant usage on schema public to anon, authenticated;
+grant insert on public.listing_views to anon, authenticated;
+grant select on public.listing_views to authenticated;
+grant usage, select on sequence public.listing_views_id_seq to anon, authenticated;
+
 drop policy if exists "herkes goruntulenme ekleyebilir" on public.listing_views;
 create policy "herkes goruntulenme ekleyebilir"
   on public.listing_views
