@@ -15,6 +15,10 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
 
+/* Bir ilanın yayına alınabilmesi için zorunlu en az fotoğraf sayısı */
+const MIN_PHOTOS = 8;
+const MAX_PHOTOS = 15;
+
 async function compressAndUploadWebP(file: File, userId: string, listingId: string) {
   const webpBlob: Blob = await new Promise((resolve, reject) => {
     const img = new Image();
@@ -89,7 +93,10 @@ export default function CreateListingPage() {
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
       if (!province.trim()) throw new Error("Lütfen il seçin.");
-      if (files.length === 0) throw new Error("Lütfen en az 1 adet araç fotoğrafı seçin.");
+      if (files.length < MIN_PHOTOS)
+        throw new Error(
+          `Bir ilanı yayınlamak için en az ${MIN_PHOTOS} adet araç fotoğrafı yüklemelisiniz.`
+        );
       setStatusText("İlan kaydı oluşturuluyor…");
 
       const { data: inserted, error: insertError } = await supabase
@@ -168,6 +175,7 @@ export default function CreateListingPage() {
         .iv-upload-title { font-size: 13px; font-weight: 700; color: var(--navy); }
         .iv-upload-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
         .iv-upload-ok { font-size: 12px; color: #059669; font-weight: 700; margin-top: 2px; }
+        .iv-upload-warn { font-size: 12px; color: #b91c1c; font-weight: 700; margin-top: 2px; }
 
         .iv-alert { padding: 12px 15px; border-radius: 9px; font-size: 13px; margin-bottom: 20px; }
         .iv-alert.error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
@@ -348,14 +356,16 @@ export default function CreateListingPage() {
                 <div className="iv-section">Fotoğraflar</div>
                 <label className="iv-upload">
                   <input type="file" required multiple accept="image/jpeg,image/png,image/webp"
-                    onChange={e=>setFiles(Array.from(e.target.files||[]).slice(0,15))} />
+                    onChange={e=>setFiles(Array.from(e.target.files||[]).slice(0,MAX_PHOTOS))} />
                   <div className="iv-upload-inner">
                     <span className="iv-upload-icon"><Camera size={18} /></span>
                     <div>
                       <div className="iv-upload-title">Araç Fotoğrafları <span className="req">*</span></div>
                       {files.length > 0
-                        ? <div className="iv-upload-ok">✓ {files.length} fotoğraf seçildi · İlk fotoğraf vitrin kapağı olacak</div>
-                        : <div className="iv-upload-desc">En fazla 15 adet · JPG, PNG, WebP · Otomatik WebP optimize</div>}
+                        ? files.length >= MIN_PHOTOS
+                          ? <div className="iv-upload-ok">✓ {files.length} fotoğraf seçildi · İlk fotoğraf vitrin kapağı olacak</div>
+                          : <div className="iv-upload-warn">{files.length} fotoğraf seçildi · En az {MIN_PHOTOS} fotoğraf gerekli</div>
+                        : <div className="iv-upload-desc">En az {MIN_PHOTOS}, en fazla {MAX_PHOTOS} adet · JPG, PNG, WebP · Otomatik WebP optimize</div>}
                     </div>
                   </div>
                 </label>
@@ -370,7 +380,7 @@ export default function CreateListingPage() {
                   <h3>İlan İpuçları</h3>
                   <div className="iv-tip">
                     <span className="iv-tip-icon"><Camera size={14} /></span>
-                    <span>En az 5 fotoğraf yükleyin. İlk fotoğraf liste kapağı olarak görünür.</span>
+                    <span>En az 8 fotoğraf zorunludur. İlk fotoğraf liste kapağı olarak görünür.</span>
                   </div>
                   <div className="iv-tip">
                     <span className="iv-tip-icon"><Gauge size={14} /></span>

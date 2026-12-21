@@ -28,6 +28,10 @@ interface Props {
   onListingAdded: (listing: ListingCard) => void;
 }
 
+/* Bir ilanın yayına alınabilmesi için zorunlu en az fotoğraf sayısı */
+const MIN_PHOTOS = 8;
+const MAX_PHOTOS = 10;
+
 const FUELS = ["Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"];
 const GEARS = ["Otomatik", "Manuel"];
 const CATEGORIES = [
@@ -115,6 +119,12 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
     e.preventDefault();
     if (!province.trim()) {
       setError("Lütfen il seçin.");
+      return;
+    }
+    if (files.length < MIN_PHOTOS) {
+      setError(
+        `Bir ilanı yayınlamak için en az ${MIN_PHOTOS} adet araç fotoğrafı eklemelisiniz.`
+      );
       return;
     }
     setLoading(true);
@@ -428,17 +438,19 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
 
           {/* Fotoğraf */}
           <label className="qlm-upload">
-            <span className="qlm-upload-label">Araç Fotoğrafları (opsiyonel · WebP · CDN)</span>
+            <span className="qlm-upload-label">Araç Fotoğrafları (en az {MIN_PHOTOS} zorunlu · WebP · CDN)</span>
             <div className="qlm-upload-box">
               <input
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 10))}
+                onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, MAX_PHOTOS))}
               />
-              {files.length > 0
+              {files.length >= MIN_PHOTOS
                 ? <span className="qlm-upload-ok">✓ {files.length} fotoğraf seçildi</span>
-                : <span>Dosya seçmek için tıklayın</span>}
+                : files.length > 0
+                  ? <span>{files.length} fotoğraf seçildi · en az {MIN_PHOTOS} gerekli</span>
+                  : <span>En az {MIN_PHOTOS} fotoğraf seçmek için tıklayın</span>}
             </div>
           </label>
 
