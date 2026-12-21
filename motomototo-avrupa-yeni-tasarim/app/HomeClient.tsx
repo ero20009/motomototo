@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 import {
   ArrowRight,
   Bookmark,
@@ -34,6 +35,11 @@ import {
   statusLabel,
   type ListingCard,
 } from "@/lib/listings";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+);
 
 function uniqueSorted(values: string[]): string[] {
   return Array.from(new Set(values.filter(Boolean))).sort((a, b) =>
@@ -180,6 +186,22 @@ export default function HomeClient({
   const { favs, toggle } = useFavorites();
   const [menu, setMenu] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  /* ── Giriş durumu: üst menüde "Panelim" yalnızca girişliyken görünür ── */
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) setLoggedIn(!!data.session);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setLoggedIn(!!session);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
   const [liveListings, setLiveListings] = useState<ListingCard[]>(initialListings);
 
@@ -402,8 +424,11 @@ export default function HomeClient({
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
           </nav>
           <div className="nav-actions">
-            <a href="/panel" className="login">Panelim</a>
-            <a href="/giris" className="login">Giriş yap</a>
+            {loggedIn ? (
+              <a href="/panel" className="login">Panelim</a>
+            ) : (
+              <a href="/giris" className="login">Giriş yap</a>
+            )}
             <button type="button" className="sell" onClick={() => setModalOpen(true)}>
               <Plus size={17} /> Ücretsiz ilan ver
             </button>
@@ -424,8 +449,11 @@ export default function HomeClient({
             <a href="#arama">Gelişmiş arama</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
-            <a href="/panel">Panelim</a>
-            <a href="/giris">Giriş yap</a>
+            {loggedIn ? (
+              <a href="/panel">Panelim</a>
+            ) : (
+              <a href="/giris">Giriş yap</a>
+            )}
             <button
               type="button"
               className="mobile-cta"
@@ -962,8 +990,11 @@ export default function HomeClient({
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
             <a href="/kvkk">KVKK ve Gizlilik</a>
             <a href="mailto:destek@motomototo.com.tr">İletişim</a>
-            <a href="/panel">Panelim</a>
-            <a href="/giris">Giriş yap</a>
+            {loggedIn ? (
+              <a href="/panel">Panelim</a>
+            ) : (
+              <a href="/giris">Giriş yap</a>
+            )}
           </div>
         </div>
         <div className="wrap footer-bottom">
