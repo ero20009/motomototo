@@ -2799,27 +2799,17 @@ button.vdi-lg:focus-visible { border-color: var(--blue); }
 .vpl-item::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .55; transform: translateY(-50%); }
 
 /* ── Araç şeması (ortak: form + detay) ── */
-.vdi { max-width: 330px; margin: 0 auto; width: 100%; }
+.vdi { max-width: 300px; margin: 0 auto; width: 100%; }
 .vdi-cap { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 2px 0; }
 .vdi-svg { display: block; width: 100%; height: auto; }
-.vdi-body { fill: #eef3f8; stroke: #cbd5e1; stroke-width: 1.5; }
-.vdi-wheel { fill: #64748b; }
-.vdi-mirror { fill: #94a3b8; }
-.vdi-glass { fill: #b9c6d6; }
-.vdi-zone path { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transition: fill .12s, stroke .12s; }
-.vdi-zone text { fill: #455468; font-family: inherit; font-weight: 700; pointer-events: none; user-select: none; }
-.vdi-zone .vdi-name { font-size: 11px; }
-.vdi-zone.vertical .vdi-name { font-size: 9px; }
-.vdi-zone .vdi-code { font-size: 17px; font-weight: 800; letter-spacing: .5px; }
-.vdi-zone.vertical .vdi-code { font-size: 13px; }
-.vdi-zone.btn { cursor: pointer; outline: none; }
-.vdi-zone.btn:hover path { stroke: var(--blue); stroke-width: 2.2; }
-.vdi-zone.btn:focus-visible path { stroke: var(--blue); stroke-width: 2.8; }
-.vdi-zone.painted path { fill: #b45309; stroke: #92400e; }
-.vdi-zone.local path { fill: #1d4773; stroke: #163a60; }
-.vdi-zone.changed path { fill: var(--red); stroke: #b42318; }
-.vdi-zone.painted text, .vdi-zone.local text, .vdi-zone.changed text { fill: #fff; }
-.vdi-zone.painted.btn:hover path, .vdi-zone.local.btn:hover path, .vdi-zone.changed.btn:hover path { stroke: #0f172a; }
+.vdi-part { fill: #e2e8f0; stroke: #fff; stroke-width: 1; stroke-miterlimit: 10; transition: fill .12s, stroke .12s, filter .12s; }
+.vdi-part.btn { cursor: pointer; outline: none; }
+.vdi-part.btn:hover { stroke: var(--blue); stroke-width: 1.4; }
+.vdi-part.btn:focus-visible { stroke: var(--blue); stroke-width: 1.8; }
+.vdi-part.painted { fill: #d97706; }
+.vdi-part.local { fill: #1d4773; }
+.vdi-part.changed { fill: var(--red); }
+.vdi-part.painted.btn:hover, .vdi-part.local.btn:hover, .vdi-part.changed.btn:hover { filter: brightness(1.12); }
 .vd-cond-exp {
   display: flex;
   align-items: center;

@@ -113,10 +113,10 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
               </button>
             ))}
           </div>
-          <VehicleDiagram parts={value.parts} onPartClick={clickPart} showLabels />
+          <VehicleDiagram parts={value.parts} onPartClick={clickPart} />
           <VehiclePartLists parts={value.parts} />
           <div className="vc-sub">
-            Şema üstten görünümdür; ön taraf yukarıdadır. Aynı parçaya aynı durumla tekrar tıklayınca seçim kalkar.
+            Şema üstten görünümdür; ön taraf yukarıdadır. Parçanın adı için üzerine gelin; seçtiğiniz parçalar aşağıdaki listede görünür.
           </div>
         </div>
       )}
