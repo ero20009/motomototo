@@ -2777,20 +2777,20 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 .vdi-wheel { fill: #64748b; }
 .vdi-mirror { fill: #94a3b8; }
 .vdi-glass { fill: #b9c6d6; }
-.vdi-zone rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transition: fill .12s, stroke .12s; }
+.vdi-zone path { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transition: fill .12s, stroke .12s; }
 .vdi-zone text { fill: #455468; font-family: inherit; font-weight: 700; pointer-events: none; user-select: none; }
 .vdi-zone .vdi-name { font-size: 11px; }
 .vdi-zone .vdi-state { font-size: 8.5px; font-weight: 800; letter-spacing: .3px; }
-.vdi-zone.vertical .vdi-name { font-size: 9.5px; }
-.vdi-zone.vertical .vdi-state { font-size: 8px; }
+.vdi-zone.vertical .vdi-name { font-size: 9px; }
+.vdi-zone.vertical .vdi-state { font-size: 7.5px; }
 .vdi-zone.btn { cursor: pointer; outline: none; }
-.vdi-zone.btn:hover rect { stroke: var(--blue); stroke-width: 2.2; }
-.vdi-zone.btn:focus-visible rect { stroke: var(--blue); stroke-width: 2.8; }
-.vdi-zone.painted rect { fill: #b45309; stroke: #92400e; }
-.vdi-zone.local rect { fill: #1d4773; stroke: #163a60; }
-.vdi-zone.changed rect { fill: var(--red); stroke: #b42318; }
+.vdi-zone.btn:hover path { stroke: var(--blue); stroke-width: 2.2; }
+.vdi-zone.btn:focus-visible path { stroke: var(--blue); stroke-width: 2.8; }
+.vdi-zone.painted path { fill: #b45309; stroke: #92400e; }
+.vdi-zone.local path { fill: #1d4773; stroke: #163a60; }
+.vdi-zone.changed path { fill: var(--red); stroke: #b42318; }
 .vdi-zone.painted text, .vdi-zone.local text, .vdi-zone.changed text { fill: #fff; }
-.vdi-zone.painted.btn:hover rect, .vdi-zone.local.btn:hover rect, .vdi-zone.changed.btn:hover rect { stroke: #0f172a; }
+.vdi-zone.painted.btn:hover path, .vdi-zone.local.btn:hover path, .vdi-zone.changed.btn:hover path { stroke: #0f172a; }
 .vd-cond-exp {
   display: flex;
   align-items: center;
