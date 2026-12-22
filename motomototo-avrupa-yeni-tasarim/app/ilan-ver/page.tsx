@@ -9,6 +9,8 @@ import {
   Fuel, Gauge, MapPin, Plus, User, X,
 } from "lucide-react";
 import { PROVINCES, composeCity } from "@/lib/listings";
+import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
+import VehicleConditionFields from "../VehicleConditionFields";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -77,6 +79,7 @@ export default function CreateListingPage() {
   const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [condition, setCondition] = useState<VehicleCondition>(() => emptyCondition());
 
   const addFiles = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -129,6 +132,16 @@ export default function CreateListingPage() {
         throw new Error(
           `Bir ilanı yayınlamak için en az ${MIN_PHOTOS} adet araç fotoğrafı yüklemelisiniz.`
         );
+      if (hasVehicleCondition(condition)) {
+        /* Tablo kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
+        const { error: conditionCheckErr } = await supabase
+          .from("listing_vehicle_info")
+          .select("listing_id")
+          .limit(1);
+        if (conditionCheckErr) {
+          throw new Error("Araç özellikleri şu an kaydedilemiyor. Lütfen daha sonra tekrar deneyin.");
+        }
+      }
       setStatusText("İlan kaydı oluşturuluyor…");
 
       const { data: inserted, error: insertError } = await supabase
@@ -152,6 +165,15 @@ export default function CreateListingPage() {
           sort_order: i, is_cover: i === 0,
         }]);
         if (mediaErr) throw new Error("Fotoğraf kaydı eklenemedi: " + mediaErr.message);
+      }
+
+      if (hasVehicleCondition(condition)) {
+        setStatusText("Araç özellikleri kaydediliyor…");
+        const { error: condErr } = await supabase.from("listing_vehicle_info").insert([{
+          listing_id: inserted.id,
+          ...vehicleConditionPayload(condition),
+        }]);
+        if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
       setTimeout(() => router.push("/"), 1500);
@@ -368,6 +390,9 @@ export default function CreateListingPage() {
                     </div>
                   </div>
                 </div>
+
+                <div className="iv-section">Araç Özellikleri</div>
+                <VehicleConditionFields value={condition} onChange={setCondition} />
 
                 <div className="iv-section">Fiyat ve Konum</div>
                 <div className="iv-row">

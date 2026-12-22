@@ -33,6 +33,7 @@ import {
   parseCity,
   type SimilarListing,
 } from "@/lib/listings";
+import type { PartState, VehicleConditionData } from "@/lib/vehicleCondition";
 
 export interface FullListingDetail {
   id: string;
@@ -68,6 +69,7 @@ type Props = {
   media: { id: string; url: string }[];
   seller: SellerInfo;
   similar: SimilarListing[];
+  condition?: VehicleConditionData | null;
 };
 
 const REPORT_REASONS = [
@@ -78,7 +80,7 @@ const REPORT_REASONS = [
   "Diğer",
 ];
 
-export default function ListingDetailClient({ listing, media, seller, similar }: Props) {
+export default function ListingDetailClient({ listing, media, seller, similar, condition }: Props) {
   const { favs, toggle } = useFavorites();
   const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
 
@@ -248,6 +250,9 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
     { label: "İlan durumu", value: statusText, icon: <ShieldCheck size={14} /> },
   ];
 
+  const partEntries = Object.entries(condition?.parts || {}) as [string, PartState][];
+  const expertise = condition?.expertise || null;
+
   const summary = buildVehicleSummary({
     year: listing.year,
     brand: listing.brand,
@@ -353,6 +358,53 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
                 ))}
               </div>
             </section>
+
+            {(partEntries.length > 0 || expertise) && (
+              <section className="vd-box">
+                <h2>Araç durumu</h2>
+
+                {partEntries.length > 0 && (
+                  <>
+                    <div className="vd-cond-sub">Boyalı veya değişen parçalar</div>
+                    <div className="vd-cond-groups">
+                      {(["Değişen", "Boyalı", "Lokal Boyalı"] as PartState[]).map((state) => {
+                      const list = partEntries.filter(([, v]) => v === state).map(([k]) => k);
+                      if (list.length === 0) return null;
+                      const cls = state === "Değişen" ? "changed" : state === "Boyalı" ? "painted" : "local";
+                      return (
+                        <div key={state} className={`vd-cond-group ${cls}`}>
+                          <span className="vd-cond-tag">{state} ({list.length})</span>
+                          <div className="vd-cond-parts">
+                            {list.map((p) => (
+                              <span key={p} className="vd-cond-part">{p}</span>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {expertise && (
+                  <div className={`vd-cond-exp${expertise.status === "var" ? " ok" : ""}`}>
+                    <span className="vd-cond-exp-icon"><ShieldCheck size={18} /></span>
+                    <div>
+                      <strong>
+                        {expertise.status === "var" ? "Ekspertiz raporu var" : "Ekspertiz raporu yok"}
+                      </strong>
+                      {(expertise.date || expertise.note) && (
+                        <span>
+                          {[expertise.date ? formatDate(expertise.date) : "", expertise.note || ""]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
 
             <section className="vd-box">
               <h2>Araç açıklaması</h2>

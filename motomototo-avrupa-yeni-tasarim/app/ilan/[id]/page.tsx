@@ -7,6 +7,7 @@ import ListingDetailClient, {
   type SellerInfo,
 } from "./ListingDetailClient";
 import type { SimilarListing } from "@/lib/listings";
+import { normalizeVehicleCondition, type VehicleConditionData } from "@/lib/vehicleCondition";
 
 const SITE_URL = "https://motomototo.com.tr";
 
@@ -102,7 +103,16 @@ const getListing = cache(async (id: string) => {
     });
   }
 
-  return { listing, media, seller, similar };
+  /* Araç durumu: boyalı/değişen parça ve ekspertiz (tablo yoksa sessizce geç) */
+  let condition: VehicleConditionData | null = null;
+  const { data: condRow, error: condErr } = await supabase
+    .from("listing_vehicle_info")
+    .select("parts, expertise")
+    .eq("listing_id", listing.id)
+    .maybeSingle();
+  if (!condErr && condRow) condition = normalizeVehicleCondition(condRow);
+
+  return { listing, media, seller, similar, condition };
 });
 
 type Props = { params: Promise<{ id: string }> };
@@ -149,7 +159,7 @@ export default async function ListingPage({ params }: Props) {
   const result = await getListing(id);
   if (!result) notFound();
 
-  const { listing, media, seller, similar } = result;
+  const { listing, media, seller, similar, condition } = result;
   const url = `${SITE_URL}/ilan/${listing.id}`;
   const isHours = listing.category === "Tarım traktörü";
   const price = Number(listing.price) || 0;
@@ -202,6 +212,7 @@ export default async function ListingPage({ params }: Props) {
         media={media}
         seller={seller}
         similar={similar}
+        condition={condition}
       />
     </>
   );

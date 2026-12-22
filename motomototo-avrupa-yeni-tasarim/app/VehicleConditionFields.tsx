@@ -1,0 +1,163 @@
+"use client";
+
+import { useState } from "react";
+import { ClipboardCheck, ChevronDown, Plus, Wrench } from "lucide-react";
+import {
+  PART_STATES,
+  VEHICLE_PARTS,
+  countParts,
+  type PartState,
+  type VehicleCondition,
+} from "@/lib/vehicleCondition";
+
+type Props = {
+  value: VehicleCondition;
+  onChange: (next: VehicleCondition) => void;
+};
+
+const STATE_CLASS: Record<PartState, string> = {
+  "Boyalı": "painted",
+  "Lokal Boyalı": "local",
+  "Değişen": "changed",
+};
+
+export default function VehicleConditionFields({ value, onChange }: Props) {
+  const [open, setOpen] = useState(false);
+  const counts = countParts(value.parts);
+  const total = counts["Boyalı"] + counts["Lokal Boyalı"] + counts["Değişen"];
+
+  const setPart = (part: string, state: PartState) => {
+    const parts = { ...value.parts };
+    if (parts[part] === state) delete parts[part];
+    else parts[part] = state;
+    onChange({ ...value, parts });
+  };
+
+  const clearParts = () => onChange({ ...value, parts: {} });
+
+  const setExpertise = (patch: Partial<VehicleCondition["expertise"]>) =>
+    onChange({ ...value, expertise: { ...value.expertise, ...patch } });
+
+  const expertise = value.expertise;
+
+  return (
+    <div className="vc">
+      <div className="vc-head">
+        <div>
+          <div className="vc-title"><Wrench size={14} /> Boyalı veya Değişen Parça</div>
+          <div className="vc-sub">
+            Aracınızda boyalı, lokal boyalı veya değişen parça varsa ekleyin. Orijinal parçaları işaretlemenize gerek yok.
+          </div>
+        </div>
+        <button
+          type="button"
+          className="vc-add"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open
+            ? <>Kapat <ChevronDown size={14} /></>
+            : <><Plus size={14} /> Boyalı veya Değişen Parça ekle</>}
+        </button>
+      </div>
+
+      {total > 0 && (
+        <div className="vc-summary">
+          {total} parça seçildi:
+          {(["Değişen", "Boyalı", "Lokal Boyalı"] as PartState[]).map((s) =>
+            counts[s] > 0 ? (
+              <span key={s} className={`vc-chip ${STATE_CLASS[s]}`}>{s}: {counts[s]}</span>
+            ) : null
+          )}
+          {open && (
+            <button type="button" className="vc-clear" onClick={clearParts}>Temizle</button>
+          )}
+        </div>
+      )}
+
+      {open && (
+        <div className="vc-panel">
+          <div className="vc-parts">
+            {VEHICLE_PARTS.map((part) => (
+              <div key={part} className="vc-part">
+                <span className="vc-part-name">{part}</span>
+                <div className="vc-opts" role="group" aria-label={part}>
+                  {PART_STATES.map((s) => {
+                    const active = value.parts[part] === s;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        className={`vc-opt ${STATE_CLASS[s]}${active ? " active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => setPart(part, s)}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="vc-sub">
+            Aynı parçaya tekrar tıklayarak seçimi kaldırabilirsiniz.
+          </div>
+        </div>
+      )}
+
+      <div className="vc-exp">
+        <div className="vc-title"><ClipboardCheck size={14} /> Ekspertiz</div>
+        <div className="vc-exp-opts">
+          <button
+            type="button"
+            className={`vc-exp-opt${expertise.status === "var" ? " active" : ""}`}
+            aria-pressed={expertise.status === "var"}
+            onClick={() =>
+              setExpertise({ status: expertise.status === "var" ? "" : "var" })
+            }
+          >
+            Ekspertiz raporu var
+          </button>
+          <button
+            type="button"
+            className={`vc-exp-opt${expertise.status === "yok" ? " active" : ""}`}
+            aria-pressed={expertise.status === "yok"}
+            onClick={() =>
+              setExpertise(
+                expertise.status === "yok"
+                  ? { status: "" }
+                  : { status: "yok", date: "", note: "" }
+              )
+            }
+          >
+            Ekspertiz raporu yok
+          </button>
+        </div>
+
+        {expertise.status === "var" && (
+          <div className="vc-exp-fields">
+            <label className="vc-field">
+              <span>Ekspertiz tarihi (isteğe bağlı)</span>
+              <input
+                type="date"
+                value={expertise.date}
+                onChange={(e) => setExpertise({ date: e.target.value })}
+              />
+            </label>
+            <label className="vc-field">
+              <span>Ekspertiz merkezi / not (isteğe bağlı)</span>
+              <input
+                type="text"
+                maxLength={120}
+                placeholder="Örn. TSE belgeli oto ekspertiz"
+                value={expertise.note}
+                onChange={(e) => setExpertise({ note: e.target.value })}
+              />
+            </label>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

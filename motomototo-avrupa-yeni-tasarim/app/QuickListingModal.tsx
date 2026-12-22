@@ -14,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { PROVINCES, composeCity, type ListingCard } from "@/lib/listings";
+import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
+import VehicleConditionFields from "./VehicleConditionFields";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -60,6 +62,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [condition, setCondition] = useState<VehicleCondition>(() => emptyCondition());
 
   const addFiles = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -112,6 +115,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
     setBrand(""); setModel(""); setYear(new Date().getFullYear());
     setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
     setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
+    setCondition(emptyCondition());
     setFuel("Benzin"); setGear("Otomatik"); setCategory("Otomobil");
     setSellerType("bireysel"); setError(null); setStatus(""); setDone(false);
   };
@@ -188,6 +192,17 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
         isCorporateVerified = org?.verification_status === "approved";
       }
 
+      if (hasVehicleCondition(condition)) {
+        /* Tablo kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
+        const { error: conditionCheckErr } = await supabase
+          .from("listing_vehicle_info")
+          .select("listing_id")
+          .limit(1);
+        if (conditionCheckErr) {
+          throw new Error("Araç özellikleri şu an kaydedilemiyor. Lütfen daha sonra tekrar deneyin.");
+        }
+      }
+
       setStatus("İlan kaydı oluşturuluyor...");
 
       const { data: inserted, error: insertErr } = await supabase
@@ -238,6 +253,14 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
               .getPublicUrl(key).data.publicUrl;
           }
         }
+      }
+
+      if (hasVehicleCondition(condition)) {
+        const { error: condErr } = await supabase.from("listing_vehicle_info").insert([{
+          listing_id: inserted.id,
+          ...vehicleConditionPayload(condition),
+        }]);
+        if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
 
       /* State güncellemesi — sayfa yenilenmez */
@@ -464,6 +487,9 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
               />
             </label>
           </div>
+
+          {/* Araç özellikleri: boyalı/değişen parça + ekspertiz */}
+          <VehicleConditionFields value={condition} onChange={setCondition} />
 
           {/* Fotoğraf */}
           <div className="qlm-upload">
