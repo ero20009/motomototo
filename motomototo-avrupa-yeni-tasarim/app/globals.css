@@ -2799,27 +2799,21 @@ button.vdi-lg:focus-visible { border-color: var(--blue); }
 .vpl-item::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .55; transform: translateY(-50%); }
 
 /* ── Araç şeması (ortak: form + detay) ── */
-.vdi { max-width: 240px; margin: 0 auto; width: 100%; }
+.vdi { max-width: 320px; margin: 0 auto; width: 100%; }
 .vdi-cap { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 2px 0; }
-.vdi-svg { display: block; width: 100%; height: auto; }
-.vdi-body { fill: #fff; stroke: #252525; stroke-width: 1.15; stroke-linejoin: round; }
-.vdi-part { fill: #fff; stroke: #252525; stroke-width: 1.15; stroke-linejoin: round; transition: fill .12s, stroke .12s, filter .12s; }
-.vdi-part.btn { cursor: pointer; outline: none; }
-.vdi-part.btn:hover { fill: #eaf4ff; stroke: #0878c9; stroke-width: 2; }
-.vdi-part.btn:focus-visible { fill: #eaf4ff; stroke: #0878c9; stroke-width: 2; outline: none; }
-.vdi-part.painted { fill: #d97706; }
-.vdi-part.local { fill: #1d4773; }
-.vdi-part.changed { fill: var(--red); }
-.vdi-part.painted.btn:hover { fill: #d97706; filter: brightness(1.12); }
-.vdi-part.local.btn:hover { fill: #1d4773; filter: brightness(1.12); }
-.vdi-part.changed.btn:hover { fill: var(--red); filter: brightness(1.12); }
-.vdi-line, .vdi-fine, .vdi-glass, .vdi-body { pointer-events: none; }
-.vdi-line { fill: none; stroke: #333; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-.vdi-fine { fill: none; stroke: #777; stroke-width: .65; stroke-linecap: round; }
-.vdi-glass { fill: #fafafa; stroke: #333; stroke-width: 1.1; }
-.vdi-tire { fill: #242424; stroke: #111; stroke-width: 1; }
-.vdi-rim { fill: #eee; stroke: #222; stroke-width: 1; }
-.vdi-spoke { fill: none; stroke: #555; stroke-width: 1; }
+.vdi-car { position: relative; line-height: 0; }
+.vdi-car img { display: block; width: 100%; height: auto; user-select: none; }
+.vdi-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.vdi-part { fill: transparent; stroke: transparent; stroke-width: 2; stroke-linejoin: round; pointer-events: none; transition: fill .12s, stroke .12s; }
+.vdi-part.btn { pointer-events: all; cursor: pointer; outline: none; }
+.vdi-part.btn:hover { fill: rgba(8, 120, 201, .16); stroke: #0878c9; }
+.vdi-part.btn:focus-visible { fill: rgba(8, 120, 201, .16); stroke: #0878c9; stroke-width: 3; }
+.vdi-part.painted { fill: rgba(217, 119, 6, .62); stroke: #b45309; }
+.vdi-part.local { fill: rgba(29, 71, 115, .62); stroke: #1d4773; }
+.vdi-part.changed { fill: rgba(220, 38, 38, .62); stroke: #b91c1c; }
+.vdi-part.painted.btn:hover { fill: rgba(217, 119, 6, .7); stroke: #0878c9; }
+.vdi-part.local.btn:hover { fill: rgba(29, 71, 115, .7); stroke: #0878c9; }
+.vdi-part.changed.btn:hover { fill: rgba(220, 38, 38, .7); stroke: #0878c9; }
 .vd-cond-exp {
   display: flex;
   align-items: center;
