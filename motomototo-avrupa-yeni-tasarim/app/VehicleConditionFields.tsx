@@ -32,6 +32,7 @@ const BRUSHES: { value: Brush; cls: string; label: string }[] = LEGEND_ITEMS.map
 export default function VehicleConditionFields({ value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const [brush, setBrush] = useState<Brush>("Boyalı");
+  const [lastPart, setLastPart] = useState<string | null>(null);
   const counts = countParts(value.parts);
   const total = counts["Boyalı"] + counts["Lokal Boyalı"] + counts["Değişen"];
 
@@ -43,6 +44,7 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
   };
 
   const clickPart = (part: string) => {
+    setLastPart(part);
     if (brush === "Orijinal") {
       if (!value.parts[part]) return;
       const parts = { ...value.parts };
@@ -53,7 +55,23 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
     setPart(part, brush);
   };
 
-  const clearParts = () => onChange({ ...value, parts: {} });
+  // Orijinal: en son tıklanan parça işaretliyse onu hemen orijinale döndürür;
+  // değilse sonraki tıklamalar için orijinal fırçasını seçer.
+  const pickBrush = (b: Brush) => {
+    if (b === "Orijinal" && lastPart && value.parts[lastPart]) {
+      const parts = { ...value.parts };
+      delete parts[lastPart];
+      onChange({ ...value, parts });
+      setLastPart(null);
+      return;
+    }
+    setBrush(b);
+  };
+
+  const clearParts = () => {
+    setLastPart(null);
+    onChange({ ...value, parts: {} });
+  };
 
   const setExpertise = (patch: Partial<VehicleCondition["expertise"]>) =>
     onChange({ ...value, expertise: { ...value.expertise, ...patch } });
@@ -98,7 +116,7 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
       {open && (
         <div className="vc-panel">
           <div className="vc-sub">
-            Önce durumu seçin, sonra araç şemasında parçaya tıklayın. Orijinal seçiliyken tıkladığınız parça orijinale döner.
+            Önce durumu seçin, sonra araç şemasında parçaya tıklayın. Bir parçayı orijinale çevirmek için parçaya tıklayıp “Orijinal”e basın ya da aynı duruma tekrar tıklayın.
           </div>
           <div className="vdi-legend" role="group" aria-label="İşaretlenecek durum">
             {BRUSHES.map((b) => (
@@ -107,7 +125,12 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
                 type="button"
                 className={`vdi-lg ${b.cls}${brush === b.value ? " active" : ""}`}
                 aria-pressed={brush === b.value}
-                onClick={() => setBrush(b.value)}
+                title={
+                  b.value === "Orijinal"
+                    ? "Son tıkladığınız parçayı orijinale çevirir"
+                    : undefined
+                }
+                onClick={() => pickBrush(b.value)}
               >
                 <i /> {b.label}
               </button>
