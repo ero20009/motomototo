@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { ClipboardCheck, ChevronDown, Plus, Wrench } from "lucide-react";
 import {
-  PART_STATES,
   countParts,
   type PartState,
   type VehicleCondition,
 } from "@/lib/vehicleCondition";
-import VehicleDiagram from "./VehicleDiagram";
+import VehicleDiagram, { LEGEND_ITEMS } from "./VehicleDiagram";
+import VehiclePartLists from "./VehiclePartLists";
 
 type Props = {
   value: VehicleCondition;
@@ -21,9 +21,17 @@ const STATE_CLASS: Record<PartState, string> = {
   "Değişen": "changed",
 };
 
+type Brush = PartState | "Orijinal";
+
+const BRUSHES: { value: Brush; cls: string; label: string }[] = LEGEND_ITEMS.map((l) => ({
+  value: l.label as Brush,
+  cls: l.cls,
+  label: l.label,
+}));
+
 export default function VehicleConditionFields({ value, onChange }: Props) {
   const [open, setOpen] = useState(false);
-  const [brush, setBrush] = useState<PartState>("Boyalı");
+  const [brush, setBrush] = useState<Brush>("Boyalı");
   const counts = countParts(value.parts);
   const total = counts["Boyalı"] + counts["Lokal Boyalı"] + counts["Değişen"];
 
@@ -32,6 +40,17 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
     if (parts[part] === state) delete parts[part];
     else parts[part] = state;
     onChange({ ...value, parts });
+  };
+
+  const clickPart = (part: string) => {
+    if (brush === "Orijinal") {
+      if (!value.parts[part]) return;
+      const parts = { ...value.parts };
+      delete parts[part];
+      onChange({ ...value, parts });
+      return;
+    }
+    setPart(part, brush);
   };
 
   const clearParts = () => onChange({ ...value, parts: {} });
@@ -78,27 +97,26 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
 
       {open && (
         <div className="vc-panel">
-          <div className="vc-brush">
-            <span className="vc-brush-label">
-              Önce durumu seçin, sonra araç şemasında parçaya tıklayın:
-            </span>
-            <div className="vc-brush-opts" role="group" aria-label="İşaretlenecek durum">
-              {PART_STATES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`vc-opt ${STATE_CLASS[s]}${brush === s ? " active" : ""}`}
-                  aria-pressed={brush === s}
-                  onClick={() => setBrush(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          <VehicleDiagram parts={value.parts} onPartClick={(part) => setPart(part, brush)} />
           <div className="vc-sub">
-            Aynı parçaya aynı durumla tekrar tıklayınca seçim kalkar. Şema üstten görünümdür; ön taraf yukarıdadır.
+            Önce durumu seçin, sonra araç şemasında parçaya tıklayın. Orijinal seçiliyken tıkladığınız parça orijinale döner.
+          </div>
+          <div className="vdi-legend" role="group" aria-label="İşaretlenecek durum">
+            {BRUSHES.map((b) => (
+              <button
+                key={b.value}
+                type="button"
+                className={`vdi-lg ${b.cls}${brush === b.value ? " active" : ""}`}
+                aria-pressed={brush === b.value}
+                onClick={() => setBrush(b.value)}
+              >
+                <i /> {b.label}
+              </button>
+            ))}
+          </div>
+          <VehicleDiagram parts={value.parts} onPartClick={clickPart} showLabels />
+          <VehiclePartLists parts={value.parts} />
+          <div className="vc-sub">
+            Şema üstten görünümdür; ön taraf yukarıdadır. Aynı parçaya aynı durumla tekrar tıklayınca seçim kalkar.
           </div>
         </div>
       )}

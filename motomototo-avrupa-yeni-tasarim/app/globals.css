@@ -2684,9 +2684,6 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 .vc-add:hover { border-color: var(--blue); background: #f4f8fc; }
 .vc-panel { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
-.vc-brush { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.vc-brush-label { font-size: 12px; font-weight: 700; color: #455468; }
-.vc-brush-opts { display: flex; gap: 6px; flex-wrap: wrap; }
 .vc-opt {
   border: 1px solid #d9e0e8;
   background: #fff;
@@ -2762,12 +2759,44 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   letter-spacing: .8px;
   margin: 0 0 8px;
 }
-.vd-cond-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; font-weight: 600; color: #455468; }
-.vdi-leg { display: inline-flex; align-items: center; gap: 6px; }
-.vdi-leg i { width: 12px; height: 12px; border-radius: 3px; background: #e2e8f0; border: 1px solid #cbd5e1; display: inline-block; }
-.vdi-leg.painted i { background: #b45309; border-color: #b45309; }
-.vdi-leg.local i { background: #1d4773; border-color: #1d4773; }
-.vdi-leg.changed i { background: var(--red); border-color: var(--red); }
+.vdi-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 2px 0 8px; }
+.vdi-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #455468;
+  font-family: inherit;
+  line-height: 1.2;
+}
+.vdi-lg i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.vdi-lg.original i { background: #fff; border: 1.5px solid #94a3b8; }
+.vdi-lg.local i { background: #1d4773; }
+.vdi-lg.painted i { background: #b45309; }
+.vdi-lg.changed i { background: var(--red); }
+button.vdi-lg { cursor: pointer; transition: border-color .12s, background .12s, box-shadow .12s; }
+button.vdi-lg:hover { border-color: #94a3b8; }
+button.vdi-lg.active { border-color: var(--blue); background: #eef3f8; color: var(--navy); box-shadow: 0 0 0 2px #1d477333; }
+.vdi-lg.btn, button.vdi-lg:focus-visible { outline: none; }
+button.vdi-lg:focus-visible { border-color: var(--blue); }
+
+/* Seçilen parçaların listesi (form + detay) */
+.vpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 4px; }
+.vpl-col { list-style: none; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f9fafb; }
+.vpl-col.painted { border-color: #fcd34d; background: #fffbeb; }
+.vpl-col.local { border-color: #93c5fd; background: #eff6ff; }
+.vpl-col.changed { border-color: #fca5a5; background: #fef6f5; }
+.vpl-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.vpl-col.painted .vpl-title { color: #b45309; }
+.vpl-col.local .vpl-title { color: #1d4ed8; }
+.vpl-col.changed .vpl-title { color: #b91c1c; }
+.vpl-item { position: relative; font-size: 12.5px; font-weight: 600; color: var(--navy); padding: 2px 0 2px 11px; }
+.vpl-item::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .55; transform: translateY(-50%); }
 
 /* ── Araç şeması (ortak: form + detay) ── */
 .vdi { max-width: 330px; margin: 0 auto; width: 100%; }
@@ -2780,9 +2809,9 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 .vdi-zone path { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transition: fill .12s, stroke .12s; }
 .vdi-zone text { fill: #455468; font-family: inherit; font-weight: 700; pointer-events: none; user-select: none; }
 .vdi-zone .vdi-name { font-size: 11px; }
-.vdi-zone .vdi-state { font-size: 8.5px; font-weight: 800; letter-spacing: .3px; }
 .vdi-zone.vertical .vdi-name { font-size: 9px; }
-.vdi-zone.vertical .vdi-state { font-size: 7.5px; }
+.vdi-zone .vdi-code { font-size: 17px; font-weight: 800; letter-spacing: .5px; }
+.vdi-zone.vertical .vdi-code { font-size: 13px; }
 .vdi-zone.btn { cursor: pointer; outline: none; }
 .vdi-zone.btn:hover path { stroke: var(--blue); stroke-width: 2.2; }
 .vdi-zone.btn:focus-visible path { stroke: var(--blue); stroke-width: 2.8; }

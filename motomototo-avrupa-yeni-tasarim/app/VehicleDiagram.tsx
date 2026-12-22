@@ -9,6 +9,20 @@ const STATE_CLASS: Record<PartState, string> = {
   "Değişen": "changed",
 };
 
+/** Şema üzerinde kullanılan kısa harf kodları: B = Boyalı, LB = Lokal Boyalı, D = Değişen. */
+const STATE_CODE: Record<PartState, string> = {
+  "Boyalı": "B",
+  "Lokal Boyalı": "LB",
+  "Değişen": "D",
+};
+
+export const LEGEND_ITEMS: { cls: string; label: string }[] = [
+  { cls: "original", label: "Orijinal" },
+  { cls: "local", label: "Lokal Boyalı" },
+  { cls: "painted", label: "Boyalı" },
+  { cls: "changed", label: "Değişen" },
+];
+
 type Zone = {
   part: string;
   d: string;
@@ -113,9 +127,13 @@ const BODY_PATH =
 type Props = {
   parts: Record<string, PartState>;
   onPartClick?: (part: string) => void;
+  /** Üstte sabit renk açıklamasını gösterir (detay sayfası). */
+  legend?: boolean;
+  /** Seçili olmayan parçaların adını şemada gösterir (form). */
+  showLabels?: boolean;
 };
 
-export default function VehicleDiagram({ parts, onPartClick }: Props) {
+export default function VehicleDiagram({ parts, onPartClick, legend, showLabels }: Props) {
   const onKey = (part: string) => (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -125,6 +143,15 @@ export default function VehicleDiagram({ parts, onPartClick }: Props) {
 
   return (
     <div className="vdi">
+      {legend && (
+        <div className="vdi-legend">
+          {LEGEND_ITEMS.map((l) => (
+            <span key={l.cls} className={`vdi-lg ${l.cls}`}>
+              <i /> {l.label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="vdi-cap">ÖN</div>
       <svg
         className="vdi-svg"
@@ -161,17 +188,17 @@ export default function VehicleDiagram({ parts, onPartClick }: Props) {
               onClick={onPartClick ? () => onPartClick(z.part) : undefined}
               onKeyDown={onPartClick ? onKey(z.part) : undefined}
             >
+              <title>{state ? `${z.part}: ${state}` : z.part}</title>
               <path d={z.d} transform={`translate(${-z.cx} ${-z.cy})`} strokeLinejoin="round" />
-              <text textAnchor="middle" dominantBaseline="central">
-                <tspan className="vdi-name" x="0" dy={state ? "-5" : "0"}>
+              {state ? (
+                <text className="vdi-code" textAnchor="middle" dominantBaseline="central">
+                  {STATE_CODE[state]}
+                </text>
+              ) : showLabels ? (
+                <text className="vdi-name" textAnchor="middle" dominantBaseline="central">
                   {z.part}
-                </tspan>
-                {state && (
-                  <tspan className="vdi-state" x="0" dy="10">
-                    {state}
-                  </tspan>
-                )}
-              </text>
+                </text>
+              ) : null}
             </g>
           );
         })}

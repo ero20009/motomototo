@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useFavorites } from "@/lib/favorites";
 import VehicleDiagram from "@/app/VehicleDiagram";
+import VehiclePartLists from "@/app/VehiclePartLists";
 import { recordListingView } from "@/lib/savedSearches";
 import {
   buildVehicleSummary,
@@ -367,22 +368,8 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                 {partEntries.length > 0 && (
                   <>
                     <div className="vd-cond-sub">Boyalı veya değişen parçalar</div>
-                    <VehicleDiagram parts={Object.fromEntries(partEntries)} />
-                    <div className="vd-cond-legend">
-                      {(["Değişen", "Boyalı", "Lokal Boyalı"] as PartState[]).map((state) => {
-                        const n = partEntries.filter(([, v]) => v === state).length;
-                        if (n === 0) return null;
-                        const cls = state === "Değişen" ? "changed" : state === "Boyalı" ? "painted" : "local";
-                        return (
-                          <span key={state} className={`vdi-leg ${cls}`}>
-                            <i /> {state} ({n})
-                          </span>
-                        );
-                      })}
-                      {partEntries.length > 0 && (
-                        <span className="vdi-leg"><i /> Orijinal</span>
-                      )}
-                    </div>
+                    <VehicleDiagram parts={Object.fromEntries(partEntries)} legend />
+                    <VehiclePartLists parts={Object.fromEntries(partEntries)} />
                   </>
                 )}
 
