@@ -2770,54 +2770,27 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 .vdi-leg.changed i { background: var(--red); border-color: var(--red); }
 
 /* ── Araç şeması (ortak: form + detay) ── */
-.vdi { max-width: 420px; margin: 0 auto; width: 100%; }
+.vdi { max-width: 330px; margin: 0 auto; width: 100%; }
 .vdi-cap { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 2px 0; }
-.vdi-grid {
-  display: grid;
-  gap: 4px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    ". bf ."
-    "fr hood fl"
-    "dr roof dl"
-    "rr roof rl"
-    "brr trunk brl"
-    ". bb .";
-  grid-template-rows: 38px 70px 48px 48px 70px 38px;
-}
-.vdi-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 2px 4px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 8px;
-  background: #f1f5f9;
-  color: #455468;
-  font-family: inherit;
-  text-align: center;
-  line-height: 1.15;
-  min-width: 0;
-  min-height: 0;
-}
-.vdi-zone.btn { cursor: pointer; transition: border-color .12s, background .12s, color .12s, transform .08s; }
-.vdi-zone.btn:hover { border-color: var(--blue); }
-.vdi-zone.btn:active { transform: scale(.97); }
-.vdi-zone.btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.vdi-name { font-size: 10px; font-weight: 700; overflow-wrap: anywhere; }
-.vdi-state { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; opacity: .95; }
-.vdi-zone.painted { background: #b45309; border-color: #92400e; color: #fff; }
-.vdi-zone.local { background: #1d4773; border-color: #163a60; color: #fff; }
-.vdi-zone.changed { background: var(--red); border-color: #b42318; color: #fff; }
-.vdi-zone.painted.btn:hover, .vdi-zone.local.btn:hover, .vdi-zone.changed.btn:hover { filter: brightness(1.08); border-color: inherit; }
-
-@media (max-width: 420px) {
-  .vdi-grid { grid-template-rows: 34px 64px 46px 46px 64px 34px; gap: 3px; }
-  .vdi-name { font-size: 9px; }
-  .vdi-state { font-size: 8px; }
-}
+.vdi-svg { display: block; width: 100%; height: auto; }
+.vdi-body { fill: #eef3f8; stroke: #cbd5e1; stroke-width: 1.5; }
+.vdi-wheel { fill: #64748b; }
+.vdi-mirror { fill: #94a3b8; }
+.vdi-glass { fill: #b9c6d6; }
+.vdi-zone rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transition: fill .12s, stroke .12s; }
+.vdi-zone text { fill: #455468; font-family: inherit; font-weight: 700; pointer-events: none; user-select: none; }
+.vdi-zone .vdi-name { font-size: 11px; }
+.vdi-zone .vdi-state { font-size: 8.5px; font-weight: 800; letter-spacing: .3px; }
+.vdi-zone.vertical .vdi-name { font-size: 9.5px; }
+.vdi-zone.vertical .vdi-state { font-size: 8px; }
+.vdi-zone.btn { cursor: pointer; outline: none; }
+.vdi-zone.btn:hover rect { stroke: var(--blue); stroke-width: 2.2; }
+.vdi-zone.btn:focus-visible rect { stroke: var(--blue); stroke-width: 2.8; }
+.vdi-zone.painted rect { fill: #b45309; stroke: #92400e; }
+.vdi-zone.local rect { fill: #1d4773; stroke: #163a60; }
+.vdi-zone.changed rect { fill: var(--red); stroke: #b42318; }
+.vdi-zone.painted text, .vdi-zone.local text, .vdi-zone.changed text { fill: #fff; }
+.vdi-zone.painted.btn:hover rect, .vdi-zone.local.btn:hover rect, .vdi-zone.changed.btn:hover rect { stroke: #0f172a; }
 .vd-cond-exp {
   display: flex;
   align-items: center;
