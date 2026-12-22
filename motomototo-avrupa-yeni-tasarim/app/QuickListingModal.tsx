@@ -59,6 +59,30 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const [province, setProvince] = useState("");
   const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+
+  const addFiles = (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    const incoming = Array.from(list);
+    const room = MAX_PHOTOS - files.length;
+    if (room <= 0) {
+      setError(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.`);
+      return;
+    }
+    const accepted = incoming.slice(0, room);
+    setError(null);
+    setFiles((prev) => [...prev, ...accepted]);
+    setPreviews((prev) => [...prev, ...accepted.map((f) => URL.createObjectURL(f))]);
+  };
+
+  const removeFile = (index: number) => {
+    setPreviews((prev) => {
+      const url = prev[index];
+      if (url) URL.revokeObjectURL(url);
+      return prev.filter((_, i) => i !== index);
+    });
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("");
@@ -87,33 +111,37 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const reset = () => {
     setBrand(""); setModel(""); setYear(new Date().getFullYear());
     setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
+    setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setFuel("Benzin"); setGear("Otomatik"); setCategory("Otomobil");
     setSellerType("bireysel"); setError(null); setStatus(""); setDone(false);
   };
 
   const handleClose = () => { reset(); onClose(); };
 
-  const compressToWebP = (file: File): Promise<Blob> =>
-    new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const max = 1400;
-        const scale = img.width > max ? max / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return reject(new Error("Canvas hatası"));
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(new Error("WebP dönüşüm başarısız"))),
-          "image/webp",
-          0.82
-        );
-      };
-      img.onerror = () => reject(new Error("Fotoğraf okunamadı"));
-      img.src = URL.createObjectURL(file);
+  const encodeImage = async (file: File): Promise<{ blob: Blob; ext: string; contentType: string }> => {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
+      i.src = URL.createObjectURL(file);
     });
+    const max = 1400;
+    const scale = img.width > max ? max / img.width : 1;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas hatası");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(img.src);
+    const toBlob = (type: string) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
+    const webp = await toBlob("image/webp");
+    if (webp) return { blob: webp, ext: "webp", contentType: "image/webp" };
+    const jpg = await toBlob("image/jpeg");
+    if (jpg) return { blob: jpg, ext: "jpg", contentType: "image/jpeg" };
+    throw new Error("Fotoğraf dönüştürülemedi.");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -189,19 +217,20 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
       if (files.length > 0) {
         setStatus("Fotoğraflar yükleniyor...");
         for (let i = 0; i < files.length; i++) {
-          const blob = await compressToWebP(files[i]);
-          const key = `${user.id}/${inserted.id}/${Date.now()}-${i}.webp`;
+          const { blob, ext, contentType } = await encodeImage(files[i]);
+          const key = `${user.id}/${inserted.id}/${Date.now()}-${i}.${ext}`;
           const { error: upErr } = await supabase.storage
             .from("listing-images")
-            .upload(key, blob, { contentType: "image/webp", cacheControl: "31536000" });
-          if (upErr) throw new Error("Fotoğraf yükleme hatası: " + upErr.message);
+            .upload(key, blob, { contentType, cacheControl: "31536000" });
+          if (upErr) throw new Error("Fotoğraf yüklenemedi: " + upErr.message);
 
-          await supabase.from("listing_media").insert([{
+          const { error: mediaErr } = await supabase.from("listing_media").insert([{
             listing_id: inserted.id,
             storage_key: key,
             sort_order: i,
             is_cover: i === 0,
           }]);
+          if (mediaErr) throw new Error("Fotoğraf kaydı eklenemedi: " + mediaErr.message);
 
           if (i === 0) {
             coverImage = supabase.storage
@@ -437,22 +466,40 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
           </div>
 
           {/* Fotoğraf */}
-          <label className="qlm-upload">
+          <div className="qlm-upload">
             <span className="qlm-upload-label">Araç Fotoğrafları (en az {MIN_PHOTOS} zorunlu · WebP · CDN)</span>
-            <div className="qlm-upload-box">
+            <label className="qlm-upload-box">
               <input
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, MAX_PHOTOS))}
+                onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
               />
               {files.length >= MIN_PHOTOS
                 ? <span className="qlm-upload-ok">✓ {files.length} fotoğraf seçildi</span>
                 : files.length > 0
                   ? <span>{files.length} fotoğraf seçildi · en az {MIN_PHOTOS} gerekli</span>
                   : <span>En az {MIN_PHOTOS} fotoğraf seçmek için tıklayın</span>}
-            </div>
-          </label>
+              <span className="qlm-upload-count">{files.length} / {MAX_PHOTOS}</span>
+            </label>
+            {previews.length > 0 && (
+              <div className="qlm-thumbs">
+                {previews.map((url, i) => (
+                  <div className="qlm-thumb" key={url}>
+                    <img src={url} alt={`Araç fotoğrafı ${i + 1}`} />
+                    <span className="qlm-thumb-no">{i + 1}</span>
+                    {i === 0 && <span className="qlm-thumb-cover">Kapak</span>}
+                    <button type="button" className="qlm-thumb-del" onClick={() => removeFile(i)} aria-label={`${i + 1}. fotoğrafı kaldır`}>
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {files.length > 0 && files.length < MIN_PHOTOS && (
+              <span className="qlm-upload-hint">En az {MIN_PHOTOS} fotoğraf gerekli. Kalan {MIN_PHOTOS - files.length} fotoğrafı ekleyin.</span>
+            )}
+          </div>
 
           <button type="submit" className="qlm-submit" disabled={loading || done}>
             {loading ? "Yayınlanıyor…" : done ? "✓ Yayında!" : "İlanı Yayınla"}

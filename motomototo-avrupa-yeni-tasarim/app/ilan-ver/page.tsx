@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft, Building2, Camera, Car, ChevronDown,
-  Fuel, Gauge, MapPin, Plus, User,
+  Fuel, Gauge, MapPin, Plus, User, X,
 } from "lucide-react";
 import { PROVINCES, composeCity } from "@/lib/listings";
 
@@ -19,32 +19,40 @@ const supabase = createClient(
 const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 15;
 
-async function compressAndUploadWebP(file: File, userId: string, listingId: string) {
-  const webpBlob: Blob = await new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const maxWidth = 1400;
-      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("Görsel işlenemedi."));
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error("WebP dönüştürme başarısız."))),
-        "image/webp", 0.82
-      );
-    };
-    img.onerror = () => reject(new Error("Fotoğraf okunamadı."));
-    img.src = URL.createObjectURL(file);
+async function encodeImage(file: File): Promise<{ blob: Blob; ext: string; contentType: string }> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
+    i.src = URL.createObjectURL(file);
   });
+  const maxWidth = 1400;
+  const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Görsel işlenemedi.");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  URL.revokeObjectURL(img.src);
 
-  const storageKey = `${userId}/${listingId}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.webp`;
-  const { error } = await supabase.storage.from("listing-images").upload(storageKey, webpBlob, {
-    contentType: "image/webp", cacheControl: "31536000",
+  const toBlob = (type: string) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
+
+  const webp = await toBlob("image/webp");
+  if (webp) return { blob: webp, ext: "webp", contentType: "image/webp" };
+  const jpg = await toBlob("image/jpeg");
+  if (jpg) return { blob: jpg, ext: "jpg", contentType: "image/jpeg" };
+  throw new Error("Fotoğraf dönüştürülemedi.");
+}
+
+async function compressAndUploadWebP(file: File, userId: string, listingId: string) {
+  const { blob, ext, contentType } = await encodeImage(file);
+  const storageKey = `${userId}/${listingId}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+  const { error } = await supabase.storage.from("listing-images").upload(storageKey, blob, {
+    contentType, cacheControl: "31536000",
   });
-  if (error) throw new Error("CDN yükleme hatası: " + error.message);
+  if (error) throw new Error("Fotoğraf yüklenemedi: " + error.message);
   return storageKey;
 }
 
@@ -68,6 +76,30 @@ export default function CreateListingPage() {
   const [province, setProvince] = useState("");
   const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+
+  const addFiles = (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    const incoming = Array.from(list);
+    const room = MAX_PHOTOS - files.length;
+    if (room <= 0) {
+      setErrorMsg(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.`);
+      return;
+    }
+    const accepted = incoming.slice(0, room);
+    setErrorMsg(null);
+    setFiles((prev) => [...prev, ...accepted]);
+    setPreviews((prev) => [...prev, ...accepted.map((f) => URL.createObjectURL(f))]);
+  };
+
+  const removeFile = (index: number) => {
+    setPreviews((prev) => {
+      const url = prev[index];
+      if (url) URL.revokeObjectURL(url);
+      return prev.filter((_, i) => i !== index);
+    });
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -115,10 +147,11 @@ export default function CreateListingPage() {
       setStatusText("Fotoğraflar WebP formatına dönüştürülüp CDN'e yükleniyor…");
       for (let i = 0; i < files.length; i++) {
         const storageKey = await compressAndUploadWebP(files[i], user.id, inserted.id);
-        await supabase.from("listing_media").insert([{
+        const { error: mediaErr } = await supabase.from("listing_media").insert([{
           listing_id: inserted.id, storage_key: storageKey,
           sort_order: i, is_cover: i === 0,
         }]);
+        if (mediaErr) throw new Error("Fotoğraf kaydı eklenemedi: " + mediaErr.message);
       }
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
       setTimeout(() => router.push("/"), 1500);
@@ -176,6 +209,21 @@ export default function CreateListingPage() {
         .iv-upload-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
         .iv-upload-ok { font-size: 12px; color: #059669; font-weight: 700; margin-top: 2px; }
         .iv-upload-warn { font-size: 12px; color: #b91c1c; font-weight: 700; margin-top: 2px; }
+        .iv-upload-count { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--navy);
+          background: #eef3f8; border-radius: 999px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; }
+        .iv-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 12px; }
+        .iv-thumb { position: relative; aspect-ratio: 4 / 3; border-radius: 9px; overflow: hidden;
+          border: 1px solid var(--line); background: #eef3f8; }
+        .iv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .iv-thumb-no { position: absolute; left: 5px; bottom: 5px; background: rgba(7,17,31,.72); color: #fff;
+          font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px; }
+        .iv-thumb-cover { position: absolute; left: 5px; top: 5px; background: var(--red); color: #fff;
+          font-size: 9.5px; font-weight: 800; border-radius: 5px; padding: 2px 5px; }
+        .iv-thumb-del { position: absolute; right: 5px; top: 5px; width: 22px; height: 22px; border: 0;
+          border-radius: 50%; background: rgba(7,17,31,.72); color: #fff; display: grid; place-items: center;
+          cursor: pointer; }
+        .iv-thumb-del:hover { background: var(--red); }
+        .iv-upload-hint { font-size: 12px; color: #b91c1c; font-weight: 600; margin-top: 8px; }
 
         .iv-alert { padding: 12px 15px; border-radius: 9px; font-size: 13px; margin-bottom: 20px; }
         .iv-alert.error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
@@ -354,9 +402,9 @@ export default function CreateListingPage() {
                 </div>
 
                 <div className="iv-section">Fotoğraflar</div>
-                <label className="iv-upload">
-                  <input type="file" required multiple accept="image/jpeg,image/png,image/webp"
-                    onChange={e=>setFiles(Array.from(e.target.files||[]).slice(0,MAX_PHOTOS))} />
+                <div className="iv-upload">
+                  <input type="file" multiple accept="image/jpeg,image/png,image/webp"
+                    onChange={e=>{ addFiles(e.target.files); e.target.value = ""; }} />
                   <div className="iv-upload-inner">
                     <span className="iv-upload-icon"><Camera size={18} /></span>
                     <div>
@@ -367,8 +415,27 @@ export default function CreateListingPage() {
                           : <div className="iv-upload-warn">{files.length} fotoğraf seçildi · En az {MIN_PHOTOS} fotoğraf gerekli</div>
                         : <div className="iv-upload-desc">En az {MIN_PHOTOS}, en fazla {MAX_PHOTOS} adet · JPG, PNG, WebP · Otomatik WebP optimize</div>}
                     </div>
+                    <span className="iv-upload-count">{files.length} / {MAX_PHOTOS}</span>
                   </div>
-                </label>
+                </div>
+
+                {previews.length > 0 && (
+                  <div className="iv-thumbs">
+                    {previews.map((url, i) => (
+                      <div className="iv-thumb" key={url}>
+                        <img src={url} alt={`Araç fotoğrafı ${i + 1}`} />
+                        <span className="iv-thumb-no">{i + 1}</span>
+                        {i === 0 && <span className="iv-thumb-cover">Kapak</span>}
+                        <button type="button" className="iv-thumb-del" onClick={() => removeFile(i)} aria-label={`${i + 1}. fotoğrafı kaldır`}>
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {files.length > 0 && files.length < MIN_PHOTOS && (
+                  <div className="iv-upload-hint">En az {MIN_PHOTOS} fotoğraf gerekli. Kalan {MIN_PHOTOS - files.length} fotoğrafı ekleyin.</div>
+                )}
 
                 <button type="submit" disabled={loading} className="iv-submit">
                   {loading ? "Yayınlanıyor…" : "İlanı Yayınla"}
