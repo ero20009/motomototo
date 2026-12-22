@@ -4,11 +4,11 @@ import { useState } from "react";
 import { ClipboardCheck, ChevronDown, Plus, Wrench } from "lucide-react";
 import {
   PART_STATES,
-  VEHICLE_PARTS,
   countParts,
   type PartState,
   type VehicleCondition,
 } from "@/lib/vehicleCondition";
+import VehicleDiagram from "./VehicleDiagram";
 
 type Props = {
   value: VehicleCondition;
@@ -23,6 +23,7 @@ const STATE_CLASS: Record<PartState, string> = {
 
 export default function VehicleConditionFields({ value, onChange }: Props) {
   const [open, setOpen] = useState(false);
+  const [brush, setBrush] = useState<PartState>("Boyalı");
   const counts = countParts(value.parts);
   const total = counts["Boyalı"] + counts["Lokal Boyalı"] + counts["Değişen"];
 
@@ -77,31 +78,27 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
 
       {open && (
         <div className="vc-panel">
-          <div className="vc-parts">
-            {VEHICLE_PARTS.map((part) => (
-              <div key={part} className="vc-part">
-                <span className="vc-part-name">{part}</span>
-                <div className="vc-opts" role="group" aria-label={part}>
-                  {PART_STATES.map((s) => {
-                    const active = value.parts[part] === s;
-                    return (
-                      <button
-                        key={s}
-                        type="button"
-                        className={`vc-opt ${STATE_CLASS[s]}${active ? " active" : ""}`}
-                        aria-pressed={active}
-                        onClick={() => setPart(part, s)}
-                      >
-                        {s}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+          <div className="vc-brush">
+            <span className="vc-brush-label">
+              Önce durumu seçin, sonra araç şemasında parçaya tıklayın:
+            </span>
+            <div className="vc-brush-opts" role="group" aria-label="İşaretlenecek durum">
+              {PART_STATES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`vc-opt ${STATE_CLASS[s]}${brush === s ? " active" : ""}`}
+                  aria-pressed={brush === s}
+                  onClick={() => setBrush(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
+          <VehicleDiagram parts={value.parts} onPartClick={(part) => setPart(part, brush)} />
           <div className="vc-sub">
-            Aynı parçaya tekrar tıklayarak seçimi kaldırabilirsiniz.
+            Aynı parçaya aynı durumla tekrar tıklayınca seçim kalkar. Şema üstten görünümdür; ön taraf yukarıdadır.
           </div>
         </div>
       )}

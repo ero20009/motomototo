@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useFavorites } from "@/lib/favorites";
+import VehicleDiagram from "@/app/VehicleDiagram";
 import { recordListingView } from "@/lib/savedSearches";
 import {
   buildVehicleSummary,
@@ -366,22 +367,21 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                 {partEntries.length > 0 && (
                   <>
                     <div className="vd-cond-sub">Boyalı veya değişen parçalar</div>
-                    <div className="vd-cond-groups">
+                    <VehicleDiagram parts={Object.fromEntries(partEntries)} />
+                    <div className="vd-cond-legend">
                       {(["Değişen", "Boyalı", "Lokal Boyalı"] as PartState[]).map((state) => {
-                      const list = partEntries.filter(([, v]) => v === state).map(([k]) => k);
-                      if (list.length === 0) return null;
-                      const cls = state === "Değişen" ? "changed" : state === "Boyalı" ? "painted" : "local";
-                      return (
-                        <div key={state} className={`vd-cond-group ${cls}`}>
-                          <span className="vd-cond-tag">{state} ({list.length})</span>
-                          <div className="vd-cond-parts">
-                            {list.map((p) => (
-                              <span key={p} className="vd-cond-part">{p}</span>
-                            ))}
-                          </div>
-                        </div>
-                      );
+                        const n = partEntries.filter(([, v]) => v === state).length;
+                        if (n === 0) return null;
+                        const cls = state === "Değişen" ? "changed" : state === "Boyalı" ? "painted" : "local";
+                        return (
+                          <span key={state} className={`vdi-leg ${cls}`}>
+                            <i /> {state} ({n})
+                          </span>
+                        );
                       })}
+                      {partEntries.length > 0 && (
+                        <span className="vdi-leg"><i /> Orijinal</span>
+                      )}
                     </div>
                   </>
                 )}
