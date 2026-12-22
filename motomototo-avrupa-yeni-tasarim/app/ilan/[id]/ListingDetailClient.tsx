@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   BadgeCheck,
@@ -11,6 +11,7 @@ import {
   Clock,
   Cog,
   ExternalLink,
+  Flag,
   Fuel,
   Gauge,
   Heart,
@@ -69,6 +70,14 @@ type Props = {
   similar: SimilarListing[];
 };
 
+const REPORT_REASONS = [
+  "İlanda belirtilen ürün/hizmet satılmış ya da kiralanmış",
+  "İlan kategorisi hatalı",
+  "İlan bilgileri hatalı veya yanlış",
+  "İlan birden fazla kere yayımlanmış",
+  "Diğer",
+];
+
 export default function ListingDetailClient({ listing, media, seller, similar }: Props) {
   const { favs, toggle } = useFavorites();
   const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
@@ -81,6 +90,13 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
   const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetail, setReportDetail] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportSent, setReportSent] = useState(false);
 
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
@@ -116,6 +132,62 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
       }
     })();
   }, [listing.id]);
+
+  /* Şikayet penceresi: Escape ile kapatma */
+  useEffect(() => {
+    if (!reportOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setReportOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [reportOpen]);
+
+  const openReport = () => {
+    setReportReason("");
+    setReportDetail("");
+    setReportError(null);
+    setReportSent(false);
+    setReportBusy(false);
+    setReportOpen(true);
+  };
+
+  const submitReport = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!reportReason) {
+      setReportError("Lütfen şikayet nedeninizi belirtiniz.");
+      return;
+    }
+    if (reportReason === "Diğer" && !reportDetail.trim()) {
+      setReportError("Lütfen şikayet nedeninizi kısaca yazın.");
+      return;
+    }
+    setReportBusy(true);
+    setReportError(null);
+    try {
+      const client = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+      );
+      const { data: sess } = await client.auth.getSession();
+      const { error } = await client.from("listing_reports").insert([
+        {
+          listing_id: listing.id,
+          reporter_id: sess.session?.user.id ?? null,
+          reason: reportReason,
+          details: reportDetail.trim() || null,
+        },
+      ]);
+      if (error) {
+        setReportError("Şikayet şu an kaydedilemedi. Lütfen daha sonra tekrar deneyin.");
+      } else {
+        setReportSent(true);
+      }
+    } catch {
+      setReportError("Şikayet şu an kaydedilemedi. Lütfen daha sonra tekrar deneyin.");
+    }
+    setReportBusy(false);
+  };
 
   /* Işık kutusu: klavye ile gezinme, Escape ile kapatma, arka plan kaydırma kilidi */
   useEffect(() => {
@@ -380,6 +452,10 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
               <a href="/guvenli-alisveris" className="vd-safe">
                 <ShieldCheck size={14} /> Güvenli alışveriş ipuçları
               </a>
+
+              <button type="button" className="vd-report-btn" onClick={openReport}>
+                <Flag size={14} /> İlan ile İlgili Şikayetim Var
+              </button>
             </div>
           </aside>
         </div>
@@ -425,6 +501,96 @@ export default function ListingDetailClient({ listing, media, seller, similar }:
           </span>
         </div>
       </footer>
+
+      {/* ── Şikayet penceresi ── */}
+      {reportOpen && (
+        <div
+          className="vd-report-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vd-report-title"
+          onClick={() => setReportOpen(false)}
+        >
+          <div className="vd-report" onClick={(e) => e.stopPropagation()}>
+            <div className="vd-report-head">
+              <div>
+                <h2 id="vd-report-title">İlan ile İlgili Şikayetim Var</h2>
+                <p>Lütfen şikayet nedeninizi belirtiniz.</p>
+              </div>
+              <button
+                type="button"
+                className="vd-report-close"
+                onClick={() => setReportOpen(false)}
+                aria-label="Kapat"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {reportSent ? (
+              <div className="vd-report-done">
+                <p>Şikayetiniz bize ulaştı. İlanı inceleyip gerekli işlemi yapacağız.</p>
+                <button type="button" className="vd-btn primary" onClick={() => setReportOpen(false)}>
+                  Kapat
+                </button>
+              </div>
+            ) : (
+              <form className="vd-report-form" onSubmit={submitReport}>
+                <div className="vd-report-opts" role="radiogroup" aria-label="Şikayet nedeni">
+                  {REPORT_REASONS.map((r) => (
+                    <label
+                      key={r}
+                      className={reportReason === r ? "vd-report-opt active" : "vd-report-opt"}
+                    >
+                      <input
+                        type="radio"
+                        name="report-reason"
+                        value={r}
+                        checked={reportReason === r}
+                        onChange={() => {
+                          setReportReason(r);
+                          setReportError(null);
+                        }}
+                      />
+                      <span>{r}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {reportReason === "Diğer" && (
+                  <textarea
+                    className="vd-report-text"
+                    value={reportDetail}
+                    onChange={(e) => setReportDetail(e.target.value)}
+                    placeholder="Şikayet nedeninizi kısaca yazın"
+                    rows={3}
+                    maxLength={1000}
+                  />
+                )}
+
+                {reportError && (
+                  <div className="vd-report-err" role="alert">
+                    {reportError}
+                  </div>
+                )}
+
+                <div className="vd-report-actions">
+                  <button
+                    type="button"
+                    className="vd-btn secondary"
+                    onClick={() => setReportOpen(false)}
+                  >
+                    Vazgeç
+                  </button>
+                  <button type="submit" className="vd-btn primary" disabled={reportBusy}>
+                    {reportBusy ? "Gönderiliyor..." : "Şikayeti gönder"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ── Tam ekran fotoğraf görüntüleyici ── */}
       {lightbox && (
