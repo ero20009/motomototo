@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   BadgeCheck,
@@ -39,8 +39,6 @@ const supabase = createClient(
 type SellerType = "bireysel" | "kurumsal";
 
 interface Props {
-  open: boolean;
-  onClose: () => void;
   onListingAdded: (listing: ListingCard) => void;
 }
 
@@ -60,9 +58,7 @@ const CATEGORIES = [
   "Diğer araçlar",
 ];
 
-export default function QuickListingModal({ open, onClose, onListingAdded }: Props) {
-  const overlayRef = useRef<HTMLDivElement>(null);
-
+export default function QuickListingModal({ onListingAdded }: Props) {
   const [sellerType, setSellerType] = useState<SellerType>("bireysel");
   const [category, setCategory] = useState("Otomobil");
   const [brand, setBrand] = useState("");
@@ -108,25 +104,6 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  /* Modal açıldığında body scroll kilitle */
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
-
-  /* Escape ile kapat */
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    if (open) document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const reset = () => {
     setBrand(""); setModel(""); setYear(new Date().getFullYear());
     setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
@@ -137,8 +114,6 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
     setFuel("Benzin"); setGear("Otomatik"); setCategory("Otomobil");
     setSellerType("bireysel"); setError(null); setStatus(""); setDone(false);
   };
-
-  const handleClose = () => { reset(); onClose(); };
 
   const encodeImage = async (file: File): Promise<{ blob: Blob; ext: string; contentType: string }> => {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -177,6 +152,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
       );
       return;
     }
+    setDone(false);
     setLoading(true);
     setError(null);
     const cityValue = composeCity(province, district);
@@ -319,9 +295,8 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
       };
 
       onListingAdded(newListing);
+      reset();
       setDone(true);
-      setStatus("");
-      setTimeout(handleClose, 2000);
     } catch (err: any) {
       setError(err.message || "Beklenmeyen bir hata oluştu.");
     } finally {
@@ -330,28 +305,17 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   };
 
   return (
-    /* Overlay */
-    <div
-      ref={overlayRef}
-      className="qlm-overlay"
-      onClick={(e) => { if (e.target === overlayRef.current) handleClose(); }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Hızlı İlan Ver"
-    >
-      <div className="qlm-drawer">
+    <section id="hizli-ilan" className="wrap qlm-section" aria-label="Hızlı İlan Ver">
+      <div className="qlm-inline">
         {/* Başlık */}
         <div className="qlm-head">
           <div className="qlm-head-left">
             <span className="qlm-badge"><Plus size={15} /></span>
             <div>
               <div className="qlm-title">Hızlı İlan Ver</div>
-              <div className="qlm-subtitle">Ücretsiz · Anında yayın</div>
+              <div className="qlm-subtitle">Ücretsiz · Anında yayın · Formu doldurup buradan yayınlayın</div>
             </div>
           </div>
-          <button type="button" className="qlm-close" onClick={handleClose} aria-label="Kapat">
-            <X size={20} />
-          </button>
         </div>
 
         {/* Bireysel / Kurumsal seçimi */}
@@ -725,6 +689,6 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
           </a>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

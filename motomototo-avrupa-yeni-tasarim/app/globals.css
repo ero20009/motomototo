@@ -794,52 +794,33 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 
 /* ==========================================================================
-   Hızlı İlan Ver — Modal (Drawer)
+   Hızlı İlan Ver — Ana sayfa içi bölüm
    ========================================================================== */
 
-.qlm-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 24, 42, .72);
-  backdrop-filter: blur(4px);
-  z-index: 1000;
-  display: flex;
-  justify-content: flex-end;
-  animation: qlmOverlayIn .2s ease both;
+.qlm-section {
+  padding-top: 28px;
+  padding-bottom: 4px;
+  scroll-margin-top: 16px;
 }
 
-@keyframes qlmOverlayIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.qlm-drawer {
-  width: min(540px, 100vw);
-  height: 100dvh;
-  overflow-y: auto;
+.qlm-inline {
   background: #fff;
-  box-shadow: -18px 0 60px rgba(10,24,42,.24);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 14px 40px #0e284315;
   display: flex;
   flex-direction: column;
-  animation: qlmDrawerIn .28s cubic-bezier(.22,.61,.36,1) both;
+  overflow: hidden;
 }
 
-@keyframes qlmDrawerIn {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0); }
-}
-
-/* Drawer başlık */
+/* Bölüm başlık */
 .qlm-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 22px 24px 18px;
   border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
   background: #fff;
-  z-index: 1;
 }
 
 .qlm-head-left { display: flex; align-items: center; gap: 12px; }
@@ -1141,7 +1122,7 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
    ========================================================================== */
 
 @media (max-width: 540px) {
-  .qlm-drawer { width: 100vw; }
+  .qlm-section { padding-top: 20px; }
   .qlm-form { padding: 16px 16px; }
   .qlm-head { padding: 18px 16px 14px; }
   .qlm-seller-toggle { padding: 14px 16px 0; }

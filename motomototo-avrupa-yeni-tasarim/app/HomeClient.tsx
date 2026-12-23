@@ -189,7 +189,6 @@ export default function HomeClient({
   /* ── UI durumu ── */
   const { favs, toggle } = useFavorites();
   const [menu, setMenu] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
 
   /* ── Giriş durumu: üst menüde "Panelim" yalnızca girişliyken görünür ── */
@@ -393,14 +392,11 @@ export default function HomeClient({
   const goToListings = () =>
     document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" });
 
+  const openQuickListing = () =>
+    document.getElementById("hizli-ilan")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   return (
     <>
-      <QuickListingModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onListingAdded={handleListingAdded}
-      />
-
       <div className="topline">
         <div className="wrap topline-inner">
           <span>Türkiye genelinde araç ilanları</span>
@@ -433,7 +429,7 @@ export default function HomeClient({
             ) : (
               <a href="/giris" className="login">Giriş yap</a>
             )}
-            <button type="button" className="sell" onClick={() => setModalOpen(true)}>
+            <button type="button" className="sell" onClick={openQuickListing}>
               <Plus size={17} /> Ücretsiz ilan ver
             </button>
           </div>
@@ -461,7 +457,7 @@ export default function HomeClient({
             <button
               type="button"
               className="mobile-cta"
-              onClick={() => { setMenu(false); setModalOpen(true); }}
+              onClick={() => { setMenu(false); openQuickListing(); }}
             >
               Ücretsiz ilan ver
             </button>
@@ -493,7 +489,7 @@ export default function HomeClient({
                 dolaş, tarzına uyan modelleri tek dokunuşla yakala.
               </p>
               <div className="hero-actions">
-                <button type="button" className="hero-ilan-btn" onClick={() => setModalOpen(true)}>
+                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
                   <Plus size={18} />
                   Hızlı İlan Ver
                 </button>
@@ -741,13 +737,16 @@ export default function HomeClient({
                 <button type="button" className="vsearch-save" onClick={handleSaveSearch}>
                   <Bookmark size={13} /> Aramayı kaydet
                 </button>
-                <button type="button" className="search-quick-ilan" onClick={() => setModalOpen(true)}>
+                <button type="button" className="search-quick-ilan" onClick={openQuickListing}>
                   <Plus size={13} /> Hızlı İlan Ver
                 </button>
               </div>
             </div>
           </div>
         </section>
+
+        {/* ── Hızlı İlan Ver (ana sayfa içinde) ── */}
+        <QuickListingModal onListingAdded={handleListingAdded} />
 
         {/* ── Güven şeridi ── */}
         <section className="wrap trust-row">
@@ -849,7 +848,7 @@ export default function HomeClient({
                     <RotateCcw size={14} /> Filtreleri temizle
                   </button>
                 )}
-                <button type="button" className="hero-ilan-btn" onClick={() => setModalOpen(true)}>
+                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
                   <Plus size={16} /> Ücretsiz ilan ver
                 </button>
               </div>
@@ -983,7 +982,7 @@ export default function HomeClient({
             <a href="#arama">Gelişmiş arama</a>
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
+              onClick={openQuickListing}
               style={{ background: "none", border: 0, color: "#a9b7c8", fontSize: 14, cursor: "pointer", textAlign: "left", padding: 0 }}
             >
               İlan ver
