@@ -89,7 +89,8 @@ h1, h2 { text-wrap: balance; }
 .hero-content { position: relative; color: #fff; }
 
 .eyebrow { font-size: 12px; letter-spacing: 1.8px; font-weight: 800; color: #dbe5f0; display: flex; align-items: center; gap: 10px; }
-.eyebrow span { width: 22px; height: 2px; background: var(--red-soft); flex-shrink: 0; }
+.eyebrow > span:not(.shiny-text) { width: 22px; height: 2px; background: var(--red-soft); flex-shrink: 0; }
+.eyebrow .shiny-text { display: inline-block; }
 .eyebrow.dark { color: var(--muted); }
 
 h1, h2 { letter-spacing: -1.5px; }
@@ -596,7 +597,6 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   border-radius: 18px;
   padding: 18px;
   backdrop-filter: blur(8px);
-  animation: hvFadeIn .5s ease both;
 }
 
 @keyframes hvFadeIn {
@@ -2836,3 +2836,66 @@ button.vdi-lg:focus-visible { border-color: var(--blue); }
 .vd-cond-exp.ok .vd-cond-exp-icon { background: #ecfdf5; color: #059669; }
 .vd-cond-exp strong { display: block; font-size: 13.5px; color: var(--navy); }
 .vd-cond-exp span { font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   Hareket: Lenis yumuşak kaydırma + React Bits uyarlamaları (BlurText,
+   ShinyText, SpotlightCard)
+   ========================================================================== */
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* BlurText: kelimeler sırayla bulanıklıktan netleşir */
+.blur-text { display: inline-block; }
+.bt-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(6px);
+  animation: btIn .6s cubic-bezier(.22,.68,0,1) forwards;
+}
+@keyframes btIn {
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* ShinyText: kayan ışık */
+.shiny-text {
+  background: linear-gradient(110deg, #dbe5f0 35%, #ffffff 50%, #dbe5f0 65%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shinyText 3.4s linear infinite;
+}
+@keyframes shinyText {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* SpotlightCard: imleci izleyen ışık */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  --mx: 50%;
+  --my: 50%;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s;
+  background: radial-gradient(220px circle at var(--mx) var(--my), rgba(29, 71, 115, .14), transparent 65%);
+}
+.spotlight-card:hover::before { opacity: 1; }
+.trust-row > .spotlight-card { padding: 14px; margin: -14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-word { opacity: 1; filter: none; transform: none; animation: none; }
+  .shiny-text { animation: none; background: none; color: inherit; -webkit-text-fill-color: currentColor; }
+  .spotlight-card::before { display: none; }
+}

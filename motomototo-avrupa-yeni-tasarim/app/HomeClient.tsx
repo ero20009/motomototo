@@ -23,6 +23,10 @@ import {
   X,
 } from "lucide-react";
 import QuickListingModal from "./QuickListingModal";
+import BlurText from "./components/BlurText";
+import ShinyText from "./components/ShinyText";
+import SpotlightCard from "./components/SpotlightCard";
+import HomeAnimations from "./components/HomeAnimations";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
 import {
@@ -97,7 +101,7 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
     <div className="hv-wrap">
       <div className="hv-header">
         <span className="hv-dot" />
-        <span className="hv-label">CANLI VİTRİN</span>
+        <span className="hv-label"><ShinyText text="CANLI VİTRİN" /></span>
         <span className="hv-count">{pool.length} ilan</span>
       </div>
 
@@ -473,12 +477,16 @@ export default function HomeClient({
             <div className="hero-content">
               <div className="eyebrow">
                 <span />
-                VİTRİN · ARAÇ İLAN PLATFORMU
+                <ShinyText text="VİTRİN · ARAÇ İLAN PLATFORMU" />
               </div>
               <h1>
-                Otomobil dünyasının
-                <br />
-                <em>en keyifli vitrini.</em>
+                <BlurText
+                  segments={[
+                    { text: "Otomobil dünyasının" },
+                    { br: true },
+                    { text: "en keyifli vitrini.", em: true },
+                  ]}
+                />
               </h1>
               <p>
                 Sıkıcı listeleri unut. Bol fotoğraflı ilanlar arasında özgürce
@@ -743,34 +751,34 @@ export default function HomeClient({
 
         {/* ── Güven şeridi ── */}
         <section className="wrap trust-row">
-          <div>
+          <SpotlightCard>
             <span className="trust-icon"><Gauge /></span>
             <div>
               <b>Net ilan bilgileri</b>
               <small>Fiyat, kilometre ve araç bilgileri tek kartta</small>
             </div>
-          </div>
-          <div>
+          </SpotlightCard>
+          <SpotlightCard>
             <span className="trust-icon"><SlidersHorizontal /></span>
             <div>
               <b>Gelişmiş arama</b>
               <small>Marka, model, fiyat, yıl, km, il ve ilçe filtresi</small>
             </div>
-          </div>
-          <div>
+          </SpotlightCard>
+          <SpotlightCard>
             <span className="trust-icon"><Building2 /></span>
             <div>
               <b>Kurumsal satıcılar</b>
               <small>Galeriler için kurumsal hesap başvurusu</small>
             </div>
-          </div>
-          <div>
+          </SpotlightCard>
+          <SpotlightCard>
             <span className="trust-icon"><Heart /></span>
             <div>
               <b>Favoriler</b>
               <small>Beğendiğiniz ilanları işaretleyin, sonra dönün</small>
             </div>
-          </div>
+          </SpotlightCard>
         </section>
 
         {/* ── Vitrin ── */}
@@ -1002,6 +1010,7 @@ export default function HomeClient({
           <span>Türkiye · TL</span>
         </div>
       </footer>
+      <HomeAnimations />
     </>
   );
 }
