@@ -138,7 +138,7 @@ export default function LoginPage() {
           <div className="gp-header-inner">
             <Link href="/" className="gp-logo">
               <span className="gp-logo-mark">M</span>
-              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <Link href="/" className="gp-back">
               <ArrowLeft size={14} /> Ana Sayfa

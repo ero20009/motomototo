@@ -328,7 +328,7 @@ export default function CreateListingPage() {
           <div className="wrap nav">
             <Link className="logo" href="/">
               <span className="logo-mark">M</span>
-              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <nav>
               <a href="/#ilanlar">Araç bul</a>

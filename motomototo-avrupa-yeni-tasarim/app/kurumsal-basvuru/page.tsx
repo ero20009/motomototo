@@ -87,7 +87,7 @@ export default function CorporateApplicationPage() {
         <div className="topline"><div className="wrap topline-inner"><span>Motomototo · Kurumsal Başvuru</span></div></div>
         <header className="header">
           <div className="wrap nav">
-            <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span></Link>
+            <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           </div>
         </header>
         <div className="cb-success-wrap">
@@ -109,7 +109,7 @@ export default function CorporateApplicationPage() {
 
       <header className="header">
         <div className="wrap nav">
-          <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span></Link>
+          <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           <nav>
             <a href="/#ilanlar">Araç bul</a>
             <a href="/kurumsal-basvuru" className="active">Kurumsal</a>

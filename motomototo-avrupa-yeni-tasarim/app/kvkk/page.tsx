@@ -43,7 +43,7 @@ export default function KvkkPage() {
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "#142c4b", fontSize: 18, fontWeight: 800, letterSpacing: "-0.5px", textDecoration: "none" }}>
             <span style={{ width: 36, height: 36, borderRadius: 9, background: "#d23a2f", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800, fontStyle: "italic" }}>M</span>
             <span>
-              MOTOMOTOTO
+              MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span>
               <small style={{ display: "block", fontSize: 8, letterSpacing: 2, color: "#8793a2", fontWeight: 700, marginTop: 1 }}>ARAÇ PAZARYERİ</small>
             </span>
           </Link>

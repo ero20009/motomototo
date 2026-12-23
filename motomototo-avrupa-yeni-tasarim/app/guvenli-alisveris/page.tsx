@@ -95,7 +95,7 @@ export default function SafeShoppingPage() {
           <div className="gs-header-inner">
             <Link href="/" className="gs-logo">
               <span className="gs-logo-mark">M</span>
-              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <Link href="/" className="gs-back">
               <ArrowLeft size={14} /> Ana Sayfa
