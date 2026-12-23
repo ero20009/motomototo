@@ -986,7 +986,7 @@ export default function HomeClient({
             <a className="logo light" href="/">
               <span className="logo-mark">M</span>
               <span>
-                MOTOMOT<span style={{ color: "#6ea8ff" }}>OTO</span>
+                MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
             </a>
@@ -999,7 +999,7 @@ export default function HomeClient({
             <button
               type="button"
               onClick={openQuickListing}
-              style={{ background: "none", border: 0, color: "#a9b7c8", fontSize: 14, cursor: "pointer", textAlign: "left", padding: 0 }}
+              style={{ background: "none", border: 0, color: "#5f6d7e", fontSize: 14, cursor: "pointer", textAlign: "left", padding: 0 }}
             >
               İlan ver
             </button>

@@ -3062,3 +3062,113 @@ html.scroll-locked body {
   .scroll-progress { display: none; }
   .tilt { transform: none; transition: none; }
 }
+/* ==========================================================================
+   CLEAN TEMA — Beyaz, sade ve kurumsal görünüm
+   ========================================================================== */
+
+/* Üst şerit: açık zemin, ince çizgi */
+.topline { background: #fff; color: #6b7280; border-bottom: 1px solid #eef0f3; }
+.topline-inner a:hover { color: #101828; }
+
+/* Header: daha sade ve ince */
+.header { height: 72px; border-bottom: 1px solid #eef0f3; }
+.nav > nav { color: #4b5563; gap: 28px; }
+.nav > nav a.active::after { height: 2px; background: #0b5cff; }
+.logo { letter-spacing: -.4px; }
+.logo-mark { border-radius: 8px; }
+.sell { border-radius: 6px; box-shadow: none; font-weight: 600; }
+.sell:hover { transform: none; }
+
+/* Hero: açık ve ferah */
+.hero { background: #fff; min-height: auto; padding-bottom: 16px; }
+.hero-bg { display: none; }
+.hero-content { color: #101828; }
+.hero .eyebrow { color: #6b7280; letter-spacing: 1.4px; font-weight: 700; }
+.eyebrow > span:not(.shiny-text) { background: #0b5cff; }
+h1 { font-size: 50px; font-weight: 700; letter-spacing: -1.2px; }
+h1 em, h2 em { color: #0b5cff; }
+.hero-content p { color: #5f6d7e; font-size: 17px; line-height: 1.7; }
+.hero-note { color: #6b7280; }
+.hero-note svg { color: #0b5cff; }
+.hero-ilan-btn { border-radius: 6px; box-shadow: none; font-weight: 700; }
+.hero-ilan-btn:hover { transform: none; }
+.hero-corp-btn {
+  background: #fff; color: #101828; border: 1px solid #d9dde4;
+  border-radius: 6px; backdrop-filter: none;
+}
+.hero-corp-btn:hover { background: #f7f8fa; border-color: #b9c0cb; }
+@media (min-width: 769px) {
+  .hero-split { padding-top: 60px; padding-bottom: 48px; gap: 56px; }
+}
+
+/* Hero vitrin kartı: açık zemin */
+.hv-wrap {
+  background: #f7f8fa; border: 1px solid #e9ecf1;
+  border-radius: 14px; backdrop-filter: none;
+}
+.hv-label { color: #6b7280; }
+.hv-count { color: #9aa3af; }
+.hv-main-card { border: 1px solid #e9ecf1; }
+.hv-main-link { border-radius: 6px; }
+.hv-thumb { background: #fff; border-color: #e9ecf1; }
+.hv-thumb:hover { border-color: #cfd5de; }
+.hv-thumb span { color: #6b7280; }
+.hv-dot-btn { background: #d5d9e0; }
+.hv-empty-visual { display: none; }
+.hv-empty b { color: #101828; font-size: 15px; }
+.hv-empty p { color: #6b7280; }
+.hv-empty { padding: 40px 16px; }
+
+/* Arama paneli: gölgesiz, ince çerçeve */
+.search-wrap { margin-top: 8px; }
+.vsearch-panel {
+  box-shadow: none; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 16px 20px 14px;
+}
+
+/* Güven şeridi: sade */
+.trust-row { padding: 40px 0 36px; border-bottom: 1px solid #eef0f3; gap: 18px; }
+.trust-icon { background: #f4f6f9; color: #0b5cff; border-radius: 10px; }
+.trust-row h3 { color: #101828; font-weight: 700; }
+
+/* Vitrin kartları: düz, ince çerçeveli */
+.section-head h2, .dealer h2 { font-size: 32px; font-weight: 700; letter-spacing: -.6px; }
+.vit-card {
+  border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: none;
+}
+.vit-card:hover {
+  transform: none; box-shadow: 0 8px 24px rgba(16, 24, 40, .07);
+  border-color: #d5d9e0;
+}
+.vit-body { padding: 16px 18px 18px; }
+
+/* Hızlı ilan formu: sade kart */
+.qlm-inline { border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: none; }
+.qlm-badge { border-radius: 8px; }
+.qlm-seller-btn, .qlm-field input, .qlm-field select { border-radius: 6px; }
+
+/* Kurumsal bölüm: koyu blok yerine açık zemin */
+.dealer {
+  background: #f6f7f9; border-top: 1px solid #eef0f3; border-bottom: 1px solid #eef0f3;
+}
+.dealer .eyebrow { color: #6b7280; }
+.dealer h2 { color: #101828; font-size: 34px; margin: 12px 0 10px; }
+.dealer p { color: #5f6d7e; }
+.dealer-link { color: #0b5cff; }
+.dealer-car::after { background: linear-gradient(90deg, #f6f7f9 0%, transparent 45%); }
+.dealer-stat {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: none;
+}
+.dealer-stat strong { color: #0b5cff; }
+.dealer-stat span { color: #6b7280; }
+
+/* Footer: açık zemin */
+footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
+.footer-main { padding: 44px 0 32px; }
+.logo.light { color: #101828; }
+.logo.light small { color: #6b7280; }
+.footer-brand p { color: #6b7280; }
+.footer-main > div > h3 { color: #101828; font-size: 13px; letter-spacing: .2px; }
+.footer-main > div > a:not(.logo) { color: #5f6d7e; }
+.footer-main > div > a:not(.logo):hover { color: #101828; }
+.footer-bottom { border-top: 1px solid #e5e7eb; color: #6b7280; }
