@@ -35,7 +35,7 @@ export default function LoginPage() {
       if (error) {
         setMsg({ type: "err", text: error.message });
       } else if (data.session) {
-        router.push("/");
+        router.push("/#hizli-ilan");
       } else {
         setMsg({ type: "ok", text: "Kayıt başarılı! E-posta adresinize gelen onay linkine tıkladıktan sonra giriş yapabilirsiniz." });
       }
@@ -44,7 +44,7 @@ export default function LoginPage() {
       if (error) {
         setMsg({ type: "err", text: "Giriş başarısız: " + error.message });
       } else {
-        router.push("/");
+        router.push("/#hizli-ilan");
       }
     }
     setLoading(false);

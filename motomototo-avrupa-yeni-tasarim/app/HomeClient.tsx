@@ -219,6 +219,11 @@ export default function HomeClient({
 
   /* ── URL'deki kayıtlı arama parametrelerini uygula ── */
   useEffect(() => {
+    /* Giriş sonrası ana sayfaya #hizli-ilan ile gelinirse form bölümüne kaydır */
+    if (window.location.hash === "#hizli-ilan") {
+      setTimeout(() => scrollToId("hizli-ilan", -16), 350);
+      return;
+    }
     const sp = new URLSearchParams(window.location.search);
     const pick = (k: string) => sp.get(k) || "";
     if (!Array.from(sp.keys()).length) return;
