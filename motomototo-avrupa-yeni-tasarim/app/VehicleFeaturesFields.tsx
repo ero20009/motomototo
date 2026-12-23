@@ -24,7 +24,7 @@ export default function VehicleFeaturesFields({ value, onChange }: Props) {
         <div>
           <div className="vff-title"><ListChecks size={14} /> İlan Özellikleri</div>
           <div className="vff-sub">
-            Aracınızda bulunan donanımları seçin. İstediğiniz kadar seçim yapabilirsiniz.
+            Aracınızda bulunan donanım özelliklerini listeden seçin. Birden fazla seçenek işaretleyebilirsiniz.
           </div>
         </div>
         <span className="vff-count">{value.length} seçili</span>

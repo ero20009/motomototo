@@ -313,7 +313,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
             <span className="qlm-badge"><Plus size={15} /></span>
             <div>
               <div className="qlm-title">Hızlı İlan Ver</div>
-              <div className="qlm-subtitle">Ücretsiz · Anında yayın · Formu doldurup buradan yayınlayın</div>
+              <div className="qlm-subtitle">Ücretsiz ilan oluşturun ve anında yayınlayın.</div>
             </div>
           </div>
         </div>
@@ -340,8 +340,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           <div className="qlm-corp-note">
             <BadgeCheck size={15} />
             <span>
-              Kurumsal hesabınızla ilan verilecek. Hesabınız yoksa{" "}
-              <a href="/kurumsal-basvuru">kurumsal başvuru</a> yapın.
+              İlanınız kurumsal hesabınız üzerinden yayınlanacaktır. Kurumsal hesabınız bulunmuyorsa{" "}
+              <a href="/kurumsal-basvuru">kurumsal başvuru</a> yapabilirsiniz.
             </span>
           </div>
         )}

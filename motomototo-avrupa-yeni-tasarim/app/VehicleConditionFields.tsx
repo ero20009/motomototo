@@ -84,7 +84,7 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
         <div>
           <div className="vc-title"><Wrench size={14} /> Boyalı veya Değişen Parça</div>
           <div className="vc-sub">
-            Aracınızda boyalı, lokal boyalı veya değişen parça varsa ekleyin. Orijinal parçaları işaretlemenize gerek yok.
+            Aracınızda boyalı, lokal boyalı veya değişen parça bulunuyorsa ekleyin. Orijinal parçalar için işaretleme yapmanıza gerek yoktur.
           </div>
         </div>
         <button
@@ -116,7 +116,7 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
       {open && (
         <div className="vc-panel">
           <div className="vc-sub">
-            Önce durumu seçin, sonra araç şemasında parçaya tıklayın. Bir parçayı orijinale çevirmek için parçaya tıklayıp “Orijinal”e basın ya da aynı duruma tekrar tıklayın.
+            Önce parça durumunu seçin, ardından araç şemasında ilgili parçaya tıklayın. Bir parçayı orijinal durumuna döndürmek için parçayı seçip “Orijinal” düğmesine basın veya aynı duruma yeniden tıklayın.
           </div>
           <div className="vdi-legend" role="group" aria-label="İşaretlenecek durum">
             {BRUSHES.map((b) => (
@@ -139,7 +139,7 @@ export default function VehicleConditionFields({ value, onChange }: Props) {
           <VehicleDiagram parts={value.parts} onPartClick={clickPart} />
           <VehiclePartLists parts={value.parts} />
           <div className="vc-sub">
-            Şema üstten görünümdür; ön taraf yukarıdadır. Parçanın adı için üzerine gelin; seçtiğiniz parçalar aşağıdaki listede görünür.
+            Şema üstten görünümü gösterir; aracın ön tarafı yukarıdadır. Parça adını görmek için imleci parçanın üzerine getirin. Seçtiğiniz parçalar aşağıdaki listede görüntülenir.
           </div>
         </div>
       )}
