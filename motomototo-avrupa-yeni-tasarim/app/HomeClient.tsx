@@ -60,6 +60,35 @@ function toNumberOrNull(value: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/* ── Hero kurumsal banner ── */
+function HeroBanner() {
+  return (
+    <aside className="hero-banner" aria-label="Kurumsal güven">
+      <span className="hb-tag">KURUMSAL PLATFORM</span>
+      <h2 className="hb-title">
+        Güvenle alın,<br /><em>güvenle satın.</em>
+      </h2>
+      <p className="hb-desc">
+        Onaylı galeriler ve bireysel satıcılar aynı vitrinde. Şeffaf ilan
+        bilgileriyle aracınızı kolayca bulun.
+      </p>
+      <ul className="hb-list">
+        <li><Check size={15} /> Onaylı kurumsal galeri rozeti</li>
+        <li><Check size={15} /> Ücretsiz ilan, hızlı yayın</li>
+        <li><Check size={15} /> Şeffaf fiyat ve araç bilgileri</li>
+      </ul>
+      <div className="hb-stats">
+        <div><b>7/24</b><span>Açık platform</span></div>
+        <div><b>3 ilan</b><span>Ücretsiz hak</span></div>
+        <div><b>%100</b><span>Güvenli iletişim</span></div>
+      </div>
+      <a href="/kurumsal-basvuru" className="hb-cta">
+        Kurumsal başvuru yap <ArrowRight size={15} />
+      </a>
+    </aside>
+  );
+}
+
 /* ── Hero vitrin (dönen büyük kart) ── */
 function HeroVitrin({ listings }: { listings: ListingCard[] }) {
   const pool = listings.slice(0, 12);
@@ -517,7 +546,7 @@ export default function HomeClient({
               </div>
             </div>
 
-            <HeroVitrin listings={liveListings} />
+            <HeroBanner />
           </div>
         </section>
 
