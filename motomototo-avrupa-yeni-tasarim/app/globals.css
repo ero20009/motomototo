@@ -3172,3 +3172,11 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 .footer-main > div > a:not(.logo) { color: #5f6d7e; }
 .footer-main > div > a:not(.logo):hover { color: #101828; }
 .footer-bottom { border-top: 1px solid #e5e7eb; color: #6b7280; }
+
+/* Hero üst etiketi: açık zeminde okunur koyu gri parıltı */
+.hero .shiny-text {
+  background: linear-gradient(110deg, #6b7280 35%, #101828 50%, #6b7280 65%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
