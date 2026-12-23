@@ -25,6 +25,7 @@ import {
   type ListingDetails,
 } from "@/lib/listingDetails";
 import VehicleConditionFields from "../VehicleConditionFields";
+import VehicleFeaturesFields from "../VehicleFeaturesFields";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -95,6 +96,7 @@ export default function CreateListingPage() {
   const [previews, setPreviews] = useState<string[]>([]);
   const [condition, setCondition] = useState<VehicleCondition>(() => emptyCondition());
   const [details, setDetails] = useState<ListingDetails>(() => defaultListingDetails());
+  const [features, setFeatures] = useState<string[]>([]);
 
   const addFiles = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -149,7 +151,7 @@ export default function CreateListingPage() {
           `Bir ilanı yayınlamak için en az ${MIN_PHOTOS} adet araç fotoğrafı yüklemelisiniz.`
         );
       const wantsCondition = hasVehicleCondition(condition);
-      const detailsPayload = listingDetailsPayload(details);
+      const detailsPayload = listingDetailsPayload({ ...details, features });
       /* Tablo/kolon kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
       const { error: infoCheckErr } = await supabase
         .from("listing_vehicle_info")
@@ -525,6 +527,9 @@ export default function CreateListingPage() {
 
                 <div className="iv-section">Araç Özellikleri</div>
                 <VehicleConditionFields value={condition} onChange={setCondition} />
+
+                <div className="iv-section">İlan Özellikleri</div>
+                <VehicleFeaturesFields value={features} onChange={setFeatures} />
 
                 <div className="iv-section">Fiyat ve Konum</div>
                 <div className="iv-row">

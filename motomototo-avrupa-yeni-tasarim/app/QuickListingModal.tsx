@@ -29,6 +29,7 @@ import {
   type ListingDetails,
 } from "@/lib/listingDetails";
 import VehicleConditionFields from "./VehicleConditionFields";
+import VehicleFeaturesFields from "./VehicleFeaturesFields";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -77,6 +78,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const [previews, setPreviews] = useState<string[]>([]);
   const [condition, setCondition] = useState<VehicleCondition>(() => emptyCondition());
   const [details, setDetails] = useState<ListingDetails>(() => defaultListingDetails());
+  const [features, setFeatures] = useState<string[]>([]);
 
   const addFiles = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -131,6 +133,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
     setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setCondition(emptyCondition());
     setDetails(defaultListingDetails());
+    setFeatures([]);
     setFuel("Benzin"); setGear("Otomatik"); setCategory("Otomobil");
     setSellerType("bireysel"); setError(null); setStatus(""); setDone(false);
   };
@@ -211,6 +214,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
       const detailsPayload = listingDetailsPayload({
         ...details,
         seller: sellerType === "kurumsal" ? "Galeriden" : "Sahibinden",
+        features,
       });
       /* Tablo/kolon kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
       const { error: infoCheckErr } = await supabase
@@ -664,6 +668,9 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
 
           {/* Araç özellikleri: boyalı/değişen parça + ekspertiz */}
           <VehicleConditionFields value={condition} onChange={setCondition} />
+
+          {/* İlan özellikleri: güvenlik, iç/dış donanım, multimedya */}
+          <VehicleFeaturesFields value={features} onChange={setFeatures} />
 
           {/* Fotoğraf */}
           <div className="qlm-upload">

@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   Building2,
   Calendar,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -35,7 +36,7 @@ import {
   type SimilarListing,
 } from "@/lib/listings";
 import type { PartState, VehicleConditionData } from "@/lib/vehicleCondition";
-import type { ListingDetailsData } from "@/lib/listingDetails";
+import { FEATURE_GROUPS, type ListingDetailsData } from "@/lib/listingDetails";
 
 export interface FullListingDetail {
   id: string;
@@ -266,6 +267,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     { label: "Takas", value: d.barter || "-" },
   ];
 
+  const selectedFeatures = new Set(details?.features || []);
+  const featureGroups = FEATURE_GROUPS.map((g) => ({
+    title: g.title,
+    items: g.items.filter((item) => selectedFeatures.has(item)),
+  })).filter((g) => g.items.length > 0);
+
   const partEntries = Object.entries(condition?.parts || {}) as [string, PartState][];
   const expertise = condition?.expertise || null;
 
@@ -374,6 +381,26 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                 ))}
               </div>
             </section>
+
+            {featureGroups.length > 0 && (
+              <section className="vd-box">
+                <h2>İlan Özellikleri</h2>
+                <div className="vd-feats">
+                  {featureGroups.map((g) => (
+                    <div key={g.title} className="vd-feat-group">
+                      <h3>{g.title}</h3>
+                      <div className="vd-feat-list">
+                        {g.items.map((item) => (
+                          <span key={item} className="vd-feat">
+                            <Check size={13} /> {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {(partEntries.length > 0 || expertise) && (
               <section className="vd-box">
