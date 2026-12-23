@@ -217,13 +217,15 @@ export default function HomeClient({
     setLiveListings((prev) => [newListing, ...prev]);
   }, []);
 
+  useEffect(() => {
+    if (!loggedIn) return;
+    if (window.location.hash !== "#hizli-ilan") return;
+    const t = setTimeout(() => scrollToId("hizli-ilan", -16), 350);
+    return () => clearTimeout(t);
+  }, [loggedIn]);
+
   /* ── URL'deki kayıtlı arama parametrelerini uygula ── */
   useEffect(() => {
-    /* Giriş sonrası ana sayfaya #hizli-ilan ile gelinirse form bölümüne kaydır */
-    if (window.location.hash === "#hizli-ilan") {
-      setTimeout(() => scrollToId("hizli-ilan", -16), 350);
-      return;
-    }
     const sp = new URLSearchParams(window.location.search);
     const pick = (k: string) => sp.get(k) || "";
     if (!Array.from(sp.keys()).length) return;
@@ -398,7 +400,13 @@ export default function HomeClient({
 
   const goToListings = () => scrollToId("ilanlar");
 
-  const openQuickListing = () => scrollToId("hizli-ilan", -16);
+  const openQuickListing = () => {
+    if (loggedIn) {
+      scrollToId("hizli-ilan", -16);
+    } else {
+      window.location.href = "/giris";
+    }
+  };
 
   return (
     <>
@@ -751,8 +759,8 @@ export default function HomeClient({
           </div>
         </section>
 
-        {/* ── Hızlı İlan Ver (ana sayfa içinde) ── */}
-        <QuickListingModal onListingAdded={handleListingAdded} />
+        {/* ── Hızlı İlan Ver (ana sayfa içinde, yalnız girişliyken açık) ── */}
+        {loggedIn && <QuickListingModal onListingAdded={handleListingAdded} />}
 
         {/* ── Güven şeridi ── */}
         <section className="wrap trust-row" aria-labelledby="guven-baslik">
