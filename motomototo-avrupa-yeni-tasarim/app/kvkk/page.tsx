@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "KVKK ve Gizlilik Aydınlatma Metni",
   description:
-    "Motomototo KVKK ve GDPR aydınlatma metni: işlenen kişisel veriler, saklama ve güvenlik ile başvuru haklarınız.",
+    "Motomototo KVKK ve GDPR aydınlatma metni: işlenen kişisel veriler, saklama ve güvenlik önlemleri ile başvuru haklarınız hakkında ayrıntılı bilgi.",
   alternates: { canonical: "/kvkk" },
   openGraph: {
     title: "KVKK ve Gizlilik Aydınlatma Metni | Motomototo",

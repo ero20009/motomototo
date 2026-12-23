@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Kurumsal Mağaza Başvurusu",
   description:
-    "Galeriniz için Motomototo kurumsal hesabı açın: sınırsız ilan yayınlayın, mağaza sayfanızı oluşturun ve onaylı galeri rozetini kazanın.",
+    "Galeriniz için Motomototo kurumsal hesabı açın: sınırsız ilan yayınlayın, mağaza sayfanızı oluşturun ve onaylı galeri rozetinizi kazanın. Hemen başvurun.",
   alternates: { canonical: "/kurumsal-basvuru" },
   openGraph: {
     title: "Kurumsal Mağaza Başvurusu | Motomototo",

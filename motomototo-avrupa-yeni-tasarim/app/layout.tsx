@@ -7,7 +7,7 @@ import ScrollProgress from "./components/ScrollProgress";
 const SITE_URL = "https://motomototo.com.tr";
 const SITE_NAME = "Motomototo";
 const DESCRIPTION =
-  "Motomototo'da satılık otomobil, SUV ve ticari araç ilanlarını keşfedin, karşılaştırın ve satıcılarla güvenle iletişime geçin.";
+  "Motomototo'da satılık otomobil, SUV, ticari araç ve tarım traktörü ilanlarını keşfedin. Fiyat, kilometre ve konuma göre filtreleyin, güvenle iletişime geçin.";
 
 // Türkçe karakterler (ğ, ş, ı, İ) için latin-ext şart.
 // Fontlar derleme sırasında indirilip kendi domaininizden sunulur: ek istek ve render engeli yok.
