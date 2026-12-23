@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   BadgeCheck,
@@ -20,7 +20,6 @@ import {
   MessageSquare,
   Phone,
   ShieldCheck,
-  Tag,
   User,
   X,
 } from "lucide-react";
@@ -36,6 +35,7 @@ import {
   type SimilarListing,
 } from "@/lib/listings";
 import type { PartState, VehicleConditionData } from "@/lib/vehicleCondition";
+import type { ListingDetailsData } from "@/lib/listingDetails";
 
 export interface FullListingDetail {
   id: string;
@@ -72,6 +72,7 @@ type Props = {
   seller: SellerInfo;
   similar: SimilarListing[];
   condition?: VehicleConditionData | null;
+  details?: ListingDetailsData | null;
 };
 
 const REPORT_REASONS = [
@@ -82,7 +83,7 @@ const REPORT_REASONS = [
   "Diğer",
 ];
 
-export default function ListingDetailClient({ listing, media, seller, similar, condition }: Props) {
+export default function ListingDetailClient({ listing, media, seller, similar, condition, details }: Props) {
   const { favs, toggle } = useFavorites();
   const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
 
@@ -235,21 +236,34 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     setPhoneLoading(false);
   };
 
-  const specs: { label: string; value: string; icon?: ReactNode }[] = [
+  const d: ListingDetailsData = details || {};
+  const volumeText = d.engineVolume
+    ? /^\d+$/.test(d.engineVolume)
+      ? `${Number(d.engineVolume).toLocaleString("tr-TR")} cm³`
+      : d.engineVolume
+    : "-";
+  const attributes: { label: string; value: string }[] = [
+    { label: "Yer", value: loc.district ? `${loc.province}, ${loc.district}` : loc.province || "Türkiye" },
+    { label: "İlan No", value: listing.id },
+    { label: "İlan Tarihi", value: formatDate(listing.created_at) },
     { label: "Marka", value: listing.brand },
+    { label: "Seri", value: d.series || "-" },
     { label: "Model", value: listing.model },
-    { label: "Model yılı", value: String(listing.year), icon: <Calendar size={14} /> },
-    {
-      label: isHours ? "Çalışma saati" : "Kilometre",
-      value: `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}`,
-      icon: <Gauge size={14} />,
-    },
-    { label: "Yakıt", value: listing.fuel_type || "-", icon: <Fuel size={14} /> },
-    { label: "Vites", value: listing.transmission || "-", icon: <Cog size={14} /> },
-    { label: "Kategori", value: listing.category, icon: <Tag size={14} /> },
-    { label: "Konum", value: listing.city || "Türkiye", icon: <MapPin size={14} /> },
-    { label: "İlan tarihi", value: formatDate(listing.created_at), icon: <Clock size={14} /> },
-    { label: "İlan durumu", value: statusText, icon: <ShieldCheck size={14} /> },
+    { label: "Yıl", value: String(listing.year) },
+    { label: "Yakıt / Motor Tipi", value: listing.fuel_type || "-" },
+    { label: "Vites", value: listing.transmission || "-" },
+    { label: "Araç Durumu", value: d.vehicleCondition || "İkinci El" },
+    { label: "KM", value: `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}` },
+    { label: "Kasa Tipi", value: d.bodyType || "-" },
+    { label: "Motor Gücü", value: d.enginePower ? `${d.enginePower} HP` : "-" },
+    { label: "Motor Hacmi", value: volumeText },
+    { label: "Çekiş", value: d.drive || "-" },
+    { label: "Renk", value: d.color || "-" },
+    { label: "Servis Garantisi", value: d.serviceWarranty || "-" },
+    { label: "Ağır Hasar", value: d.heavyDamage || "-" },
+    { label: "Plaka / Uyruk", value: d.plate || "Türkiye (TR) Plakalı" },
+    { label: "Kimden", value: d.seller || (seller.type === "Galeri" ? "Galeriden" : "Sahibinden") },
+    { label: "Takas", value: d.barter || "-" },
   ];
 
   const partEntries = Object.entries(condition?.parts || {}) as [string, PartState][];
@@ -350,12 +364,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             </section>
 
             <section className="vd-box">
-              <h2>Teknik özellikler</h2>
-              <div className="vd-spec-grid">
-                {specs.map((s) => (
-                  <div key={s.label} className="vd-spec">
-                    <span>{s.icon}{s.label}</span>
-                    <strong>{s.value}</strong>
+              <h2>Araç Bilgileri</h2>
+              <div className="vd-attrs">
+                {attributes.map((a) => (
+                  <div key={a.label} className="vd-attr">
+                    <span>{a.label}</span>
+                    <strong>{a.value}</strong>
                   </div>
                 ))}
               </div>

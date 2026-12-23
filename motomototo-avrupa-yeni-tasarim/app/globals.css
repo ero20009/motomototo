@@ -1755,6 +1755,45 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 .vd-spec strong { display: block; margin-top: 4px; font-size: 14.5px; color: var(--navy); }
 
+/* Araç bilgileri tablosu (ilan detay) */
+.vd-attrs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.vd-attr {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  font-size: 13.5px;
+  min-width: 0;
+}
+.vd-attr:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.vd-attr span {
+  flex: 0 0 42%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.vd-attr strong {
+  flex: 1;
+  min-width: 0;
+  color: var(--navy);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .vd-attrs { grid-template-columns: 1fr; }
+  .vd-attr:last-child:nth-child(odd) { grid-column: auto; }
+  .vd-attr span { flex: 0 0 40%; }
+}
+
 .vd-desc { margin: 0; font-size: 15px; line-height: 1.8; color: #334357; }
 .vd-desc-note { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
 

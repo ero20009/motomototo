@@ -5,8 +5,12 @@ create table if not exists public.listing_vehicle_info (
   listing_id uuid primary key references public.listings(id) on delete cascade,
   parts jsonb not null default '{}'::jsonb,
   expertise jsonb,
+  details jsonb,
   created_at timestamptz not null default now()
 );
+
+alter table public.listing_vehicle_info
+  add column if not exists details jsonb;
 
 alter table public.listing_vehicle_info enable row level security;
 

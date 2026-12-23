@@ -15,6 +15,19 @@ import {
 } from "lucide-react";
 import { PROVINCES, composeCity, type ListingCard } from "@/lib/listings";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
+import {
+  BARTER_OPTIONS,
+  BODY_TYPE_OPTIONS,
+  COLOR_OPTIONS,
+  DRIVE_OPTIONS,
+  HEAVY_DAMAGE_OPTIONS,
+  PLATE_OPTIONS,
+  VEHICLE_CONDITION_OPTIONS,
+  WARRANTY_OPTIONS,
+  defaultListingDetails,
+  listingDetailsPayload,
+  type ListingDetails,
+} from "@/lib/listingDetails";
 import VehicleConditionFields from "./VehicleConditionFields";
 
 const supabase = createClient(
@@ -63,6 +76,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [condition, setCondition] = useState<VehicleCondition>(() => emptyCondition());
+  const [details, setDetails] = useState<ListingDetails>(() => defaultListingDetails());
 
   const addFiles = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -116,6 +130,7 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
     setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
     setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setCondition(emptyCondition());
+    setDetails(defaultListingDetails());
     setFuel("Benzin"); setGear("Otomatik"); setCategory("Otomobil");
     setSellerType("bireysel"); setError(null); setStatus(""); setDone(false);
   };
@@ -192,13 +207,23 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
         isCorporateVerified = org?.verification_status === "approved";
       }
 
-      if (hasVehicleCondition(condition)) {
-        /* Tablo kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
-        const { error: conditionCheckErr } = await supabase
+      const wantsCondition = hasVehicleCondition(condition);
+      const detailsPayload = listingDetailsPayload({
+        ...details,
+        seller: sellerType === "kurumsal" ? "Galeriden" : "Sahibinden",
+      });
+      /* Tablo/kolon kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
+      const { error: infoCheckErr } = await supabase
+        .from("listing_vehicle_info")
+        .select("listing_id, details")
+        .limit(1);
+      const detailsReady = !infoCheckErr;
+      if (infoCheckErr && wantsCondition) {
+        const { error: baseCheckErr } = await supabase
           .from("listing_vehicle_info")
           .select("listing_id")
           .limit(1);
-        if (conditionCheckErr) {
+        if (baseCheckErr) {
           throw new Error("Araç özellikleri şu an kaydedilemiyor. Lütfen daha sonra tekrar deneyin.");
         }
       }
@@ -255,11 +280,13 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
         }
       }
 
-      if (hasVehicleCondition(condition)) {
-        const { error: condErr } = await supabase.from("listing_vehicle_info").insert([{
+      if (wantsCondition || (detailsPayload && detailsReady)) {
+        const infoRow: Record<string, unknown> = {
           listing_id: inserted.id,
           ...vehicleConditionPayload(condition),
-        }]);
+        };
+        if (detailsPayload && detailsReady) infoRow.details = detailsPayload;
+        const { error: condErr } = await supabase.from("listing_vehicle_info").insert([infoRow]);
         if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
 
@@ -441,6 +468,153 @@ export default function QuickListingModal({ open, onClose, onListingAdded }: Pro
               <div className="qlm-select-wrap">
                 <select value={gear} onChange={(e) => setGear(e.target.value)}>
                   {GEARS.map((g) => <option key={g}>{g}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+          </div>
+
+          <div className="qlm-row">
+            <label className="qlm-field">
+              <span>SERİ</span>
+              <input
+                type="text"
+                placeholder="Örn. 3 Serisi"
+                value={details.series}
+                onChange={(e) => setDetails((d) => ({ ...d, series: e.target.value }))}
+              />
+            </label>
+
+            <label className="qlm-field">
+              <span>ARAÇ DURUMU</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.vehicleCondition}
+                  onChange={(e) => setDetails((d) => ({ ...d, vehicleCondition: e.target.value }))}
+                >
+                  {VEHICLE_CONDITION_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+
+            <label className="qlm-field">
+              <span>KASA TİPİ</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.bodyType}
+                  onChange={(e) => setDetails((d) => ({ ...d, bodyType: e.target.value }))}
+                >
+                  <option value="">Seçin</option>
+                  {BODY_TYPE_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+          </div>
+
+          <div className="qlm-row">
+            <label className="qlm-field">
+              <span>MOTOR GÜCÜ (HP)</span>
+              <input
+                type="number"
+                min={0}
+                placeholder="Örn. 170"
+                value={details.enginePower}
+                onChange={(e) => setDetails((d) => ({ ...d, enginePower: e.target.value }))}
+              />
+            </label>
+
+            <label className="qlm-field">
+              <span>MOTOR HACMİ (CM³)</span>
+              <input
+                type="number"
+                min={0}
+                placeholder="Örn. 1598"
+                value={details.engineVolume}
+                onChange={(e) => setDetails((d) => ({ ...d, engineVolume: e.target.value }))}
+              />
+            </label>
+
+            <label className="qlm-field">
+              <span>ÇEKİŞ</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.drive}
+                  onChange={(e) => setDetails((d) => ({ ...d, drive: e.target.value }))}
+                >
+                  <option value="">Seçin</option>
+                  {DRIVE_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+          </div>
+
+          <div className="qlm-row">
+            <label className="qlm-field">
+              <span>RENK</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.color}
+                  onChange={(e) => setDetails((d) => ({ ...d, color: e.target.value }))}
+                >
+                  <option value="">Seçin</option>
+                  {COLOR_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+
+            <label className="qlm-field">
+              <span>SERVİS GARANTİSİ</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.serviceWarranty}
+                  onChange={(e) => setDetails((d) => ({ ...d, serviceWarranty: e.target.value }))}
+                >
+                  {WARRANTY_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+
+            <label className="qlm-field">
+              <span>AĞIR HASAR</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.heavyDamage}
+                  onChange={(e) => setDetails((d) => ({ ...d, heavyDamage: e.target.value }))}
+                >
+                  {HEAVY_DAMAGE_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+          </div>
+
+          <div className="qlm-row">
+            <label className="qlm-field">
+              <span>PLAKA / UYRUK</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.plate}
+                  onChange={(e) => setDetails((d) => ({ ...d, plate: e.target.value }))}
+                >
+                  {PLATE_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+            </label>
+
+            <label className="qlm-field">
+              <span>TAKAS</span>
+              <div className="qlm-select-wrap">
+                <select
+                  value={details.barter}
+                  onChange={(e) => setDetails((d) => ({ ...d, barter: e.target.value }))}
+                >
+                  {BARTER_OPTIONS.map((o) => <option key={o}>{o}</option>)}
                 </select>
                 <ChevronDown size={14} />
               </div>

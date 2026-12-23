@@ -10,6 +10,20 @@ import {
 } from "lucide-react";
 import { PROVINCES, composeCity } from "@/lib/listings";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
+import {
+  BARTER_OPTIONS,
+  BODY_TYPE_OPTIONS,
+  COLOR_OPTIONS,
+  DRIVE_OPTIONS,
+  HEAVY_DAMAGE_OPTIONS,
+  PLATE_OPTIONS,
+  SELLER_OPTIONS,
+  VEHICLE_CONDITION_OPTIONS,
+  WARRANTY_OPTIONS,
+  defaultListingDetails,
+  listingDetailsPayload,
+  type ListingDetails,
+} from "@/lib/listingDetails";
 import VehicleConditionFields from "../VehicleConditionFields";
 
 const supabase = createClient(
@@ -80,6 +94,7 @@ export default function CreateListingPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [condition, setCondition] = useState<VehicleCondition>(() => emptyCondition());
+  const [details, setDetails] = useState<ListingDetails>(() => defaultListingDetails());
 
   const addFiles = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -118,6 +133,7 @@ export default function CreateListingPage() {
           setOrgId(mem.organization_id);
           const orgObj = Array.isArray(mem.organizations) ? mem.organizations[0] : mem.organizations;
           setOrgName((orgObj as any)?.name || "Kurumsal Mağaza");
+          setDetails((d) => ({ ...d, seller: "Galeriden" }));
         }
       }
     });
@@ -132,13 +148,20 @@ export default function CreateListingPage() {
         throw new Error(
           `Bir ilanı yayınlamak için en az ${MIN_PHOTOS} adet araç fotoğrafı yüklemelisiniz.`
         );
-      if (hasVehicleCondition(condition)) {
-        /* Tablo kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
-        const { error: conditionCheckErr } = await supabase
+      const wantsCondition = hasVehicleCondition(condition);
+      const detailsPayload = listingDetailsPayload(details);
+      /* Tablo/kolon kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
+      const { error: infoCheckErr } = await supabase
+        .from("listing_vehicle_info")
+        .select("listing_id, details")
+        .limit(1);
+      const detailsReady = !infoCheckErr;
+      if (infoCheckErr && wantsCondition) {
+        const { error: baseCheckErr } = await supabase
           .from("listing_vehicle_info")
           .select("listing_id")
           .limit(1);
-        if (conditionCheckErr) {
+        if (baseCheckErr) {
           throw new Error("Araç özellikleri şu an kaydedilemiyor. Lütfen daha sonra tekrar deneyin.");
         }
       }
@@ -167,12 +190,14 @@ export default function CreateListingPage() {
         if (mediaErr) throw new Error("Fotoğraf kaydı eklenemedi: " + mediaErr.message);
       }
 
-      if (hasVehicleCondition(condition)) {
-        setStatusText("Araç özellikleri kaydediliyor…");
-        const { error: condErr } = await supabase.from("listing_vehicle_info").insert([{
+      if (wantsCondition || (detailsPayload && detailsReady)) {
+        setStatusText("Araç bilgileri kaydediliyor…");
+        const infoRow: Record<string, unknown> = {
           listing_id: inserted.id,
           ...vehicleConditionPayload(condition),
-        }]);
+        };
+        if (detailsPayload && detailsReady) infoRow.details = detailsPayload;
+        const { error: condErr } = await supabase.from("listing_vehicle_info").insert([infoRow]);
         if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
@@ -216,6 +241,7 @@ export default function CreateListingPage() {
           outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit;
           appearance: none; -webkit-appearance: none;
         }
+        .iv-field select { width: 100%; }
         .iv-field input:focus, .iv-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #1d477325; }
         .iv-select-wrap { position: relative; }
         .iv-select-wrap svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
@@ -362,6 +388,19 @@ export default function CreateListingPage() {
                     <label>Model Yılı <span className="req">*</span></label>
                     <input type="number" required min={1960} max={2027} value={year} onChange={e=>setYear(Number(e.target.value))} />
                   </div>
+                  <div className="iv-field">
+                    <label>Seri</label>
+                    <input type="text" placeholder="Örn. 3 Serisi" value={details.series} onChange={e=>setDetails(d=>({...d, series: e.target.value}))} />
+                  </div>
+                  <div className="iv-field">
+                    <label>Araç Durumu</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.vehicleCondition} onChange={e=>setDetails(d=>({...d, vehicleCondition: e.target.value}))}>
+                        {VEHICLE_CONDITION_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="iv-section">Teknik Özellikler</div>
@@ -385,6 +424,99 @@ export default function CreateListingPage() {
                     <div className="iv-select-wrap">
                       <select value={transmission} onChange={e=>setTransmission(e.target.value)}>
                         <option>Otomatik</option><option>Manuel</option>
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                </div>
+                <div className="iv-row">
+                  <div className="iv-field">
+                    <label>Kasa Tipi</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.bodyType} onChange={e=>setDetails(d=>({...d, bodyType: e.target.value}))}>
+                        <option value="">Seçin</option>
+                        {BODY_TYPE_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                  <div className="iv-field">
+                    <label>Motor Gücü</label>
+                    <input type="number" min={0} placeholder="Örn. 170" value={details.enginePower} onChange={e=>setDetails(d=>({...d, enginePower: e.target.value}))} />
+                  </div>
+                  <div className="iv-field">
+                    <label>Motor Hacmi</label>
+                    <input type="number" min={0} placeholder="Örn. 1598" value={details.engineVolume} onChange={e=>setDetails(d=>({...d, engineVolume: e.target.value}))} />
+                  </div>
+                </div>
+                <div className="iv-row">
+                  <div className="iv-field">
+                    <label>Çekiş</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.drive} onChange={e=>setDetails(d=>({...d, drive: e.target.value}))}>
+                        <option value="">Seçin</option>
+                        {DRIVE_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                  <div className="iv-field">
+                    <label>Renk</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.color} onChange={e=>setDetails(d=>({...d, color: e.target.value}))}>
+                        <option value="">Seçin</option>
+                        {COLOR_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="iv-section">Diğer Bilgiler</div>
+                <div className="iv-row">
+                  <div className="iv-field">
+                    <label>Servis Garantisi</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.serviceWarranty} onChange={e=>setDetails(d=>({...d, serviceWarranty: e.target.value}))}>
+                        {WARRANTY_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                  <div className="iv-field">
+                    <label>Ağır Hasar</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.heavyDamage} onChange={e=>setDetails(d=>({...d, heavyDamage: e.target.value}))}>
+                        {HEAVY_DAMAGE_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                  <div className="iv-field">
+                    <label>Plaka / Uyruk</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.plate} onChange={e=>setDetails(d=>({...d, plate: e.target.value}))}>
+                        {PLATE_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                </div>
+                <div className="iv-row">
+                  <div className="iv-field">
+                    <label>Kimden</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.seller} onChange={e=>setDetails(d=>({...d, seller: e.target.value}))}>
+                        {SELLER_OPTIONS.map(o => <option key={o}>{o}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                  </div>
+                  <div className="iv-field">
+                    <label>Takas</label>
+                    <div className="iv-select-wrap">
+                      <select value={details.barter} onChange={e=>setDetails(d=>({...d, barter: e.target.value}))}>
+                        {BARTER_OPTIONS.map(o => <option key={o}>{o}</option>)}
                       </select>
                       <ChevronDown size={14} />
                     </div>

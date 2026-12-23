@@ -8,6 +8,7 @@ import ListingDetailClient, {
 } from "./ListingDetailClient";
 import type { SimilarListing } from "@/lib/listings";
 import { normalizeVehicleCondition, type VehicleConditionData } from "@/lib/vehicleCondition";
+import { normalizeListingDetails, type ListingDetailsData } from "@/lib/listingDetails";
 
 const SITE_URL = "https://motomototo.com.tr";
 
@@ -103,16 +104,30 @@ const getListing = cache(async (id: string) => {
     });
   }
 
-  /* Araç durumu: boyalı/değişen parça ve ekspertiz (tablo yoksa sessizce geç) */
+  /* Araç durumu ve araç bilgileri (tablo/kolon yoksa sessizce geç) */
   let condition: VehicleConditionData | null = null;
+  let details: ListingDetailsData | null = null;
   const { data: condRow, error: condErr } = await supabase
     .from("listing_vehicle_info")
-    .select("parts, expertise")
+    .select("parts, expertise, details")
     .eq("listing_id", listing.id)
     .maybeSingle();
-  if (!condErr && condRow) condition = normalizeVehicleCondition(condRow);
+  if (!condErr) {
+    if (condRow) {
+      condition = normalizeVehicleCondition(condRow);
+      details = normalizeListingDetails((condRow as { details?: unknown }).details);
+    }
+  } else {
+    /* details kolonu henüz eklenmediyse eski sorguyla devam et */
+    const { data: legacyRow, error: legacyErr } = await supabase
+      .from("listing_vehicle_info")
+      .select("parts, expertise")
+      .eq("listing_id", listing.id)
+      .maybeSingle();
+    if (!legacyErr && legacyRow) condition = normalizeVehicleCondition(legacyRow);
+  }
 
-  return { listing, media, seller, similar, condition };
+  return { listing, media, seller, similar, condition, details };
 });
 
 type Props = { params: Promise<{ id: string }> };
@@ -159,7 +174,7 @@ export default async function ListingPage({ params }: Props) {
   const result = await getListing(id);
   if (!result) notFound();
 
-  const { listing, media, seller, similar, condition } = result;
+  const { listing, media, seller, similar, condition, details } = result;
   const url = `${SITE_URL}/ilan/${listing.id}`;
   const isHours = listing.category === "Tarım traktörü";
   const price = Number(listing.price) || 0;
@@ -213,6 +228,7 @@ export default async function ListingPage({ params }: Props) {
         seller={seller}
         similar={similar}
         condition={condition}
+        details={details}
       />
     </>
   );
