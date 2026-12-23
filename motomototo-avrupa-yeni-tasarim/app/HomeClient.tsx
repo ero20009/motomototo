@@ -759,42 +759,6 @@ export default function HomeClient({
           </div>
         </section>
 
-        {/* ── Hızlı İlan Ver (ana sayfa içinde, yalnız girişliyken açık) ── */}
-        {loggedIn && <QuickListingModal onListingAdded={handleListingAdded} />}
-
-        {/* ── Güven şeridi ── */}
-        <section className="wrap trust-row" aria-labelledby="guven-baslik">
-          <h2 id="guven-baslik" className="sr-only">Neden Motomototo?</h2>
-          <SpotlightCard>
-            <span className="trust-icon"><Gauge /></span>
-            <div>
-              <h3>Net ilan bilgileri</h3>
-              <small>Fiyat, kilometre ve araç bilgileri tek kartta</small>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard>
-            <span className="trust-icon"><SlidersHorizontal /></span>
-            <div>
-              <h3>Gelişmiş arama</h3>
-              <small>Marka, model, fiyat, yıl, km, il ve ilçe filtresi</small>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard>
-            <span className="trust-icon"><Building2 /></span>
-            <div>
-              <h3>Kurumsal satıcılar</h3>
-              <small>Galeriler için kurumsal hesap başvurusu</small>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard>
-            <span className="trust-icon"><Heart /></span>
-            <div>
-              <h3>Favoriler</h3>
-              <small>Beğendiğiniz ilanları işaretleyin, sonra dönün</small>
-            </div>
-          </SpotlightCard>
-        </section>
-
         {/* ── Vitrin ── */}
         <section className="wrap listings vit-section" id="ilanlar">
           <div className="section-head">
@@ -948,6 +912,43 @@ export default function HomeClient({
               })}
             </div>
           )}
+        </section>
+
+
+        {/* ── Hızlı İlan Ver (ana sayfa içinde, yalnız girişliyken açık) ── */}
+        {loggedIn && <QuickListingModal onListingAdded={handleListingAdded} />}
+
+        {/* ── Güven şeridi ── */}
+        <section className="wrap trust-row" aria-labelledby="guven-baslik">
+          <h2 id="guven-baslik" className="sr-only">Neden Motomototo?</h2>
+          <SpotlightCard>
+            <span className="trust-icon"><Gauge /></span>
+            <div>
+              <h3>Net ilan bilgileri</h3>
+              <small>Fiyat, kilometre ve araç bilgileri tek kartta</small>
+            </div>
+          </SpotlightCard>
+          <SpotlightCard>
+            <span className="trust-icon"><SlidersHorizontal /></span>
+            <div>
+              <h3>Gelişmiş arama</h3>
+              <small>Marka, model, fiyat, yıl, km, il ve ilçe filtresi</small>
+            </div>
+          </SpotlightCard>
+          <SpotlightCard>
+            <span className="trust-icon"><Building2 /></span>
+            <div>
+              <h3>Kurumsal satıcılar</h3>
+              <small>Galeriler için kurumsal hesap başvurusu</small>
+            </div>
+          </SpotlightCard>
+          <SpotlightCard>
+            <span className="trust-icon"><Heart /></span>
+            <div>
+              <h3>Favoriler</h3>
+              <small>Beğendiğiniz ilanları işaretleyin, sonra dönün</small>
+            </div>
+          </SpotlightCard>
         </section>
 
         {/* ── Kurumsal bölüm ── */}
