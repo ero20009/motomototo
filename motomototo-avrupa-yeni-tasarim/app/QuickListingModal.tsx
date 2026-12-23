@@ -312,7 +312,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           <div className="qlm-head-left">
             <span className="qlm-badge"><Plus size={15} /></span>
             <div>
-              <div className="qlm-title">Hızlı İlan Ver</div>
+              <h2 className="qlm-title">Hızlı İlan Ver</h2>
               <div className="qlm-subtitle">Ücretsiz ilan oluşturun ve anında yayınlayın.</div>
             </div>
           </div>

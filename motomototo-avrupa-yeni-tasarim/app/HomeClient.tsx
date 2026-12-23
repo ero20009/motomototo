@@ -509,7 +509,8 @@ export default function HomeClient({
         </section>
 
         {/* ── Gelişmiş Arama Paneli ── */}
-        <section className="wrap search-wrap" id="arama">
+        <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">
+          <h2 id="arama-baslik" className="sr-only">Araç arama ve filtreler</h2>
           <div className="vsearch-panel">
             <div className="vsearch-top">
               <div className="vsearch-cats" role="group" aria-label="Araç türü">
@@ -749,32 +750,33 @@ export default function HomeClient({
         <QuickListingModal onListingAdded={handleListingAdded} />
 
         {/* ── Güven şeridi ── */}
-        <section className="wrap trust-row">
+        <section className="wrap trust-row" aria-labelledby="guven-baslik">
+          <h2 id="guven-baslik" className="sr-only">Neden Motomototo?</h2>
           <SpotlightCard>
             <span className="trust-icon"><Gauge /></span>
             <div>
-              <b>Net ilan bilgileri</b>
+              <h3>Net ilan bilgileri</h3>
               <small>Fiyat, kilometre ve araç bilgileri tek kartta</small>
             </div>
           </SpotlightCard>
           <SpotlightCard>
             <span className="trust-icon"><SlidersHorizontal /></span>
             <div>
-              <b>Gelişmiş arama</b>
+              <h3>Gelişmiş arama</h3>
               <small>Marka, model, fiyat, yıl, km, il ve ilçe filtresi</small>
             </div>
           </SpotlightCard>
           <SpotlightCard>
             <span className="trust-icon"><Building2 /></span>
             <div>
-              <b>Kurumsal satıcılar</b>
+              <h3>Kurumsal satıcılar</h3>
               <small>Galeriler için kurumsal hesap başvurusu</small>
             </div>
           </SpotlightCard>
           <SpotlightCard>
             <span className="trust-icon"><Heart /></span>
             <div>
-              <b>Favoriler</b>
+              <h3>Favoriler</h3>
               <small>Beğendiğiniz ilanları işaretleyin, sonra dönün</small>
             </div>
           </SpotlightCard>
@@ -977,7 +979,7 @@ export default function HomeClient({
             <p>Türkiye genelindeki bireysel ve kurumsal araç ilanları.</p>
           </div>
           <div>
-            <b>Keşfet</b>
+            <h3>Keşfet</h3>
             <a href="#ilanlar">Vitrin</a>
             <a href="#arama">Gelişmiş arama</a>
             <button
@@ -989,11 +991,11 @@ export default function HomeClient({
             </button>
           </div>
           <div>
-            <b>Kurumsal</b>
+            <h3>Kurumsal</h3>
             <a href="/kurumsal-basvuru">Kurumsal başvuru</a>
           </div>
           <div>
-            <b>Yardım</b>
+            <h3>Yardım</h3>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
             <a href="/kvkk">KVKK ve Gizlilik</a>
             <a href="mailto:destek@motomototo.com.tr">İletişim</a>
