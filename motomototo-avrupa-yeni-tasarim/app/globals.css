@@ -2999,8 +2999,65 @@ html.lenis, html.lenis body { height: auto; }
 .spotlight-card:hover::before { opacity: 1; }
 .trust-row > .spotlight-card { padding: 14px; margin: -14px; }
 
+/* Okuma çubuğu: sayfa üstünde ilerleme göstergesi */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 3000;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--red), var(--red-soft));
+  box-shadow: 0 0 12px #d23a2f66;
+}
+
+/* Açık pencerelerde arka plan kaydırma kilidi */
+html.scroll-locked,
+html.scroll-locked body {
+  overflow: hidden;
+}
+
+/* Tilt: imleci izleyen hafif 3B eğim */
+.tilt {
+  display: block;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .4s cubic-bezier(.22,.68,0,1);
+  will-change: transform;
+}
+.tilt:hover { transition: transform .08s linear; }
+.hv-tilt { border-radius: 12px; }
+
+/* Detay sayfası pencereleri: yumuşak açılış */
+.vd-lightbox,
+.vd-report-overlay {
+  animation: overlayIn .2s ease both;
+}
+.vd-lb-img {
+  animation: lbIn .28s cubic-bezier(.22,.68,0,1) both;
+}
+.vd-report {
+  animation: modalIn .28s cubic-bezier(.22,.68,0,1) both;
+}
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes lbIn {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bt-word { opacity: 1; filter: none; transform: none; animation: none; }
   .shiny-text { animation: none; background: none; color: inherit; -webkit-text-fill-color: currentColor; }
   .spotlight-card::before { display: none; }
+  .scroll-progress { display: none; }
+  .tilt { transform: none; transition: none; }
 }

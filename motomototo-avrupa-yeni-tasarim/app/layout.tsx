@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
+import ScrollProgress from "./components/ScrollProgress";
 
 const SITE_URL = "https://motomototo.com.tr";
 const SITE_NAME = "Motomototo";
@@ -102,6 +103,7 @@ export default function RootLayout({
     <html lang="tr" className={`${body.variable} ${display.variable}`}>
       <body>
         <SmoothScroll />
+        <ScrollProgress />
         {children}
         <script
           type="application/ld+json"

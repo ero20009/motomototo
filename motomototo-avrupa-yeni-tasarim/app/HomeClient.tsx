@@ -27,6 +27,9 @@ import BlurText from "./components/BlurText";
 import ShinyText from "./components/ShinyText";
 import SpotlightCard from "./components/SpotlightCard";
 import HomeAnimations from "./components/HomeAnimations";
+import CountUp from "./components/CountUp";
+import Tilt from "./components/Tilt";
+import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
 import {
@@ -105,7 +108,8 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
         <span className="hv-count">{pool.length} ilan</span>
       </div>
 
-      <div className="hv-main-card" key={cur.id}>
+      <Tilt className="hv-tilt">
+        <div className="hv-main-card" key={cur.id}>
         <a href={`/ilan/${cur.id}`} className="hv-main-img" aria-label={`${cur.brand} ${cur.model}`}>
           <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.year} ${cur.brand} ${cur.model}`} />
           {cur.isCorporateVerified && <span className="hv-corp-badge">✓ Onaylı</span>}
@@ -124,7 +128,8 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
           <div className="hv-main-price">{formatPrice(cur.price, cur.currency)}</div>
           <a href={`/ilan/${cur.id}`} className="hv-main-link">İlanı İncele →</a>
         </div>
-      </div>
+        </div>
+      </Tilt>
 
       {pool.length > 1 && (
         <div className="hv-thumbs">
@@ -241,10 +246,7 @@ export default function HomeClient({
       setShowAdvanced(true);
     }
     if (!window.location.hash) {
-      setTimeout(
-        () => document.getElementById("arama")?.scrollIntoView({ behavior: "smooth" }),
-        150
-      );
+      setTimeout(() => scrollToId("arama"), 150);
     }
   }, []);
 
@@ -389,11 +391,9 @@ export default function HomeClient({
     setOnlyFavs(false);
   };
 
-  const goToListings = () =>
-    document.getElementById("ilanlar")?.scrollIntoView({ behavior: "smooth" });
+  const goToListings = () => scrollToId("ilanlar");
 
-  const openQuickListing = () =>
-    document.getElementById("hizli-ilan")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const openQuickListing = () => scrollToId("hizli-ilan", -16);
 
   return (
     <>
@@ -719,7 +719,7 @@ export default function HomeClient({
 
             <div className="vsearch-bottom">
               <span aria-live="polite" aria-atomic="true">
-                <b>{list.length}</b> ilan eşleşiyor
+                <b><CountUp to={list.length} /></b> ilan eşleşiyor
                 {activeFilterCount > 0 && ` · ${activeFilterCount} filtre etkin`}
               </span>
               <div className="vsearch-bottom-actions">
@@ -797,7 +797,7 @@ export default function HomeClient({
 
           <div className="listing-tools vit-tools">
             <span aria-live="polite" aria-atomic="true">
-              {list.length} ilan gösteriliyor
+              <CountUp to={list.length} /> ilan gösteriliyor
             </span>
             <div className="vit-tools-right">
               <button

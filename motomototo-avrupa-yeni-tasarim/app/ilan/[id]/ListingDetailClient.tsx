@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { useFavorites } from "@/lib/favorites";
 import VehicleDiagram from "@/app/VehicleDiagram";
+import DetailAnimations from "./DetailAnimations";
+import { lockScroll } from "@/lib/scroll";
 import VehiclePartLists from "@/app/VehiclePartLists";
 import { recordListingView } from "@/lib/savedSearches";
 import {
@@ -139,14 +141,18 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     })();
   }, [listing.id]);
 
-  /* Şikayet penceresi: Escape ile kapatma */
+  /* Şikayet penceresi: Escape ile kapatma, arka plan kaydırma kilidi */
   useEffect(() => {
     if (!reportOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setReportOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    lockScroll(true);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      lockScroll(false);
+    };
   }, [reportOpen]);
 
   const openReport = () => {
@@ -204,11 +210,10 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       if (e.key === "ArrowLeft") prev();
     };
     document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockScroll(true);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      lockScroll(false);
     };
   }, [lightbox, next, prev]);
 
@@ -571,6 +576,8 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
         )}
       </main>
 
+      <DetailAnimations />
+
       <footer style={{ background: "#0e2138", color: "#cdd7e3" }}>
         <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "22px 0", fontSize: 13 }}>
           <span>© 2026 Motomototo</span>
@@ -591,7 +598,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
           aria-labelledby="vd-report-title"
           onClick={() => setReportOpen(false)}
         >
-          <div className="vd-report" onClick={(e) => e.stopPropagation()}>
+          <div className="vd-report" role="document" data-lenis-prevent onClick={(e) => e.stopPropagation()}>
             <div className="vd-report-head">
               <div>
                 <h2 id="vd-report-title">İlan ile İlgili Şikayetim Var</h2>
@@ -679,6 +686,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
           role="dialog"
           aria-modal="true"
           aria-label={`${title} fotoğraf görüntüleyici`}
+          data-lenis-prevent
           onClick={() => setLightbox(false)}
         >
           <button
@@ -702,6 +710,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
           )}
 
           <img
+            key={images[active].url}
             className="vd-lb-img"
             src={images[active].url}
             alt={`${title} fotoğraf ${active + 1}`}
