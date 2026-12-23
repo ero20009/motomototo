@@ -11,11 +11,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
   );
 
+  const now = new Date();
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: baseUrl, changeFrequency: "hourly", priority: 1.0 },
-    { url: `${baseUrl}/kurumsal-basvuru`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/guvenli-alisveris`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/kvkk`, changeFrequency: "yearly", priority: 0.3 },
+    { url: baseUrl, lastModified: now, changeFrequency: "hourly", priority: 1.0 },
+    { url: `${baseUrl}/kurumsal-basvuru`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/guvenli-alisveris`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/kvkk`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const { data: listings } = await supabase

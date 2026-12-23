@@ -61,6 +61,9 @@ export const metadata: Metadata = {
     },
   },
   formatDetection: { telephone: false, email: false, address: false },
+  other: {
+    "og:updated_time": new Date().toISOString(),
+  },
 };
 
 export const viewport: Viewport = {

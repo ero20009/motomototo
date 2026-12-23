@@ -1005,6 +1005,14 @@ export default function HomeClient({
             </button>
           </div>
           <div>
+            <h3>Popüler aramalar</h3>
+            {CATEGORY_OPTIONS.map((c) => (
+              <a key={c} href={`/?category=${encodeURIComponent(c)}`}>{c} ilanları</a>
+            ))}
+            <a href={`/?gear=${encodeURIComponent("Otomatik")}`}>Otomatik vitesli araçlar</a>
+            <a href={`/?fuel=${encodeURIComponent("Elektrik")}`}>Elektrikli araçlar</a>
+          </div>
+          <div>
             <h3>Kurumsal</h3>
             <a href="/kurumsal-basvuru">Kurumsal başvuru</a>
           </div>
