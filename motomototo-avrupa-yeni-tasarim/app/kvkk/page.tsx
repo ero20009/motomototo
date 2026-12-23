@@ -18,7 +18,7 @@ const s = {
   h2: {
     fontSize: 17,
     fontWeight: 800,
-    color: "#142c4b",
+    color: "#101828",
     margin: "0 0 8px",
   } as const,
   p: {
@@ -40,10 +40,10 @@ export default function KvkkPage() {
     <div style={{ minHeight: "100vh", background: "#f6f8fb", color: "#1d2938", fontFamily: "var(--font-body, system-ui, sans-serif)" }}>
       <header style={{ background: "#fff", borderBottom: "1px solid #e6eaf0" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "#142c4b", fontSize: 18, fontWeight: 800, letterSpacing: "-0.5px", textDecoration: "none" }}>
-            <span style={{ width: 36, height: 36, borderRadius: 9, background: "#d23a2f", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800, fontStyle: "italic" }}>M</span>
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "#101828", fontSize: 18, fontWeight: 800, letterSpacing: "-0.5px", textDecoration: "none" }}>
+            <span style={{ width: 36, height: 36, borderRadius: 9, background: "#0b5cff", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800, fontStyle: "italic" }}>M</span>
             <span>
-              MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span>
+              MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span>
               <small style={{ display: "block", fontSize: 8, letterSpacing: 2, color: "#8793a2", fontWeight: 700, marginTop: 1 }}>ARAÇ PAZARYERİ</small>
             </span>
           </Link>
@@ -54,10 +54,10 @@ export default function KvkkPage() {
       </header>
 
       <main style={{ maxWidth: 900, margin: "0 auto", padding: "44px 24px 64px" }}>
-        <p style={{ fontSize: 11, letterSpacing: 2.5, fontWeight: 800, color: "#d23a2f", margin: "0 0 8px" }}>
+        <p style={{ fontSize: 11, letterSpacing: 2.5, fontWeight: 800, color: "#0b5cff", margin: "0 0 8px" }}>
           YASAL BİLGİLENDİRME
         </p>
-        <h1 style={{ fontSize: 34, fontWeight: 800, color: "#142c4b", letterSpacing: "-1px", margin: "0 0 10px" }}>
+        <h1 style={{ fontSize: 34, fontWeight: 800, color: "#101828", letterSpacing: "-1px", margin: "0 0 10px" }}>
           KVKK ve GDPR Aydınlatma Metni
         </h1>
         <p style={{ fontSize: 14, color: "#5f6d7e", margin: "0 0 28px", lineHeight: 1.7 }}>
@@ -92,7 +92,7 @@ export default function KvkkPage() {
             <h2 style={s.h2}>4. Haklarınız ve Başvuru</h2>
             <p style={s.p}>
               KVKK&rsquo;nın 11. maddesi uyarınca verilerinizin silinmesini, düzeltilmesini veya bilgi talep etmeyi istediğiniz her an hesap ayarlarınızdan veya{" "}
-              <a href="mailto:destek@motomototo.com.tr" style={{ color: "#d23a2f", fontWeight: 700 }}>destek@motomototo.com.tr</a>{" "}
+              <a href="mailto:destek@motomototo.com.tr" style={{ color: "#0b5cff", fontWeight: 700 }}>destek@motomototo.com.tr</a>{" "}
               adresi üzerinden gerçekleştirebilirsiniz.
             </p>
           </section>
@@ -102,7 +102,7 @@ export default function KvkkPage() {
           <Link href="/guvenli-alisveris" style={{ padding: "11px 18px", background: "#fff", border: "1px solid #e2e8f0", color: "#455468", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
             Güvenli alışveriş kılavuzu
           </Link>
-          <Link href="/" style={{ padding: "11px 18px", background: "#142c4b", color: "#fff", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
+          <Link href="/" style={{ padding: "11px 18px", background: "#101828", color: "#fff", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
             İlanlara dön
           </Link>
         </div>

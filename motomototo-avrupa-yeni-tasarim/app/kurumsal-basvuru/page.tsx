@@ -87,7 +87,7 @@ export default function CorporateApplicationPage() {
         <div className="topline"><div className="wrap topline-inner"><span>Motomototo · Kurumsal Başvuru</span></div></div>
         <header className="header">
           <div className="wrap nav">
-            <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
+            <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           </div>
         </header>
         <div className="cb-success-wrap">
@@ -109,7 +109,7 @@ export default function CorporateApplicationPage() {
 
       <header className="header">
         <div className="wrap nav">
-          <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
+          <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           <nav>
             <a href="/#ilanlar">Araç bul</a>
             <a href="/kurumsal-basvuru" className="active">Kurumsal</a>
@@ -243,9 +243,9 @@ export default function CorporateApplicationPage() {
 }
 
 const pageStyles = `
-  .cb-hero { background: #142c4b; padding: 52px 0 40px; }
+  .cb-hero { background: #101828; padding: 52px 0 40px; }
   .cb-hero h1 { font-size: 42px; font-weight: 800; color: #fff; margin: 16px 0 12px; letter-spacing: -1.5px; }
-  .cb-hero h1 em { font-style: normal; color: #f0786d; }
+  .cb-hero h1 em { font-style: normal; color: #6ea8ff; }
   .cb-hero p { color: #c4d3e2; font-size: 15px; max-width: 540px; line-height: 1.7; margin: 0; }
   .cb-hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
   .cb-hero-badges span { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: #e2eaf4; border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
@@ -257,50 +257,50 @@ const pageStyles = `
   .cb-alert.error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
 
   .cb-form { background: #fff; border: 1px solid #e6eaf0; border-radius: 16px; padding: 32px; }
-  .cb-section-title { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 800; color: #142c4b; margin: 0 0 20px; }
-  .cb-step { width: 26px; height: 26px; border-radius: 50%; background: #142c4b; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .cb-section-title { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 800; color: #101828; margin: 0 0 20px; }
+  .cb-step { width: 26px; height: 26px; border-radius: 50%; background: #101828; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
   .cb-opt { font-size: 12px; font-weight: 500; color: #5f6d7e; margin-left: 4px; }
   .cb-divider { border: 0; border-top: 1px solid #e6eaf0; margin: 24px 0; }
 
   .cb-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
   .cb-field label { font-size: 13px; font-weight: 700; color: #455468; display: flex; align-items: center; gap: 5px; }
-  .cb-field .req { color: #d23a2f; }
-  .cb-field input, .cb-field select { height: 48px; padding: 0 14px; border: 1px solid #d9e0e8; border-radius: 8px; font-size: 14px; color: #142c4b; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit; width: 100%; box-sizing: border-box; }
-  .cb-field input:focus, .cb-field select:focus { border-color: #1d4773; box-shadow: 0 0 0 3px #1d477325; }
+  .cb-field .req { color: #0b5cff; }
+  .cb-field input, .cb-field select { height: 48px; padding: 0 14px; border: 1px solid #d9e0e8; border-radius: 8px; font-size: 14px; color: #101828; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit; width: 100%; box-sizing: border-box; }
+  .cb-field input:focus, .cb-field select:focus { border-color: #0b4bd6; box-shadow: 0 0 0 3px #0b4bd625; }
 
   .cb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
   .cb-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #c8d3de; border-radius: 10px; padding: 22px 16px; cursor: pointer; position: relative; text-align: center; background: #f9fafb; transition: border-color .15s, background .15s; }
-  .cb-upload:hover { border-color: #1d4773; background: #f0f5fc; }
+  .cb-upload:hover { border-color: #0b4bd6; background: #f0f5fc; }
   .cb-upload.has-file { border-color: #059669; background: #f0fdf4; }
   .cb-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .cb-upload svg { color: #5f6d7e; }
   .cb-upload.has-file svg { color: #059669; }
-  .cb-upload-title { font-size: 13px; font-weight: 700; color: #142c4b; }
+  .cb-upload-title { font-size: 13px; font-weight: 700; color: #101828; }
   .cb-upload-desc { font-size: 12px; color: #5f6d7e; }
   .cb-upload.has-file .cb-upload-desc { color: #059669; font-weight: 600; }
 
-  .cb-submit { width: 100%; padding: 15px; background: #142c4b; color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; transition: background .15s; font-family: inherit; }
-  .cb-submit:hover:not(:disabled) { background: #1d4773; }
+  .cb-submit { width: 100%; padding: 15px; background: #101828; color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; transition: background .15s; font-family: inherit; }
+  .cb-submit:hover:not(:disabled) { background: #0b4bd6; }
   .cb-submit:disabled { opacity: .55; cursor: not-allowed; }
 
   .cb-sidebar { display: flex; flex-direction: column; gap: 16px; }
   .cb-info-card { background: #fff; border: 1px solid #e6eaf0; border-radius: 14px; padding: 24px; }
-  .cb-info-card h3 { font-size: 14px; font-weight: 800; color: #142c4b; margin: 0 0 16px; }
+  .cb-info-card h3 { font-size: 14px; font-weight: 800; color: #101828; margin: 0 0 16px; }
   .cb-info-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #e6eaf0; }
   .cb-info-item:last-child { border-bottom: 0; padding-bottom: 0; }
-  .cb-info-icon { width: 36px; height: 36px; border-radius: 9px; background: #eef3f8; color: #1d4773; display: grid; place-items: center; flex-shrink: 0; }
-  .cb-info-item b { font-size: 13px; color: #142c4b; display: block; margin-bottom: 2px; }
+  .cb-info-icon { width: 36px; height: 36px; border-radius: 9px; background: #eef3f8; color: #0b4bd6; display: grid; place-items: center; flex-shrink: 0; }
+  .cb-info-item b { font-size: 13px; color: #101828; display: block; margin-bottom: 2px; }
   .cb-info-item p { font-size: 12px; color: #5f6d7e; margin: 0; line-height: 1.5; }
 
   .cb-back { margin-top: 8px; }
   .cb-back-link { display: inline-flex; align-items: center; gap: 7px; color: #5f6d7e; font-size: 13px; font-weight: 600; }
-  .cb-back-link:hover { color: #142c4b; }
+  .cb-back-link:hover { color: #101828; }
 
   .cb-success-wrap { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px; background: #f6f8fb; }
   .cb-success-card { background: #fff; border: 1px solid #e6eaf0; border-radius: 20px; padding: 48px 40px; text-align: center; max-width: 480px; width: 100%; }
   .cb-success-icon { width: 72px; height: 72px; background: #f0fdf4; color: #059669; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 20px; }
-  .cb-success-card h2 { font-size: 24px; font-weight: 800; color: #142c4b; margin: 0 0 12px; }
+  .cb-success-card h2 { font-size: 24px; font-weight: 800; color: #101828; margin: 0 0 12px; }
   .cb-success-card p { font-size: 14px; color: #5f6d7e; line-height: 1.7; margin: 0 0 16px; }
   .cb-redirect { font-size: 12px; color: #5f6d7e; display: block; }
 

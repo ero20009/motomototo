@@ -30,7 +30,7 @@ export default function NotFound() {
             width: 56,
             height: 56,
             borderRadius: 14,
-            background: "#d23a2f",
+            background: "#0b5cff",
             color: "#fff",
             display: "inline-grid",
             placeItems: "center",
@@ -42,10 +42,10 @@ export default function NotFound() {
         >
           M
         </div>
-        <p style={{ fontSize: 12, letterSpacing: 2, fontWeight: 800, color: "#d23a2f", margin: "0 0 10px" }}>
+        <p style={{ fontSize: 12, letterSpacing: 2, fontWeight: 800, color: "#0b5cff", margin: "0 0 10px" }}>
           HATA 404
         </p>
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#142c4b", margin: "0 0 10px", letterSpacing: "-0.5px" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#101828", margin: "0 0 10px", letterSpacing: "-0.5px" }}>
           Sayfa bulunamadı
         </h1>
         <p style={{ fontSize: 15, color: "#5f6d7e", lineHeight: 1.7, margin: "0 0 26px" }}>
@@ -57,7 +57,7 @@ export default function NotFound() {
             href="/"
             style={{
               padding: "12px 22px",
-              background: "#d23a2f",
+              background: "#0b5cff",
               color: "#fff",
               borderRadius: 9,
               fontWeight: 700,

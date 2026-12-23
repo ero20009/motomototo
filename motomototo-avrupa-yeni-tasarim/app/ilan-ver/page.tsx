@@ -214,9 +214,9 @@ export default function CreateListingPage() {
       <style>{`
         .iv-page { min-height: 100vh; background: var(--bg); }
 
-        .iv-hero { background: #142c4b; padding: 44px 0 36px; }
+        .iv-hero { background: #101828; padding: 44px 0 36px; }
         .iv-hero h1 { font-size: 36px; font-weight: 800; color: #fff; margin: 14px 0 10px; letter-spacing: -1.2px; }
-        .iv-hero h1 em { font-style: normal; color: #f0786d; }
+        .iv-hero h1 em { font-style: normal; color: #6ea8ff; }
         .iv-hero p { color: #c4d3e2; font-size: 14px; max-width: 500px; line-height: 1.65; margin: 0; }
 
         .iv-account-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
@@ -244,7 +244,7 @@ export default function CreateListingPage() {
           appearance: none; -webkit-appearance: none;
         }
         .iv-field select { width: 100%; }
-        .iv-field input:focus, .iv-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #1d477325; }
+        .iv-field input:focus, .iv-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #0b4bd625; }
         .iv-select-wrap { position: relative; }
         .iv-select-wrap svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
 
@@ -281,9 +281,9 @@ export default function CreateListingPage() {
 
         .iv-submit { width: 100%; padding: 15px; background: var(--red); color: #fff;
           border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
-          margin-top: 20px; box-shadow: 0 6px 20px rgba(210,58,47,.28);
+          margin-top: 20px; box-shadow: 0 6px 20px rgba(11,92,255,.28);
           transition: background .15s; font-family: inherit; }
-        .iv-submit:hover:not(:disabled) { background: #b9301f; }
+        .iv-submit:hover:not(:disabled) { background: #0947cc; }
         .iv-submit:disabled { opacity: .55; cursor: not-allowed; }
 
         .iv-sidebar { display: flex; flex-direction: column; gap: 16px; }
@@ -295,13 +295,13 @@ export default function CreateListingPage() {
         .iv-tip-icon { width: 30px; height: 30px; border-radius: 8px; background: #eef3f8;
           color: var(--blue); display: grid; place-items: center; flex-shrink: 0; }
 
-        .iv-corp-card { background: #142c4b; border-radius: 14px; padding: 22px; color: #fff; }
+        .iv-corp-card { background: #101828; border-radius: 14px; padding: 22px; color: #fff; }
         .iv-corp-card h3 { font-size: 13px; font-weight: 800; color: #fff; margin: 0 0 8px; }
         .iv-corp-card p { font-size: 12px; color: #9db5cb; line-height: 1.55; margin: 0 0 14px; }
         .iv-corp-link { display: block; text-align: center; padding: 10px; background: var(--red);
           color: #fff; border-radius: 8px; font-size: 13px; font-weight: 700;
           transition: background .15s; }
-        .iv-corp-link:hover { background: #b9301f; }
+        .iv-corp-link:hover { background: #0947cc; }
 
         .iv-back { margin-top: 8px; }
         .iv-back-link { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -328,7 +328,7 @@ export default function CreateListingPage() {
           <div className="wrap nav">
             <Link className="logo" href="/">
               <span className="logo-mark">M</span>
-              <span>MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <nav>
               <a href="/#ilanlar">Araç bul</a>

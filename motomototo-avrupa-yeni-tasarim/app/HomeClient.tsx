@@ -426,7 +426,7 @@ export default function HomeClient({
           <a className="logo" href="/">
             <span className="logo-mark">M</span>
             <span>
-              MOTOMOT<span style={{ color: "#d23a2f" }}>OTO</span>
+              MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span>
               <small>ARAÇ PAZARYERİ</small>
             </span>
           </a>
@@ -986,7 +986,7 @@ export default function HomeClient({
             <a className="logo light" href="/">
               <span className="logo-mark">M</span>
               <span>
-                MOTOMOT<span style={{ color: "#f0786d" }}>OTO</span>
+                MOTOMOT<span style={{ color: "#6ea8ff" }}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
             </a>
