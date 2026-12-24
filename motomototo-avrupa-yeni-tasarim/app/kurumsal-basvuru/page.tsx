@@ -221,7 +221,7 @@ export default function CorporateApplicationPage() {
                 </div>
                 <div className="cb-info-item">
                   <span className="cb-info-icon"><FileText size={18} /></span>
-                  <div><b>Sınırsız İlan</b><p>Bireysel hesabın 3 ilan limitinin aksine kurumsal hesapta sınır yoktur.</p></div>
+                  <div><b>Sınırsız İlan</b><p>Bireysel hesabın 1 ilan limitinin aksine kurumsal hesapta sınır yoktur.</p></div>
                 </div>
               </div>
               <div className="cb-back">

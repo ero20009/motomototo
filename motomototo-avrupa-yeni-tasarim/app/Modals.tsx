@@ -101,7 +101,7 @@ export function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSucce
           {mode === "otp" && "E-posta Kodunu Doğrula"}
         </h2>
         <p className="text-xs text-slate-400 mb-5">
-          {mode === "login" && "Bireysel (3 ücretsiz ilan) veya kurumsal galeri hesabınıza erişin."}
+          {mode === "login" && "Bireysel (1 ücretsiz ilan) veya kurumsal galeri hesabınıza erişin."}
           {mode === "register" && "Hemen üye olun, Türkiye ve Avrupa pazarına araç ilanı verin."}
           {mode === "otp" && `${email} adresine gönderilen 6 haneli kodu girin.`}
         </p>
@@ -283,7 +283,7 @@ export function ProfileModal({
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white"><X size={20} /></button>
 
         <h2 className="text-xl font-extrabold mb-1">Hesabım & İlanlarım</h2>
-        <p className="text-xs text-slate-400 mb-5">{user.email} · Bireysel Kota: {myCars.length} / 3 İlan</p>
+        <p className="text-xs text-slate-400 mb-5">{user.email} · Bireysel Kota: {myCars.length} / 1 İlan</p>
 
         <div className="space-y-2.5 max-h-64 overflow-y-auto mb-6">
           {myCars.length === 0 ? (

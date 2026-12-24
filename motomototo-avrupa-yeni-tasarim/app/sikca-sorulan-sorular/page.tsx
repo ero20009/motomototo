@@ -27,7 +27,7 @@ export default function FaqPage() {
         </div>
         <div className="lp-faq">
           <h3>Kaç ilan yayınlayabilirim?</h3>
-          <p>Bireysel hesapla 3 aktif ilana kadar ücretsiz ilan yayınlayabilirsiniz. Galeriler için kurumsal hesap başvurusu yapabilirsiniz.</p>
+          <p>Bireysel hesapla 1 ücretsiz ilan yayınlayabilirsiniz. Daha fazla ilan için kurumsal hesap başvurusu yapabilirsiniz.</p>
         </div>
         <div className="lp-faq">
           <h3>Nasıl ilan veririm?</h3>

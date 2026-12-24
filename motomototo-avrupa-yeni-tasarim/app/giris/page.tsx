@@ -205,7 +205,7 @@ export default function LoginPage() {
               </div>
               <div className="gp-form-sub">
                 {isRegister
-                  ? "3 ücretsiz ilan hakkı ve kurumsal başvuru için kayıt olun."
+                  ? "1 ücretsiz ilan hakkı ve kurumsal başvuru için kayıt olun."
                   : "İlan vermek ve panele erişmek için giriş yapın."}
               </div>
 

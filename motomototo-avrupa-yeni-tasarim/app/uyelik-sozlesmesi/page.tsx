@@ -44,7 +44,7 @@ export default function MembershipAgreementPage() {
         <h2>3. Hizmetler ve ücretler</h2>
         <p>
           Motomototo araç ilanlarının yayınlandığı bir platformdur. Bireysel
-          hesaplarla ücretsiz ilan hakkı tanınır. Kurumsal hesaplar ve ileride
+          hesaplara 1 ücretsiz ilan hakkı tanınır. Kurumsal hesaplar ve ileride
           sunulabilecek ek hizmetlerin kapsamı ile ücretleri ilgili sayfalarda
           duyurulur.
         </p>

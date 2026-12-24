@@ -346,7 +346,7 @@ export default function CreateListingPage() {
           <div className="wrap">
             <div className="eyebrow"><span />ARAÇ İLANI YÖNETİMİ</div>
             <div className={`iv-account-badge ${orgId ? "corp" : "ind"}`}>
-              {orgId ? <><Building2 size={13} /> Kurumsal Mağaza: {orgName} · Sınırsız İlan</> : <><User size={13} /> Bireysel Hesap · 3 Ücretsiz İlan Hakkı</>}
+              {orgId ? <><Building2 size={13} /> Kurumsal Mağaza: {orgName} · Sınırsız İlan</> : <><User size={13} /> Bireysel Hesap · 1 Ücretsiz İlan Hakkı</>}
             </div>
             <h1>Araç İlanı<br /><em>Yayınla</em></h1>
             <p>Araç bilgilerini eksiksiz doldurun. Fotoğraflarınız otomatik olarak WebP formatına optimize edilir ve CDN'e yüklenir.</p>

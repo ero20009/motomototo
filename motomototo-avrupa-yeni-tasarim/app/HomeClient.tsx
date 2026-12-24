@@ -88,7 +88,6 @@ function HeroListingBanner({ onSell }: { onSell: () => void }) {
           <li><Check size={15} /> Alıcıyla doğrudan iletişim</li>
         </ul>
         <div className="hb-stats">
-          <div><b>3 ilan</b><span>Ücretsiz hak</span></div>
           <div><b>Dakikalar</b><span>İçinde yayın</span></div>
           <div><b>Onaylı</b><span>Kurumsal satıcılar</span></div>
         </div>
@@ -128,7 +127,6 @@ function HeroBanner() {
       </ul>
       <div className="hb-stats">
         <div><b>7/24</b><span>Açık platform</span></div>
-        <div><b>3 ilan</b><span>Ücretsiz hak</span></div>
         <div><b>Onaylı</b><span>Kurumsal satıcılar</span></div>
       </div>
       <a href="/kurumsal-basvuru" className="hb-cta">
@@ -1055,7 +1053,7 @@ export default function HomeClient({
             <div className="dealer-art">
               <div className="dealer-stat">
                 <strong>Ücretsiz</strong>
-                <span>Bireysel hesapla 3 aktif ilana kadar</span>
+                <span>Bireysel hesapla 1 ilan ücretsiz</span>
               </div>
             </div>
           </div>
