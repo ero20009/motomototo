@@ -3208,7 +3208,7 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 /* Banner fotoğrafı: kartın üstünde net görünür */
 .hb-media {
   position: relative;
-  height: 168px;
+  height: 92px;
   flex-shrink: 0;
 }
 .hb-media img {
@@ -3228,9 +3228,9 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 .hb-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
   flex: 1;
-  padding: 14px 26px 26px;
+  padding: 10px 24px 18px;
 }
 
 .hb-tag {
@@ -3252,7 +3252,7 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 
 .hb-title {
   margin: 0;
-  font-size: 28px;
+  font-size: 25px;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -.8px;
@@ -3262,24 +3262,24 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 
 .hb-desc {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.55;
   color: #c7d4e6;
 }
 
 .hb-list {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 .hb-list li {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13.5px;
+  gap: 8px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #e6edf7;
 }
@@ -3288,11 +3288,11 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 .hb-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  padding-top: 14px;
+  gap: 8px;
+  padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, .14);
 }
-.hb-stats b { display: block; font-size: 17px; font-weight: 800; color: #fff; }
+.hb-stats b { display: block; font-size: 15px; font-weight: 800; color: #fff; }
 .hb-stats span { display: block; font-size: 11.5px; color: #a7b9cf; margin-top: 1px; }
 
 .hb-cta {
@@ -3301,7 +3301,7 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 10px 16px;
   background: #fff;
   color: #101828;
   border-radius: 8px;
@@ -3313,7 +3313,7 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 
 @media (max-width: 768px) {
   .hero-banner { min-height: auto; }
-  .hb-media { height: 150px; }
-  .hb-body { padding: 12px 20px 24px; }
-  .hb-title { font-size: 24px; }
+  .hb-media { height: 84px; }
+  .hb-body { padding: 10px 20px 18px; }
+  .hb-title { font-size: 23px; }
 }
