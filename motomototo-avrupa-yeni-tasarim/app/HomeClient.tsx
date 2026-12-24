@@ -558,6 +558,51 @@ export default function HomeClient({
       </header>
 
       <main>
+        {/* ── Hero ── */}
+        <section className="hero">
+          <div className="hero-bg" />
+          <div className="wrap hero-split">
+            <div className="hero-content">
+              <div className="eyebrow">
+                <span />
+                <ShinyText text="VİTRİN · ARAÇ İLAN PLATFORMU" />
+              </div>
+              <h1>
+                <BlurText
+                  segments={[
+                    { text: "Otomobil dünyasının" },
+                    { br: true },
+                    { text: "en keyifli vitrini.", em: true },
+                  ]}
+                />
+              </h1>
+              <p>
+                Bireysel satıcıların ve yetki belgeli galerilerin ilanlarını
+                tek platformda inceleyin.
+              </p>
+              <div className="hero-actions">
+                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
+                  <Plus size={18} />
+                  İlan Ver
+                </button>
+                <a href="/kurumsal-basvuru" className="hero-corp-btn">
+                  <Building2 size={16} />
+                  Kurumsal Başvuru
+                </a>
+              </div>
+              <div className="hero-note">
+                <Search size={16} />
+                Gelişmiş filtrelerle size uygun aracı bulun
+              </div>
+            </div>
+
+            <div className="hero-banners">
+              <HeroListingBanner onSell={openQuickListing} />
+              <HeroBanner />
+            </div>
+          </div>
+        </section>
+
         {/* ── Gelişmiş Arama Paneli ── */}
         <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">
           <h2 id="arama-baslik" className="sr-only">Araç arama ve filtreler</h2>
@@ -792,51 +837,6 @@ export default function HomeClient({
                   <Plus size={13} /> İlan Ver
                 </button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Hero ── */}
-        <section className="hero">
-          <div className="hero-bg" />
-          <div className="wrap hero-split">
-            <div className="hero-content">
-              <div className="eyebrow">
-                <span />
-                <ShinyText text="VİTRİN · ARAÇ İLAN PLATFORMU" />
-              </div>
-              <h1>
-                <BlurText
-                  segments={[
-                    { text: "Otomobil dünyasının" },
-                    { br: true },
-                    { text: "en keyifli vitrini.", em: true },
-                  ]}
-                />
-              </h1>
-              <p>
-                Bireysel satıcıların ve yetki belgeli galerilerin ilanlarını
-                tek platformda inceleyin.
-              </p>
-              <div className="hero-actions">
-                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
-                  <Plus size={18} />
-                  İlan Ver
-                </button>
-                <a href="/kurumsal-basvuru" className="hero-corp-btn">
-                  <Building2 size={16} />
-                  Kurumsal Başvuru
-                </a>
-              </div>
-              <div className="hero-note">
-                <Search size={16} />
-                Gelişmiş filtrelerle size uygun aracı bulun
-              </div>
-            </div>
-
-            <div className="hero-banners">
-              <HeroListingBanner onSell={openQuickListing} />
-              <HeroBanner />
             </div>
           </div>
         </section>

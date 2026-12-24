@@ -3343,6 +3343,6 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 
 h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inherit !important; }
 
-.search-wrap { margin-top: 28px; }
-.hero .hero-split { padding-top: 44px; padding-bottom: 40px; }
+.search-wrap { margin-top: 8px; }
+.hero .hero-split { padding-top: 44px; padding-bottom: 32px; }
 .vit-empty-icon { color: #9aa3af; display: flex; justify-content: center; }
