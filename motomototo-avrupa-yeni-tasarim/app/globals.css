@@ -3371,6 +3371,7 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 .hb-cta { padding: 8px 12px; font-size: 13px; }
 .hero .hero-split { padding-top: 28px; padding-bottom: 20px; }
 
+.demo-bar { height: 34px; background: #14141a; }
 .demo-note { background: #14141a; color: #fff; font-size: 12px; padding: 8px 16px; text-align: center; line-height: 1.6; }
 .demo-note details { display: inline-block; text-align: left; vertical-align: top; }
 .demo-note summary { cursor: pointer; color: #ffb38a; display: inline; }
