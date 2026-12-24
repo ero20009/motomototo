@@ -3443,3 +3443,10 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 @media (max-width: 640px) {
   .vit-grid { grid-template-columns: 1fr; gap: 14px; }
 }
+
+/* ===== Alt bölüm: 3 özellik kutusu, sıkı boşluklar ===== */
+.trust-row { grid-template-columns: repeat(3, 1fr); padding: 28px 0 34px; gap: 24px; }
+.listings.vit-section { padding-bottom: 36px; }
+@media (max-width: 860px) {
+  .trust-row { grid-template-columns: 1fr; gap: 14px; padding: 20px 0 26px; }
+}

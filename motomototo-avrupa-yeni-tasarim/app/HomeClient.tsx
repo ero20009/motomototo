@@ -7,7 +7,6 @@ import {
   Bookmark,
   Check,
   BadgeCheck,
-  Building2,
   Calendar,
   Car,
   ChevronDown,
@@ -899,14 +898,7 @@ export default function HomeClient({
             <span className="trust-icon"><SlidersHorizontal /></span>
             <div>
               <h3>Gelişmiş arama</h3>
-              <small>Marka, model, fiyat, yıl, km, il ve ilçe filtresi</small>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard>
-            <span className="trust-icon"><Building2 /></span>
-            <div>
-              <h3>Kurumsal satıcılar</h3>
-              <small>Galeriler için kurumsal hesap başvurusu</small>
+              <small>Marka, model, fiyat, yıl, km ve il filtresi</small>
             </div>
           </SpotlightCard>
           <SpotlightCard>
