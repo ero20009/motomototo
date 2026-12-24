@@ -1370,13 +1370,15 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 
 .vit-grid {
-  columns: 3;
-  column-gap: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+  grid-auto-flow: dense;
 }
 
 .vit-card {
-  break-inside: avoid;
-  margin: 0 0 22px;
+  margin: 0;
   background: #fff;
   border: 1px solid #D5D9E0;
   border-radius: 18px;
@@ -1384,6 +1386,12 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   box-shadow: 0 4px 18px #1018280d;
   transition: transform .22s, box-shadow .22s, border-color .22s;
 }
+
+/* Büyük kart: iki sütun genişliğinde, daha büyük fotoğraf */
+.vit-card.vit-big { grid-column: span 2; }
+.vit-card.vit-big .vit-media { aspect-ratio: 16 / 9; }
+.vit-card.vit-big .vit-body h3 { font-size: 23px; }
+.vit-card.vit-big .vit-foot b { font-size: 23px; }
 .vit-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 18px 40px #1018281c;
@@ -1395,11 +1403,7 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   overflow: hidden;
   background: #e9eef4;
 }
-.vit-ratio-0 .vit-media { aspect-ratio: 4 / 3; }
-.vit-ratio-1 .vit-media { aspect-ratio: 1 / 1; }
-.vit-ratio-2 .vit-media { aspect-ratio: 4 / 5; }
-.vit-ratio-3 .vit-media { aspect-ratio: 16 / 10; }
-.vit-ratio-4 .vit-media { aspect-ratio: 5 / 4; }
+.vit-media { aspect-ratio: 4 / 3; }
 .vit-media > a { display: block; width: 100%; height: 100%; }
 .vit-media img {
   width: 100%;
@@ -1557,7 +1561,7 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   .vsearch-main .vsearch-field.grow { grid-column: span 2; }
   .vsearch-main .vsearch-submit { grid-column: span 2; min-height: 54px; }
   .vsearch-adv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vit-grid { columns: 2; column-gap: 18px; }
+  .vit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
 
 @media (max-width: 640px) {
@@ -1569,8 +1573,12 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   .vsearch-adv { grid-template-columns: 1fr; padding: 10px; }
   .vsearch-adv .vsearch-range { grid-column: auto; }
   .vsearch-bottom { font-size: 12px; }
-  .vit-grid { columns: 1; }
-  .vit-card { margin-bottom: 16px; border-radius: 16px; }
+  .vit-grid { grid-template-columns: 1fr; gap: 14px; }
+  .vit-card { border-radius: 16px; }
+  .vit-card.vit-big { grid-column: auto; }
+  .vit-card.vit-big .vit-media { aspect-ratio: 4 / 3; }
+  .vit-card.vit-big .vit-body h3 { font-size: 19px; }
+  .vit-card.vit-big .vit-foot b { font-size: 19px; }
   .vit-body h3 { font-size: 18px; }
   .vit-tools { gap: 10px; }
   .vit-tools-right { width: 100%; justify-content: space-between; }
