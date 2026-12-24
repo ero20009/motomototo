@@ -40,7 +40,6 @@ import {
   formatDate,
   formatPrice,
   parseCity,
-  statusLabel,
   type ListingCard,
 } from "@/lib/listings";
 
@@ -538,7 +537,7 @@ export default function HomeClient({
                 <div className="vsearch-input-icon">
                   <Search size={15} />
                   <input
-                    placeholder="Örn. BMW 520i, 2023, otomatik"
+                    placeholder="Örn. BMW 520i, 2023"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                   />
@@ -585,6 +584,58 @@ export default function HomeClient({
                 </select>
               </label>
 
+              <button type="button" className="search-btn vsearch-submit" onClick={goToListings}>
+                <Search size={18} /> İlanları gör
+              </button>
+
+              <div className="vsearch-field vsearch-range">
+                <span>MODEL YILI</span>
+                <div>
+                  <input
+                    type="number"
+                    min={1960}
+                    max={2030}
+                    placeholder="Min"
+                    value={yearMin}
+                    onChange={(e) => setYearMin(e.target.value)}
+                    aria-label="Minimum model yılı"
+                  />
+                  <i>—</i>
+                  <input
+                    type="number"
+                    min={1960}
+                    max={2030}
+                    placeholder="Maks"
+                    value={yearMax}
+                    onChange={(e) => setYearMax(e.target.value)}
+                    aria-label="Maksimum model yılı"
+                  />
+                </div>
+              </div>
+
+              <div className="vsearch-field vsearch-range">
+                <span>KİLOMETRE</span>
+                <div>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Min"
+                    value={kmMin}
+                    onChange={(e) => setKmMin(e.target.value)}
+                    aria-label="Minimum kilometre"
+                  />
+                  <i>—</i>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Maks"
+                    value={kmMax}
+                    onChange={(e) => setKmMax(e.target.value)}
+                    aria-label="Maksimum kilometre"
+                  />
+                </div>
+              </div>
+
               <div className="vsearch-field vsearch-range">
                 <span>FİYAT (₺)</span>
                 <div>
@@ -609,10 +660,6 @@ export default function HomeClient({
                   />
                 </div>
               </div>
-
-              <button type="button" className="search-btn vsearch-submit" onClick={goToListings}>
-                <Search size={18} /> İlanları gör
-              </button>
             </div>
 
             {showAdvanced && (
@@ -625,54 +672,6 @@ export default function HomeClient({
                     onChange={(e) => setDistrict(e.target.value)}
                   />
                 </label>
-
-                <div className="vsearch-field vsearch-range">
-                  <span>MODEL YILI</span>
-                  <div>
-                    <input
-                      type="number"
-                      min={1960}
-                      max={2030}
-                      placeholder="Min"
-                      value={yearMin}
-                      onChange={(e) => setYearMin(e.target.value)}
-                      aria-label="Minimum model yılı"
-                    />
-                    <i>—</i>
-                    <input
-                      type="number"
-                      min={1960}
-                      max={2030}
-                      placeholder="Maks"
-                      value={yearMax}
-                      onChange={(e) => setYearMax(e.target.value)}
-                      aria-label="Maksimum model yılı"
-                    />
-                  </div>
-                </div>
-
-                <div className="vsearch-field vsearch-range">
-                  <span>KİLOMETRE</span>
-                  <div>
-                    <input
-                      type="number"
-                      min={0}
-                      placeholder="Min"
-                      value={kmMin}
-                      onChange={(e) => setKmMin(e.target.value)}
-                      aria-label="Minimum kilometre"
-                    />
-                    <i>—</i>
-                    <input
-                      type="number"
-                      min={0}
-                      placeholder="Maks"
-                      value={kmMax}
-                      onChange={(e) => setKmMax(e.target.value)}
-                      aria-label="Maksimum kilometre"
-                    />
-                  </div>
-                </div>
 
                 <label className="vsearch-field">
                   <span>YAKIT</span>
@@ -739,20 +738,10 @@ export default function HomeClient({
         {/* ── Vitrin ── */}
         <section className="wrap listings vit-section" id="ilanlar">
           <div className="section-head">
-            <div>
-              <div className="eyebrow dark">
-                <span />
-                VİTRİN
-              </div>
-              <h2>Öne çıkan ilanlar</h2>
-              <p>Fotoğrafa tıklayın, tüm detaylara geçin.</p>
-            </div>
+            <h2>Öne çıkan ilanlar</h2>
           </div>
 
           <div className="listing-tools vit-tools">
-            <span aria-live="polite" aria-atomic="true">
-              <CountUp to={list.length} /> ilan gösteriliyor
-            </span>
             <div className="vit-tools-right">
               <button
                 type="button"
@@ -811,17 +800,16 @@ export default function HomeClient({
             </div>
           ) : (
             <div className="vit-grid">
-              {list.map((i, idx) => {
+              {list.map((i) => {
                 const saved = favs.includes(i.id);
-                const st = statusLabel(i);
-                const statusClass = i.isFeatured
-                  ? "feat"
+                const badge = i.isFeatured
+                  ? { cls: "feat", label: "Öne çıkan" }
                   : i.isCorporateVerified
-                  ? "corp"
-                  : "live";
+                  ? { cls: "corp", label: "Onaylı Galeri" }
+                  : null;
                 const loc = parseCity(i.city);
                 return (
-                  <article key={i.id} className={`vit-card${idx % 5 === 0 && (i.sellerType === "Galeri" || i.orgName) ? " vit-big" : ""}`}>
+                  <article key={i.id} className="vit-card">
                     <div className="vit-media">
                       <a
                         href={`/ilan/${i.id}`}
@@ -833,9 +821,11 @@ export default function HomeClient({
                           loading="lazy"
                         />
                       </a>
-                      <span className={`vit-status ${statusClass}`}>
-                        <i /> {st}
-                      </span>
+                      {badge && (
+                        <span className={`vit-status ${badge.cls}`}>
+                          <i /> {badge.label}
+                        </span>
+                      )}
                       <button
                         type="button"
                         className={saved ? "fav saved" : "fav"}
@@ -996,7 +986,7 @@ export default function HomeClient({
         </div>
         <div className="wrap footer-bottom">
           <span>© 2026 Motomototo</span>
-          <span>Türkiye · TL · <a href="/demo" style={{ textDecoration: "underline" }}>Görsel kaynakları</a></span>
+          <span>Türkiye · TL</span>
         </div>
       </footer>
       <HomeAnimations />

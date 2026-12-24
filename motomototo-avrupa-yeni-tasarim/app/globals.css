@@ -3414,3 +3414,32 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
   .hero h1 { font-size: 34px; }
   .corp-band { flex-direction: column; align-items: flex-start; padding: 14px 16px; }
 }
+
+/* ==========================================================================
+   ANA SAYFA — eşit kartlar (4 sütun), sade vitrin başlığı, yıl/km filtreleri
+   ========================================================================== */
+.vit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.vit-section .section-head h2 { margin: 0; }
+.vit-tools { justify-content: flex-end; margin-top: 18px; }
+.vit-card.vit-big { grid-column: auto; }
+.vit-card.vit-big .vit-media { aspect-ratio: 4 / 3; }
+
+.vsearch-main { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.vsearch-main .vsearch-field.grow { grid-column: span 2; }
+.vsearch-main .vsearch-range { grid-column: span 2; }
+
+@media (max-width: 1100px) {
+  .vit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
+  .vsearch-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vsearch-main .vsearch-field.grow,
+  .vsearch-main .vsearch-range,
+  .vsearch-main .vsearch-submit { grid-column: span 2; }
+}
+@media (max-width: 860px) {
+  .vit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 640px) {
+  .vit-grid { grid-template-columns: 1fr; gap: 14px; }
+}
