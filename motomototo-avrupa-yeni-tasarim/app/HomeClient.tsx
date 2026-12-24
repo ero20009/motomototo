@@ -1118,7 +1118,7 @@ export default function HomeClient({
         </div>
         <div className="wrap footer-bottom">
           <span>© 2026 Motomototo</span>
-          <span>Türkiye · TL</span>
+          <span>Türkiye · TL · <a href="/demo" style={{ textDecoration: "underline" }}>Görsel kaynakları</a></span>
         </div>
       </footer>
       <HomeAnimations />

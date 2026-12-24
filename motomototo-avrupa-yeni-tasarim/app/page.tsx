@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import HomeClient from "./HomeClient";
-import DemoNote from "./components/DemoNote";
 import { DEMO_LISTINGS } from "@/lib/demoListings";
 import type { ListingCard } from "@/lib/listings";
 
@@ -101,10 +100,5 @@ export default async function Page() {
   const listings = await getListings();
   /* Veritabanında yayında ilan yoksa tasarım önizlemesi için örnek BMW ilanları gösterilir. */
   const usingDemo = listings.length === 0;
-  return (
-    <>
-      {usingDemo && <DemoNote />}
-      <HomeClient initialListings={usingDemo ? DEMO_LISTINGS : listings} />
-    </>
-  );
+  return <HomeClient initialListings={usingDemo ? DEMO_LISTINGS : listings} />;
 }
