@@ -478,16 +478,10 @@ export default function HomeClient({
           <div className="hero-bg" />
           <div className="wrap hero-split">
             <div className="hero-content">
-              <div className="eyebrow">
-                <span />
-                <ShinyText text="VİTRİN · ARAÇ İLAN PLATFORMU" />
-              </div>
               <h1>
                 <BlurText
                   segments={[
-                    { text: "Araç dünyasının" },
-                    { br: true },
-                    { text: "en keyifli vitrini.", em: true },
+                    { text: "Araç dünyasının en keyifli vitrini." },
                   ]}
                 />
               </h1>
