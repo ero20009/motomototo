@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HomeClient from "../HomeClient";
-import { DEMO_CREDITS, DEMO_LISTINGS } from "@/lib/demoListings";
+import DemoNote from "../components/DemoNote";
+import { DEMO_LISTINGS } from "@/lib/demoListings";
 
 export const metadata: Metadata = {
   title: "Demo vitrin",
@@ -12,20 +13,7 @@ export const metadata: Metadata = {
 export default function DemoPage() {
   return (
     <>
-      <div className="demo-note" role="note">
-        <strong>Önizleme:</strong> Bu sayfa yalnızca tasarım denemesi içindir, ilanlar örnektir.{" "}
-        <details>
-          <summary>Görsel kaynakları</summary>
-          <ul>
-            {DEMO_CREDITS.map((c) => (
-              <li key={c.file}>
-                {c.file}: {c.creator} · {c.license} ·{" "}
-                <a href={c.source} target="_blank" rel="noreferrer noopener">kaynak</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </div>
+      <DemoNote />
       <HomeClient initialListings={DEMO_LISTINGS} />
     </>
   );
