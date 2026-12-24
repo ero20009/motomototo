@@ -3345,4 +3345,9 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 
 .search-wrap { margin-top: 8px; }
 .hero .hero-split { padding-top: 44px; padding-bottom: 32px; }
+.demo-note { background: #14141a; color: #fff; font-size: 12px; padding: 8px 16px; text-align: center; line-height: 1.6; }
+.demo-note details { display: inline-block; text-align: left; vertical-align: top; }
+.demo-note summary { cursor: pointer; color: #ffb38a; display: inline; }
+.demo-note ul { margin: 6px 0 0; padding-left: 18px; color: #d5dae0; }
+.demo-note a { color: #ffb38a; }
 .vit-empty-icon { color: #9aa3af; display: flex; justify-content: center; }
