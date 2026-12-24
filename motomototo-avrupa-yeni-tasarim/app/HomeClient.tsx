@@ -64,6 +64,15 @@ function toNumberOrNull(value: string): number | null {
 function HeroBanner() {
   return (
     <aside className="hero-banner" aria-label="Kurumsal güven">
+      <div className="hb-media">
+        <img
+          src="/hero-banner.jpg"
+          alt="Motomototo kurumsal showroom"
+          width={1000}
+          height={743}
+        />
+      </div>
+      <div className="hb-body">
       <span className="hb-tag">KURUMSAL PLATFORM</span>
       <h2 className="hb-title">
         Güvenle alın,<br /><em>güvenle satın.</em>
@@ -85,6 +94,7 @@ function HeroBanner() {
       <a href="/kurumsal-basvuru" className="hb-cta">
         Kurumsal başvuru yap <ArrowRight size={15} />
       </a>
+      </div>
     </aside>
   );
 }
