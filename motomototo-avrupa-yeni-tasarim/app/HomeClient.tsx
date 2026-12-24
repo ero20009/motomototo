@@ -926,7 +926,7 @@ export default function HomeClient({
                   : "live";
                 const loc = parseCity(i.city);
                 return (
-                  <article key={i.id} className={`vit-card${idx % 5 === 0 ? " vit-big" : ""}`}>
+                  <article key={i.id} className={`vit-card${idx % 5 === 0 && (i.sellerType === "Galeri" || i.orgName) ? " vit-big" : ""}`}>
                     <div className="vit-media">
                       <a
                         href={`/ilan/${i.id}`}
