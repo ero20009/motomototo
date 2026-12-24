@@ -100,10 +100,5 @@ export default async function Page() {
   const listings = await getListings();
   /* Veritabanında yayında ilan yoksa tasarım önizlemesi için örnek BMW ilanları gösterilir. */
   const usingDemo = listings.length === 0;
-  return (
-    <>
-      {usingDemo && <div className="demo-bar" aria-hidden="true" />}
-      <HomeClient initialListings={usingDemo ? DEMO_LISTINGS : listings} />
-    </>
-  );
+  return <HomeClient initialListings={usingDemo ? DEMO_LISTINGS : listings} />;
 }

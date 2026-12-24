@@ -3075,8 +3075,8 @@ html.scroll-locked body {
    ========================================================================== */
 
 /* Üst şerit: açık zemin, ince çizgi */
-.topline { background: #fff; color: #6b7280; border-bottom: 1px solid #eef0f3; }
-.topline-inner a:hover { color: #101828; }
+.topline { background: #14141a; color: #d3dde9; border-bottom: none; }
+.topline-inner a:hover { color: #fff; }
 
 /* Header: beyaz zemin, koyu yazı, turuncu buton (kurumsal) */
 .header { height: 72px; background: #fff; border-bottom: 1px solid #D5DAE0; }
@@ -3371,7 +3371,6 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 .hb-cta { padding: 8px 12px; font-size: 13px; }
 .hero .hero-split { padding-top: 28px; padding-bottom: 20px; }
 
-.demo-bar { height: 56px; background: #14141a; }
 .demo-note { background: #14141a; color: #fff; font-size: 12px; padding: 8px 16px; text-align: center; line-height: 1.6; }
 .demo-note details { display: inline-block; text-align: left; vertical-align: top; }
 .demo-note summary { cursor: pointer; color: #ffb38a; display: inline; }
