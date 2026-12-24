@@ -23,7 +23,7 @@ export default function SafeShoppingPage() {
         .gs-header { background: #fff; border-bottom: 1px solid #e6eaf0; }
         .gs-header-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; justify-content: space-between; }
         .gs-logo { display: flex; align-items: center; gap: 10px; color: #101828; font-size: 18px; font-weight: 800; letter-spacing: -.5px; text-decoration: none; }
-        .gs-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #0b5cff; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
+        .gs-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #C8102E; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
         .gs-logo small { display: block; font-size: 8px; letter-spacing: 2px; color: #8793a2; font-weight: 700; margin-top: 1px; }
         .gs-back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #455468; border-radius: 8px; font-size: 13px; font-weight: 600; transition: background .15s, color .15s; text-decoration: none; }
         .gs-back:hover { background: #e2e8f0; color: #101828; }
@@ -32,7 +32,7 @@ export default function SafeShoppingPage() {
         .gs-hero { background: #101828; padding: 60px 0 50px; }
         .gs-hero-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
         .gs-eyebrow { font-size: 11px; letter-spacing: 2.5px; font-weight: 800; color: #90aec9; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-        .gs-eyebrow::before { content: ""; width: 22px; height: 2px; background: #0b5cff; flex-shrink: 0; }
+        .gs-eyebrow::before { content: ""; width: 22px; height: 2px; background: #C8102E; flex-shrink: 0; }
         .gs-hero h1 { font-size: 48px; font-weight: 800; color: #ffffff; margin: 0 0 16px; letter-spacing: -1.5px; line-height: 1.1; }
         .gs-hero h1 em { font-style: normal; color: #6ea8ff; }
         .gs-hero p { font-size: 16px; color: #c4d3e2; max-width: 540px; line-height: 1.75; margin: 0 0 32px; }
@@ -45,7 +45,7 @@ export default function SafeShoppingPage() {
 
         /* ── Kural kartları ── */
         .gs-rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 36px; }
-        .gs-rule-card { background: #fff; border: 1px solid #e3e8ee; border-radius: 14px; padding: 28px; transition: box-shadow .2s, transform .2s, border-color .2s; }
+        .gs-rule-card { background: #fff; border: 1px solid #D5D9E0; border-radius: 14px; padding: 28px; transition: box-shadow .2s, transform .2s, border-color .2s; }
         .gs-rule-card:hover { box-shadow: 0 8px 28px rgba(16,24,40,.1); transform: translateY(-2px); border-color: #c8d3de; }
         .gs-rule-num { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #c8d3de; margin-bottom: 14px; }
         .gs-rule-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; }
@@ -56,7 +56,7 @@ export default function SafeShoppingPage() {
         .gs-rule-card:nth-child(1) .gs-rule-icon { background: #fef2f2; color: #ef4444; }
         .gs-rule-card:nth-child(2) .gs-rule-icon { background: #f0fdf4; color: #16a34a; }
         .gs-rule-card:nth-child(3) .gs-rule-icon { background: #fffbeb; color: #d97706; }
-        .gs-rule-card:nth-child(4) .gs-rule-icon { background: #eff6ff; color: #2563eb; }
+        .gs-rule-card:nth-child(4) .gs-rule-icon { background: #fdf2f4; color: #2563eb; }
         .gs-rule-card:nth-child(5) .gs-rule-icon { background: #f0f9ff; color: #0284c7; }
         .gs-rule-card:nth-child(6) .gs-rule-icon { background: #faf5ff; color: #7c3aed; }
 
@@ -66,8 +66,8 @@ export default function SafeShoppingPage() {
         .gs-contact-icon { width: 44px; height: 44px; border-radius: 11px; background: rgba(255,255,255,0.1); color: #90aec9; display: grid; place-items: center; flex-shrink: 0; }
         .gs-contact-left b { font-size: 14px; color: #fff; display: block; margin-bottom: 3px; }
         .gs-contact-left span { font-size: 13px; color: #90aec9; }
-        .gs-contact-mail { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; background: #0b5cff; color: #fff; border-radius: 9px; font-size: 13px; font-weight: 700; transition: background .15s; text-decoration: none; white-space: nowrap; }
-        .gs-contact-mail:hover { background: #0947cc; }
+        .gs-contact-mail { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; background: #C8102E; color: #fff; border-radius: 9px; font-size: 13px; font-weight: 700; transition: background .15s; text-decoration: none; white-space: nowrap; }
+        .gs-contact-mail:hover { background: #A50D26; }
 
         /* ── Footer ── */
         .gs-footer { background: #fff; border-top: 1px solid #e6eaf0; }
@@ -95,7 +95,7 @@ export default function SafeShoppingPage() {
           <div className="gs-header-inner">
             <Link href="/" className="gs-logo">
               <span className="gs-logo-mark">M</span>
-              <span>MOTOMOT<span style={{ color: "#0b5cff" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#C8102E" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <Link href="/" className="gs-back">
               <ArrowLeft size={14} /> Ana Sayfa
