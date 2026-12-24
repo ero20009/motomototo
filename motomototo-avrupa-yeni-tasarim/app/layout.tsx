@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Manrope } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import ScrollProgress from "./components/ScrollProgress";
@@ -15,11 +15,6 @@ const body = DM_Sans({
   subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-body",
-});
-const display = Manrope({
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -103,7 +98,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr" className={`${body.variable} ${display.variable}`}>
+    <html lang="tr" className={body.variable}>
       <body>
         <SmoothScroll />
         <ScrollProgress />

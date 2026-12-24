@@ -3335,3 +3335,14 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
   .hb-body { padding: 10px 20px 18px; }
   .hb-title { font-size: 21px; }
 }
+
+/* ==========================================================================
+   SADELEŞTİRME — tek yazı tipi, nötr başlık vurguları, üstte arama paneli
+   ========================================================================== */
+:root { --font-display: var(--font-body); }
+
+h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inherit !important; }
+
+.search-wrap { margin-top: 28px; }
+.hero .hero-split { padding-top: 44px; padding-bottom: 40px; }
+.vit-empty-icon { color: #9aa3af; display: flex; justify-content: center; }

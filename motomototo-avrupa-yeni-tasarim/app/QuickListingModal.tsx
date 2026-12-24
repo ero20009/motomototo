@@ -305,14 +305,14 @@ export default function QuickListingModal({ onListingAdded }: Props) {
   };
 
   return (
-    <section id="hizli-ilan" className="wrap qlm-section" aria-label="Hızlı İlan Ver">
+    <section id="hizli-ilan" className="wrap qlm-section" aria-label="İlan Ver">
       <div className="qlm-inline">
         {/* Başlık */}
         <div className="qlm-head">
           <div className="qlm-head-left">
             <span className="qlm-badge"><Plus size={15} /></span>
             <div>
-              <h2 className="qlm-title">Hızlı İlan Ver</h2>
+              <h2 className="qlm-title">İlan Ver</h2>
               <div className="qlm-subtitle">Ücretsiz ilan oluşturun ve anında yayınlayın.</div>
             </div>
           </div>

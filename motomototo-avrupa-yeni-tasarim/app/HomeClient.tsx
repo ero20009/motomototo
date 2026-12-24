@@ -9,6 +9,7 @@ import {
   BadgeCheck,
   Building2,
   Calendar,
+  Car,
   ChevronDown,
   Cog,
   Fuel,
@@ -75,10 +76,10 @@ function HeroListingBanner({ onSell }: { onSell: () => void }) {
       <div className="hb-body">
         <span className="hb-tag">İLAN VER</span>
         <h2 className="hb-title">
-          Aracını sat,<br /><em>hemen yayınla.</em>
+          Aracınızı satın,<br /><em>hemen yayınlayın.</em>
         </h2>
         <p className="hb-desc">
-          Bol fotoğraflı ilanını dakikalar içinde yayınla. Alıcılar seninle
+          Bol fotoğraflı ilanınızı dakikalar içinde yayınlayın. Alıcılar sizinle
           doğrudan iletişime geçsin.
         </p>
         <ul className="hb-list">
@@ -89,7 +90,7 @@ function HeroListingBanner({ onSell }: { onSell: () => void }) {
         <div className="hb-stats">
           <div><b>3 ilan</b><span>Ücretsiz hak</span></div>
           <div><b>Dakikalar</b><span>İçinde yayın</span></div>
-          <div><b>%100</b><span>Güvenli iletişim</span></div>
+          <div><b>Onaylı</b><span>Kurumsal satıcılar</span></div>
         </div>
         <button type="button" onClick={onSell} className="hb-cta">
           Ücretsiz ilan ver <ArrowRight size={15} />
@@ -117,7 +118,7 @@ function HeroBanner() {
         Güvenle alın,<br /><em>güvenle satın.</em>
       </h2>
       <p className="hb-desc">
-        Onaylı galeriler ve bireysel satıcılar aynı vitrinde. Şeffaf ilan
+        Kurumsal galeriler ve bireysel satıcılar aynı vitrinde. Şeffaf ilan
         bilgileriyle aracınızı kolayca bulun.
       </p>
       <ul className="hb-list">
@@ -128,7 +129,7 @@ function HeroBanner() {
       <div className="hb-stats">
         <div><b>7/24</b><span>Açık platform</span></div>
         <div><b>3 ilan</b><span>Ücretsiz hak</span></div>
-        <div><b>%100</b><span>Güvenli iletişim</span></div>
+        <div><b>Onaylı</b><span>Kurumsal satıcılar</span></div>
       </div>
       <a href="/kurumsal-basvuru" className="hb-cta">
         Kurumsal başvuru yap <ArrowRight size={15} />
@@ -167,9 +168,9 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
           <img src="/og-banner.jpg" alt="Motomototo araç vitrini" />
         </div>
         <div className="hv-empty">
-          <span className="hv-empty-icon">🚗</span>
-          <b>Henüz ilan yok</b>
-          <p>İlk ilanı siz verin, vitrinde ilk sırada siz olun.</p>
+          <span className="hv-empty-icon"><Car size={30} /></span>
+          <b>Henüz yayında ilan bulunmuyor.</b>
+          <p>İlk ilanı siz oluşturabilirsiniz.</p>
         </div>
       </div>
     );
@@ -557,51 +558,6 @@ export default function HomeClient({
       </header>
 
       <main>
-        {/* ── Hero ── */}
-        <section className="hero">
-          <div className="hero-bg" />
-          <div className="wrap hero-split">
-            <div className="hero-content">
-              <div className="eyebrow">
-                <span />
-                <ShinyText text="VİTRİN · ARAÇ İLAN PLATFORMU" />
-              </div>
-              <h1>
-                <BlurText
-                  segments={[
-                    { text: "Otomobil dünyasının" },
-                    { br: true },
-                    { text: "en keyifli vitrini.", em: true },
-                  ]}
-                />
-              </h1>
-              <p>
-                Sıkıcı listeleri unut. Bol fotoğraflı ilanlar arasında özgürce
-                dolaş, tarzına uyan modelleri tek dokunuşla yakala.
-              </p>
-              <div className="hero-actions">
-                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
-                  <Plus size={18} />
-                  Hızlı İlan Ver
-                </button>
-                <a href="/kurumsal-basvuru" className="hero-corp-btn">
-                  <Building2 size={16} />
-                  Kurumsal Başvuru
-                </a>
-              </div>
-              <div className="hero-note">
-                <Search size={16} />
-                Gelişmiş filtrelerle size uygun aracı bulun
-              </div>
-            </div>
-
-            <div className="hero-banners">
-              <HeroListingBanner onSell={openQuickListing} />
-              <HeroBanner />
-            </div>
-          </div>
-        </section>
-
         {/* ── Gelişmiş Arama Paneli ── */}
         <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">
           <h2 id="arama-baslik" className="sr-only">Araç arama ve filtreler</h2>
@@ -833,9 +789,54 @@ export default function HomeClient({
                   <Bookmark size={13} /> Aramayı kaydet
                 </button>
                 <button type="button" className="search-quick-ilan" onClick={openQuickListing}>
-                  <Plus size={13} /> Hızlı İlan Ver
+                  <Plus size={13} /> İlan Ver
                 </button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Hero ── */}
+        <section className="hero">
+          <div className="hero-bg" />
+          <div className="wrap hero-split">
+            <div className="hero-content">
+              <div className="eyebrow">
+                <span />
+                <ShinyText text="VİTRİN · ARAÇ İLAN PLATFORMU" />
+              </div>
+              <h1>
+                <BlurText
+                  segments={[
+                    { text: "Otomobil dünyasının" },
+                    { br: true },
+                    { text: "en keyifli vitrini.", em: true },
+                  ]}
+                />
+              </h1>
+              <p>
+                Bireysel satıcıların ve yetki belgeli galerilerin ilanlarını
+                tek platformda inceleyin.
+              </p>
+              <div className="hero-actions">
+                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
+                  <Plus size={18} />
+                  İlan Ver
+                </button>
+                <a href="/kurumsal-basvuru" className="hero-corp-btn">
+                  <Building2 size={16} />
+                  Kurumsal Başvuru
+                </a>
+              </div>
+              <div className="hero-note">
+                <Search size={16} />
+                Gelişmiş filtrelerle size uygun aracı bulun
+              </div>
+            </div>
+
+            <div className="hero-banners">
+              <HeroListingBanner onSell={openQuickListing} />
+              <HeroBanner />
             </div>
           </div>
         </section>
@@ -848,9 +849,7 @@ export default function HomeClient({
                 <span />
                 VİTRİN
               </div>
-              <h2>
-                Göz atmaya <em>değer araçlar</em>
-              </h2>
+              <h2>Öne çıkan ilanlar</h2>
               <p>Fotoğrafa tıklayın, tüm detaylara geçin.</p>
             </div>
           </div>
@@ -889,17 +888,19 @@ export default function HomeClient({
 
           {list.length === 0 ? (
             <div className="vit-empty">
-              <div className="vit-empty-icon">🚘</div>
+              <div className="vit-empty-icon"><Car size={34} /></div>
               <b>
                 {liveListings.length === 0
-                  ? "Henüz yayında ilan yok."
+                  ? "Henüz yayında ilan bulunmuyor."
                   : onlyFavs && favs.length === 0
                   ? "Henüz favori ilanınız yok."
                   : "Bu filtrelere uygun ilan bulunamadı."}
               </b>
               <p>
                 {liveListings.length === 0
-                  ? "İlk ilanı siz verin, vitrinde yerinizi alın."
+                  ? "İlk ilanı siz oluşturabilirsiniz."
+                  : onlyFavs && favs.length === 0
+                  ? "Beğendiğiniz ilanları kalp simgesiyle kaydedin."
                   : "Filtreleri değiştirin ya da temizleyin."}
               </p>
               <div className="vit-empty-actions">
@@ -1096,12 +1097,18 @@ export default function HomeClient({
           <div>
             <h3>Kurumsal</h3>
             <a href="/kurumsal-basvuru">Kurumsal başvuru</a>
+            <a href="/hakkimizda">Hakkımızda</a>
+            <a href="/iletisim">İletişim</a>
           </div>
           <div>
             <h3>Yardım</h3>
             <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/ilan-yayin-kurallari">İlan yayın kuralları</a>
+            <a href="/sikca-sorulan-sorular">Sık sorulan sorular</a>
             <a href="/kvkk">KVKK ve Gizlilik</a>
-            <a href="mailto:destek@motomototo.com.tr">İletişim</a>
+            <a href="/uyelik-sozlesmesi">Üyelik sözleşmesi</a>
+            <a href="/kullanim-kosullari">Kullanım koşulları</a>
+            <a href="/cerez-politikasi">Çerez politikası</a>
             {loggedIn ? (
               <a href="/panel">Panelim</a>
             ) : (
