@@ -157,7 +157,7 @@ export default function LoginPage() {
               <div className="gp-feature">
                 <span className="gp-feature-icon"><ShieldCheck size={18} /></span>
                 <div>
-                  <b>Güvenli Alışveriş</b>
+                  <b>Güvenli Alım Satım</b>
                   <span>Şifreli bağlantı ve onaylı satıcı sistemi</span>
                 </div>
               </div>

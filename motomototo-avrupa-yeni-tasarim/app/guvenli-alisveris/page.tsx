@@ -106,8 +106,8 @@ export default function SafeShoppingPage() {
         {/* Hero — koyu lacivert, net beyaz yazı */}
         <div className="gs-hero">
           <div className="gs-hero-inner">
-            <div className="gs-eyebrow">Güvenli Alışveriş Kılavuzu</div>
-            <h1>Güvenli <em>alışveriş</em><br />için 6 altın kural</h1>
+            <div className="gs-eyebrow">Güvenli Alım Satım Kılavuzu</div>
+            <h1>Güvenli <em>alım satım</em><br />için 6 altın kural</h1>
             <p>Motomototo'da alıcı ve satıcı güvenliğini korumak için belirlenen temel işlem standartları.</p>
             <div className="gs-hero-stats">
               <div className="gs-stat"><strong>%100</strong><span>Şeffaf ilan politikası</span></div>
@@ -189,7 +189,7 @@ export default function SafeShoppingPage() {
         {/* Footer */}
         <footer className="gs-footer">
           <div className="gs-footer-inner">
-            <span>© 2026 Motomototo · Güvenli Alışveriş</span>
+            <span>© 2026 Motomototo · Güvenli Alım Satım</span>
             <span>Türkiye · TL</span>
           </div>
         </footer>

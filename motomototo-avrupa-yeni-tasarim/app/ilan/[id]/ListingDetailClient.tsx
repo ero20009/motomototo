@@ -535,7 +535,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               </a>
 
               <a href="/guvenli-alisveris" className="vd-safe">
-                <ShieldCheck size={14} /> Güvenli alışveriş ipuçları
+                <ShieldCheck size={14} /> Güvenli alım satım ipuçları
               </a>
 
               <button type="button" className="vd-report-btn" onClick={openReport}>
@@ -582,7 +582,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
         <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "22px 0", fontSize: 13 }}>
           <span>© 2026 Motomototo</span>
           <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-            <a href="/guvenli-alisveris" style={{ color: "#cdd7e3" }}>Güvenli alışveriş</a>
+            <a href="/guvenli-alisveris" style={{ color: "#cdd7e3" }}>Güvenli alım satım</a>
             <a href="/kvkk" style={{ color: "#cdd7e3" }}>KVKK ve Gizlilik</a>
             <a href="mailto:destek@motomototo.com.tr" style={{ color: "#cdd7e3" }}>İletişim</a>
           </span>

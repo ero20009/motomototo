@@ -100,7 +100,7 @@ export default function KvkkPage() {
 
         <div style={{ marginTop: 28, display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link href="/guvenli-alisveris" style={{ padding: "11px 18px", background: "#fff", border: "1px solid #e2e8f0", color: "#455468", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
-            Güvenli alışveriş kılavuzu
+            Güvenli alım satım kılavuzu
           </Link>
           <Link href="/" style={{ padding: "11px 18px", background: "#101828", color: "#fff", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
             İlanlara dön

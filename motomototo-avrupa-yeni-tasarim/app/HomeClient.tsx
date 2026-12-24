@@ -61,82 +61,6 @@ function toNumberOrNull(value: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/* ── Hero ilan ver banner ── */
-function HeroListingBanner({ onSell }: { onSell: () => void }) {
-  return (
-    <aside className="hero-banner" aria-label="İlan ver">
-      <div className="hb-media">
-        <img
-          src="/hero-banner-ilan.jpg"
-          alt="İlan için fotoğraflanan araç"
-          width={1184}
-          height={880}
-        />
-      </div>
-      <div className="hb-body">
-        <span className="hb-tag">İLAN VER</span>
-        <h2 className="hb-title">
-          Aracınızı satın,<br /><em>hemen yayınlayın.</em>
-        </h2>
-        <p className="hb-desc">
-          Bol fotoğraflı ilanınızı dakikalar içinde yayınlayın. Alıcılar sizinle
-          doğrudan iletişime geçsin.
-        </p>
-        <ul className="hb-list">
-          <li><Check size={15} /> Ücretsiz ilan hakkı, hızlı yayın</li>
-          <li><Check size={15} /> Şeffaf fiyat ve araç bilgileri</li>
-          <li><Check size={15} /> Alıcıyla doğrudan iletişim</li>
-        </ul>
-        <div className="hb-stats">
-          <div><b>Dakikalar</b><span>İçinde yayın</span></div>
-          <div><b>Onaylı</b><span>Kurumsal satıcılar</span></div>
-        </div>
-        <button type="button" onClick={onSell} className="hb-cta">
-          Ücretsiz ilan ver <ArrowRight size={15} />
-        </button>
-      </div>
-    </aside>
-  );
-}
-
-/* ── Hero kurumsal banner ── */
-function HeroBanner() {
-  return (
-    <aside className="hero-banner" aria-label="Kurumsal güven">
-      <div className="hb-media">
-        <img
-          src="/hero-banner.jpg"
-          alt="Motomototo kurumsal showroom"
-          width={1000}
-          height={743}
-        />
-      </div>
-      <div className="hb-body">
-      <span className="hb-tag">KURUMSAL PLATFORM</span>
-      <h2 className="hb-title">
-        Güvenle alın,<br /><em>güvenle satın.</em>
-      </h2>
-      <p className="hb-desc">
-        Kurumsal galeriler ve bireysel satıcılar aynı vitrinde. Şeffaf ilan
-        bilgileriyle aracınızı kolayca bulun.
-      </p>
-      <ul className="hb-list">
-        <li><Check size={15} /> Onaylı kurumsal galeri rozeti</li>
-        <li><Check size={15} /> Ücretsiz ilan, hızlı yayın</li>
-        <li><Check size={15} /> Şeffaf fiyat ve araç bilgileri</li>
-      </ul>
-      <div className="hb-stats">
-        <div><b>7/24</b><span>Açık platform</span></div>
-        <div><b>Onaylı</b><span>Kurumsal satıcılar</span></div>
-      </div>
-      <a href="/kurumsal-basvuru" className="hb-cta">
-        Kurumsal başvuru yap <ArrowRight size={15} />
-      </a>
-      </div>
-    </aside>
-  );
-}
-
 /* ── Hero vitrin (dönen büyük kart) ── */
 function HeroVitrin({ listings }: { listings: ListingCard[] }) {
   const pool = listings.slice(0, 12);
@@ -490,11 +414,6 @@ export default function HomeClient({
       <div className="topline">
         <div className="wrap topline-inner">
           <span>Türkiye genelinde araç ilanları</span>
-          <div>
-            <a href="/guvenli-alisveris">Güvenli alışveriş</a>
-            <a href="/kurumsal-basvuru">Kurumsal başvuru</a>
-            <span>TR</span>
-          </div>
         </div>
       </div>
 
@@ -511,7 +430,7 @@ export default function HomeClient({
             <a className="active" href="#ilanlar">Vitrin</a>
             <a href="#arama">Gelişmiş arama</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
-            <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/guvenli-alisveris">Güvenli alım satım</a>
           </nav>
           <div className="nav-actions">
             {loggedIn ? (
@@ -538,7 +457,7 @@ export default function HomeClient({
             <a href="#ilanlar">Vitrin</a>
             <a href="#arama">Gelişmiş arama</a>
             <a href="/kurumsal-basvuru">Kurumsal</a>
-            <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/guvenli-alisveris">Güvenli alım satım</a>
             {loggedIn ? (
               <a href="/panel">Panelim</a>
             ) : (
@@ -568,7 +487,7 @@ export default function HomeClient({
               <h1>
                 <BlurText
                   segments={[
-                    { text: "Otomobil dünyasının" },
+                    { text: "Araç dünyasının" },
                     { br: true },
                     { text: "en keyifli vitrini.", em: true },
                   ]}
@@ -578,25 +497,6 @@ export default function HomeClient({
                 Bireysel satıcıların ve yetki belgeli galerilerin ilanlarını
                 tek platformda inceleyin.
               </p>
-              <div className="hero-actions">
-                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
-                  <Plus size={18} />
-                  İlan Ver
-                </button>
-                <a href="/kurumsal-basvuru" className="hero-corp-btn">
-                  <Building2 size={16} />
-                  Kurumsal Başvuru
-                </a>
-              </div>
-              <div className="hero-note">
-                <Search size={16} />
-                Gelişmiş filtrelerle size uygun aracı bulun
-              </div>
-            </div>
-
-            <div className="hero-banners">
-              <HeroListingBanner onSell={openQuickListing} />
-              <HeroBanner />
             </div>
           </div>
         </section>
@@ -831,9 +731,6 @@ export default function HomeClient({
                 <button type="button" className="vsearch-save" onClick={handleSaveSearch}>
                   <Bookmark size={13} /> Aramayı kaydet
                 </button>
-                <button type="button" className="search-quick-ilan" onClick={openQuickListing}>
-                  <Plus size={13} /> İlan Ver
-                </button>
               </div>
             </div>
           </div>
@@ -1031,32 +928,15 @@ export default function HomeClient({
           </SpotlightCard>
         </section>
 
-        {/* ── Kurumsal bölüm ── */}
-        <section className="dealer">
-          <div className="wrap dealer-inner">
-            <div>
-              <div className="eyebrow">
-                <span />
-                KURUMSAL SATICILAR
-              </div>
-              <h2>
-                Galeriniz için <em>kurumsal hesap</em>
-              </h2>
-              <p>
-                Kurumsal başvuru yapın, ilanlarınız mağazanız adına
-                yayınlansın, onaylı galeri rozetini kazanın.
-              </p>
-              <a className="dealer-link" href="/kurumsal-basvuru">
-                Kurumsal başvuru yap <ArrowRight size={16} />
-              </a>
-            </div>
-            <div className="dealer-art">
-              <div className="dealer-stat">
-                <strong>Ücretsiz</strong>
-                <span>Bireysel hesapla 1 ilan ücretsiz</span>
-              </div>
-            </div>
+        {/* ── Kurumsal bant (galerilere özel avantajlar) ── */}
+        <section className="wrap corp-band" aria-label="Kurumsal galeriler">
+          <div>
+            <b>Kurumsal galeri misiniz?</b>
+            <span>Sınırsız ilan · Mağaza sayfası · Onaylı galeri rozeti</span>
           </div>
+          <a href="/kurumsal-basvuru">
+            Kurumsal başvuru <ArrowRight size={15} />
+          </a>
         </section>
       </main>
 
@@ -1100,7 +980,7 @@ export default function HomeClient({
           </div>
           <div>
             <h3>Yardım</h3>
-            <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/guvenli-alisveris">Güvenli alım satım</a>
             <a href="/ilan-yayin-kurallari">İlan yayın kuralları</a>
             <a href="/sikca-sorulan-sorular">Sık sorulan sorular</a>
             <a href="/kvkk">KVKK ve Gizlilik</a>

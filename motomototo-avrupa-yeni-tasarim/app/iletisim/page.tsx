@@ -64,7 +64,7 @@ export default function ContactPage() {
         <p>
           <Link href="/sikca-sorulan-sorular">Sık Sorulan Sorular</Link> ·{" "}
           <Link href="/ilan-yayin-kurallari">İlan Yayın Kuralları</Link> ·{" "}
-          <Link href="/guvenli-alisveris">Güvenli Alışveriş</Link> ·{" "}
+          <Link href="/guvenli-alisveris">Güvenli Alım Satım</Link> ·{" "}
           <Link href="/kvkk">KVKK ve Gizlilik</Link>
         </p>
       </section>

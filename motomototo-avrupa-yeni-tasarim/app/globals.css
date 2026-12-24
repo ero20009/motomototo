@@ -3377,3 +3377,40 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 .demo-note ul { margin: 6px 0 0; padding-left: 18px; color: #d5dae0; }
 .demo-note a { color: #ffb38a; }
 .vit-empty-icon { color: #9aa3af; display: flex; justify-content: center; }
+
+/* ==========================================================================
+   ANA SAYFA — kompakt üst bölüm, arama yukarıda, tek kurumsal bant
+   ========================================================================== */
+.hero { min-height: 0; padding-bottom: 0; }
+.hero .hero-split { display: block; padding-top: 20px; padding-bottom: 6px; }
+.hero h1 { font-size: 44px; margin: 14px 0 10px; }
+.hero-content p { max-width: 640px; }
+.search-wrap { margin-top: 10px; }
+.listings.vit-section { padding-top: 36px; }
+.nav-actions .sell:focus, .nav-actions .sell:focus-visible { outline: none; box-shadow: 0 6px 15px #DB30002e; }
+
+.corp-band {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  margin: 0 auto 44px; padding: 16px 22px;
+  background: #FFF3ED; border: 1px solid #f6d3c2; border-radius: 12px;
+}
+.corp-band div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.corp-band b { font-size: 15px; color: #14141A; }
+.corp-band span { font-size: 14px; color: #4a5768; }
+.corp-band a { display: inline-flex; align-items: center; gap: 7px; color: #AD2300; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.corp-band a:hover { text-decoration: underline; }
+
+/* Kartlardaki küçük yazılar: daha büyük ve daha okunur */
+.vit-meta { font-size: 12.5px; color: #4a5768; }
+.vit-specs { font-size: 13.5px; color: #3d4b5c; }
+.vit-specs svg { color: #5f6d7e; }
+.vit-date { font-size: 12.5px; color: #4a5768; }
+.vit-seller { font-size: 13px; color: #4a5768; }
+.vit-status { font-size: 12px; }
+.listing-tools { font-size: 13.5px; color: #4a5768; }
+.trust-row small { font-size: 13px; color: #4a5768; }
+
+@media (max-width: 768px) {
+  .hero h1 { font-size: 34px; }
+  .corp-band { flex-direction: column; align-items: flex-start; padding: 14px 16px; }
+}

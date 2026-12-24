@@ -80,7 +80,7 @@ export default function NotFound() {
               textDecoration: "none",
             }}
           >
-            Güvenli alışveriş
+            Güvenli alım satım
           </Link>
         </div>
       </div>

@@ -113,7 +113,7 @@ export default function CorporateApplicationPage() {
           <nav>
             <a href="/#ilanlar">Araç bul</a>
             <a href="/kurumsal-basvuru" className="active">Kurumsal</a>
-            <a href="/guvenli-alisveris">Güvenli alışveriş</a>
+            <a href="/guvenli-alisveris">Güvenli alım satım</a>
           </nav>
           <div className="nav-actions">
             <a href="/giris" className="login">Giriş yap</a>
