@@ -59,7 +59,7 @@ export default function LoginPage() {
         .gp-header { background: #fff; border-bottom: 1px solid #e6eaf0; }
         .gp-header-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; }
         .gp-logo { display: flex; align-items: center; gap: 10px; color: #101828; font-size: 18px; font-weight: 800; letter-spacing: -.5px; text-decoration: none; }
-        .gp-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #C8102E; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
+        .gp-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #DB3000; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
         .gp-logo small { display: block; font-size: 8px; letter-spacing: 2px; color: #8793a2; font-weight: 700; margin-top: 1px; }
         .gp-back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #455468; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: background .15s; }
         .gp-back:hover { background: #e2e8f0; color: #101828; }
@@ -70,7 +70,7 @@ export default function LoginPage() {
         /* Sol panel */
         .gp-left { background: #101828; padding: 60px 56px; display: flex; flex-direction: column; justify-content: center; }
         .gp-left-eyebrow { font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #90aec9; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-        .gp-left-eyebrow::before { content: ""; width: 20px; height: 2px; background: #C8102E; }
+        .gp-left-eyebrow::before { content: ""; width: 20px; height: 2px; background: #DB3000; }
         .gp-left h2 { font-size: 36px; font-weight: 800; color: #fff; margin: 0 0 14px; letter-spacing: -1px; line-height: 1.15; }
         .gp-left h2 em { font-style: normal; color: #6ea8ff; }
         .gp-left p { font-size: 15px; color: #90aec9; line-height: 1.75; margin: 0 0 36px; max-width: 380px; }
@@ -103,22 +103,22 @@ export default function LoginPage() {
         .gp-field { display: flex; flex-direction: column; gap: 5px; }
         .gp-field label { font-size: 12px; font-weight: 700; color: #455468; display: flex; align-items: center; gap: 5px; }
         .gp-field input { height: 48px; padding: 0 14px; border: 1px solid #d9e0e8; border-radius: 9px; font-size: 14px; color: #101828; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit; width: 100%; box-sizing: border-box; }
-        .gp-field input:focus { border-color: #A50D26; box-shadow: 0 0 0 3px #A50D2625; }
+        .gp-field input:focus { border-color: #AD2300; box-shadow: 0 0 0 3px #AD230025; }
         .gp-field input::placeholder { color: #b0bac6; }
 
         /* Submit */
         .gp-submit { width: 100%; padding: 15px; background: #101828; color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px; transition: background .15s; font-family: inherit; }
-        .gp-submit:hover:not(:disabled) { background: #A50D26; }
+        .gp-submit:hover:not(:disabled) { background: #AD2300; }
         .gp-submit:disabled { opacity: .55; cursor: not-allowed; }
 
         /* Alt link */
         .gp-switch { margin-top: 20px; padding-top: 18px; border-top: 1px solid #e6eaf0; text-align: center; font-size: 13px; color: #8793a2; }
-        .gp-switch button { background: none; border: none; color: #C8102E; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 13px; }
+        .gp-switch button { background: none; border: none; color: #DB3000; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 13px; }
         .gp-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
         /* Kurumsal link */
         .gp-corp-link { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 16px; background: #f6f8fb; border: 1px solid #D5D9E0; border-radius: 10px; text-decoration: none; transition: border-color .15s, background .15s; }
-        .gp-corp-link:hover { border-color: #c8d3de; background: #fdf2f4; }
+        .gp-corp-link:hover { border-color: #c8d3de; background: #FFF3ED; }
         .gp-corp-link-icon { width: 34px; height: 34px; border-radius: 8px; background: #101828; color: #90aec9; display: grid; place-items: center; flex-shrink: 0; }
         .gp-corp-link b { font-size: 13px; color: #101828; display: block; }
         .gp-corp-link span { font-size: 12px; color: #8793a2; }
@@ -138,7 +138,7 @@ export default function LoginPage() {
           <div className="gp-header-inner">
             <Link href="/" className="gp-logo">
               <span className="gp-logo-mark">M</span>
-              <span>MOTOMOT<span style={{ color: "#C8102E" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <Link href="/" className="gp-back">
               <ArrowLeft size={14} /> Ana Sayfa

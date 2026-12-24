@@ -87,7 +87,7 @@ export default function CorporateApplicationPage() {
         <div className="topline"><div className="wrap topline-inner"><span>Motomototo · Kurumsal Başvuru</span></div></div>
         <header className="header">
           <div className="wrap nav">
-            <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#C8102E" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
+            <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           </div>
         </header>
         <div className="cb-success-wrap">
@@ -109,7 +109,7 @@ export default function CorporateApplicationPage() {
 
       <header className="header">
         <div className="wrap nav">
-          <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#C8102E" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
+          <Link className="logo" href="/"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           <nav>
             <a href="/#ilanlar">Araç bul</a>
             <a href="/kurumsal-basvuru" className="active">Kurumsal</a>
@@ -264,14 +264,14 @@ const pageStyles = `
 
   .cb-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
   .cb-field label { font-size: 13px; font-weight: 700; color: #455468; display: flex; align-items: center; gap: 5px; }
-  .cb-field .req { color: #C8102E; }
+  .cb-field .req { color: #DB3000; }
   .cb-field input, .cb-field select { height: 48px; padding: 0 14px; border: 1px solid #d9e0e8; border-radius: 8px; font-size: 14px; color: #101828; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit; width: 100%; box-sizing: border-box; }
-  .cb-field input:focus, .cb-field select:focus { border-color: #A50D26; box-shadow: 0 0 0 3px #A50D2625; }
+  .cb-field input:focus, .cb-field select:focus { border-color: #AD2300; box-shadow: 0 0 0 3px #AD230025; }
 
   .cb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
   .cb-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #c8d3de; border-radius: 10px; padding: 22px 16px; cursor: pointer; position: relative; text-align: center; background: #f9fafb; transition: border-color .15s, background .15s; }
-  .cb-upload:hover { border-color: #A50D26; background: #fdf2f4; }
+  .cb-upload:hover { border-color: #AD2300; background: #FFF3ED; }
   .cb-upload.has-file { border-color: #059669; background: #f0fdf4; }
   .cb-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .cb-upload svg { color: #5f6d7e; }
@@ -281,7 +281,7 @@ const pageStyles = `
   .cb-upload.has-file .cb-upload-desc { color: #059669; font-weight: 600; }
 
   .cb-submit { width: 100%; padding: 15px; background: #101828; color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; transition: background .15s; font-family: inherit; }
-  .cb-submit:hover:not(:disabled) { background: #A50D26; }
+  .cb-submit:hover:not(:disabled) { background: #AD2300; }
   .cb-submit:disabled { opacity: .55; cursor: not-allowed; }
 
   .cb-sidebar { display: flex; flex-direction: column; gap: 16px; }
@@ -289,7 +289,7 @@ const pageStyles = `
   .cb-info-card h3 { font-size: 14px; font-weight: 800; color: #101828; margin: 0 0 16px; }
   .cb-info-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #e6eaf0; }
   .cb-info-item:last-child { border-bottom: 0; padding-bottom: 0; }
-  .cb-info-icon { width: 36px; height: 36px; border-radius: 9px; background: #fdf2f4; color: #A50D26; display: grid; place-items: center; flex-shrink: 0; }
+  .cb-info-icon { width: 36px; height: 36px; border-radius: 9px; background: #FFF3ED; color: #AD2300; display: grid; place-items: center; flex-shrink: 0; }
   .cb-info-item b { font-size: 13px; color: #101828; display: block; margin-bottom: 2px; }
   .cb-info-item p { font-size: 12px; color: #5f6d7e; margin: 0; line-height: 1.5; }
 

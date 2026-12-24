@@ -30,7 +30,7 @@ export default function NotFound() {
             width: 56,
             height: 56,
             borderRadius: 14,
-            background: "#C8102E",
+            background: "#DB3000",
             color: "#fff",
             display: "inline-grid",
             placeItems: "center",
@@ -42,7 +42,7 @@ export default function NotFound() {
         >
           M
         </div>
-        <p style={{ fontSize: 12, letterSpacing: 2, fontWeight: 800, color: "#C8102E", margin: "0 0 10px" }}>
+        <p style={{ fontSize: 12, letterSpacing: 2, fontWeight: 800, color: "#DB3000", margin: "0 0 10px" }}>
           HATA 404
         </p>
         <h1 style={{ fontSize: 28, fontWeight: 800, color: "#101828", margin: "0 0 10px", letterSpacing: "-0.5px" }}>
@@ -57,7 +57,7 @@ export default function NotFound() {
             href="/"
             style={{
               padding: "12px 22px",
-              background: "#C8102E",
+              background: "#DB3000",
               color: "#fff",
               borderRadius: 9,
               fontWeight: 700,

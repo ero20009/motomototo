@@ -41,9 +41,9 @@ export default function KvkkPage() {
       <header style={{ background: "#fff", borderBottom: "1px solid #e6eaf0" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "#101828", fontSize: 18, fontWeight: 800, letterSpacing: "-0.5px", textDecoration: "none" }}>
-            <span style={{ width: 36, height: 36, borderRadius: 9, background: "#C8102E", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800, fontStyle: "italic" }}>M</span>
+            <span style={{ width: 36, height: 36, borderRadius: 9, background: "#DB3000", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800, fontStyle: "italic" }}>M</span>
             <span>
-              MOTOMOT<span style={{ color: "#C8102E" }}>OTO</span>
+              MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>
               <small style={{ display: "block", fontSize: 8, letterSpacing: 2, color: "#8793a2", fontWeight: 700, marginTop: 1 }}>ARAÇ PAZARYERİ</small>
             </span>
           </Link>
@@ -54,7 +54,7 @@ export default function KvkkPage() {
       </header>
 
       <main style={{ maxWidth: 900, margin: "0 auto", padding: "44px 24px 64px" }}>
-        <p style={{ fontSize: 11, letterSpacing: 2.5, fontWeight: 800, color: "#C8102E", margin: "0 0 8px" }}>
+        <p style={{ fontSize: 11, letterSpacing: 2.5, fontWeight: 800, color: "#DB3000", margin: "0 0 8px" }}>
           YASAL BİLGİLENDİRME
         </p>
         <h1 style={{ fontSize: 34, fontWeight: 800, color: "#101828", letterSpacing: "-1px", margin: "0 0 10px" }}>
@@ -92,7 +92,7 @@ export default function KvkkPage() {
             <h2 style={s.h2}>4. Haklarınız ve Başvuru</h2>
             <p style={s.p}>
               KVKK&rsquo;nın 11. maddesi uyarınca verilerinizin silinmesini, düzeltilmesini veya bilgi talep etmeyi istediğiniz her an hesap ayarlarınızdan veya{" "}
-              <a href="mailto:destek@motomototo.com.tr" style={{ color: "#C8102E", fontWeight: 700 }}>destek@motomototo.com.tr</a>{" "}
+              <a href="mailto:destek@motomototo.com.tr" style={{ color: "#DB3000", fontWeight: 700 }}>destek@motomototo.com.tr</a>{" "}
               adresi üzerinden gerçekleştirebilirsiniz.
             </p>
           </section>

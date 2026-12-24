@@ -244,7 +244,7 @@ export default function CreateListingPage() {
           appearance: none; -webkit-appearance: none;
         }
         .iv-field select { width: 100%; }
-        .iv-field input:focus, .iv-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #A50D2625; }
+        .iv-field input:focus, .iv-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #AD230025; }
         .iv-select-wrap { position: relative; }
         .iv-select-wrap svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
 
@@ -253,17 +253,17 @@ export default function CreateListingPage() {
         .iv-upload:hover { border-color: var(--blue); }
         .iv-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
         .iv-upload-inner { display: flex; align-items: center; gap: 12px; }
-        .iv-upload-icon { width: 42px; height: 42px; border-radius: 10px; background: #fdf2f4;
+        .iv-upload-icon { width: 42px; height: 42px; border-radius: 10px; background: #FFF3ED;
           color: var(--blue); display: grid; place-items: center; flex-shrink: 0; }
         .iv-upload-title { font-size: 13px; font-weight: 700; color: var(--navy); }
         .iv-upload-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
         .iv-upload-ok { font-size: 12px; color: #059669; font-weight: 700; margin-top: 2px; }
         .iv-upload-warn { font-size: 12px; color: #b91c1c; font-weight: 700; margin-top: 2px; }
         .iv-upload-count { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--navy);
-          background: #fdf2f4; border-radius: 999px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; }
+          background: #FFF3ED; border-radius: 999px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; }
         .iv-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 12px; }
         .iv-thumb { position: relative; aspect-ratio: 4 / 3; border-radius: 9px; overflow: hidden;
-          border: 1px solid var(--line); background: #fdf2f4; }
+          border: 1px solid var(--line); background: #FFF3ED; }
         .iv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .iv-thumb-no { position: absolute; left: 5px; bottom: 5px; background: rgba(7,17,31,.72); color: #fff;
           font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px; }
@@ -277,13 +277,13 @@ export default function CreateListingPage() {
 
         .iv-alert { padding: 12px 15px; border-radius: 9px; font-size: 13px; margin-bottom: 20px; }
         .iv-alert.error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
-        .iv-alert.info  { background: #fdf2f4; border: 1px solid #f3b7c0; color: #1d4ed8; }
+        .iv-alert.info  { background: #FFF3ED; border: 1px solid #FFC9A8; color: #1d4ed8; }
 
         .iv-submit { width: 100%; padding: 15px; background: var(--red); color: #fff;
           border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
           margin-top: 20px; box-shadow: 0 6px 20px rgba(11,92,255,.28);
           transition: background .15s; font-family: inherit; }
-        .iv-submit:hover:not(:disabled) { background: #A50D26; }
+        .iv-submit:hover:not(:disabled) { background: #AD2300; }
         .iv-submit:disabled { opacity: .55; cursor: not-allowed; }
 
         .iv-sidebar { display: flex; flex-direction: column; gap: 16px; }
@@ -292,7 +292,7 @@ export default function CreateListingPage() {
         .iv-tip { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
           border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.5; }
         .iv-tip:last-child { border-bottom: 0; padding-bottom: 0; }
-        .iv-tip-icon { width: 30px; height: 30px; border-radius: 8px; background: #fdf2f4;
+        .iv-tip-icon { width: 30px; height: 30px; border-radius: 8px; background: #FFF3ED;
           color: var(--blue); display: grid; place-items: center; flex-shrink: 0; }
 
         .iv-corp-card { background: #101828; border-radius: 14px; padding: 22px; color: #fff; }
@@ -301,7 +301,7 @@ export default function CreateListingPage() {
         .iv-corp-link { display: block; text-align: center; padding: 10px; background: var(--red);
           color: #fff; border-radius: 8px; font-size: 13px; font-weight: 700;
           transition: background .15s; }
-        .iv-corp-link:hover { background: #A50D26; }
+        .iv-corp-link:hover { background: #AD2300; }
 
         .iv-back { margin-top: 8px; }
         .iv-back-link { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -328,7 +328,7 @@ export default function CreateListingPage() {
           <div className="wrap nav">
             <Link className="logo" href="/">
               <span className="logo-mark">M</span>
-              <span>MOTOMOT<span style={{ color: "#C8102E" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
+              <span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <nav>
               <a href="/#ilanlar">Araç bul</a>
