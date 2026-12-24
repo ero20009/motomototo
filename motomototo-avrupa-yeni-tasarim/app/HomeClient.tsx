@@ -60,6 +60,45 @@ function toNumberOrNull(value: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/* ── Hero ilan ver banner ── */
+function HeroListingBanner({ onSell }: { onSell: () => void }) {
+  return (
+    <aside className="hero-banner" aria-label="İlan ver">
+      <div className="hb-media">
+        <img
+          src="/hero-banner-ilan.jpg"
+          alt="İlan için fotoğraflanan araç"
+          width={1184}
+          height={880}
+        />
+      </div>
+      <div className="hb-body">
+        <span className="hb-tag">İLAN VER</span>
+        <h2 className="hb-title">
+          Aracını sat,<br /><em>hemen yayınla.</em>
+        </h2>
+        <p className="hb-desc">
+          Bol fotoğraflı ilanını dakikalar içinde yayınla. Alıcılar seninle
+          doğrudan iletişime geçsin.
+        </p>
+        <ul className="hb-list">
+          <li><Check size={15} /> Ücretsiz ilan hakkı, hızlı yayın</li>
+          <li><Check size={15} /> Şeffaf fiyat ve araç bilgileri</li>
+          <li><Check size={15} /> Alıcıyla doğrudan iletişim</li>
+        </ul>
+        <div className="hb-stats">
+          <div><b>3 ilan</b><span>Ücretsiz hak</span></div>
+          <div><b>Dakikalar</b><span>İçinde yayın</span></div>
+          <div><b>%100</b><span>Güvenli iletişim</span></div>
+        </div>
+        <button type="button" onClick={onSell} className="hb-cta">
+          Ücretsiz ilan ver <ArrowRight size={15} />
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 /* ── Hero kurumsal banner ── */
 function HeroBanner() {
   return (
@@ -556,7 +595,10 @@ export default function HomeClient({
               </div>
             </div>
 
-            <HeroBanner />
+            <div className="hero-banners">
+              <HeroListingBanner onSell={openQuickListing} />
+              <HeroBanner />
+            </div>
           </div>
         </section>
 

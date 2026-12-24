@@ -3090,7 +3090,7 @@ html.scroll-locked body {
 .hero-content { color: #101828; }
 .hero .eyebrow { color: #6b7280; letter-spacing: 1.4px; font-weight: 700; }
 .eyebrow > span:not(.shiny-text) { background: #DB3000; }
-h1 { font-size: 50px; font-weight: 700; letter-spacing: -1.2px; }
+h1 { font-size: 44px; font-weight: 700; letter-spacing: -1.2px; }
 h1 em, h2 em { color: #DB3000; }
 .hero-content p { color: #5f6d7e; font-size: 17px; line-height: 1.7; }
 .hero-note { color: #6b7280; }
@@ -3103,7 +3103,19 @@ h1 em, h2 em { color: #DB3000; }
 }
 .hero-corp-btn:hover { background: #f7f8fa; border-color: #b9c0cb; }
 @media (min-width: 769px) {
-  .hero-split { padding-top: 60px; padding-bottom: 48px; gap: 56px; }
+  .hero-split { padding-top: 60px; padding-bottom: 48px; gap: 36px; grid-template-columns: minmax(0, 1fr) 620px; }
+}
+.hero-banners { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+@media (max-width: 1024px) {
+  .hero-split { grid-template-columns: minmax(0, 1fr) 520px; gap: 24px; }
+  .hero-content h1 { font-size: 38px; }
+}
+@media (max-width: 900px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .hero-banners { max-width: 640px; }
+}
+@media (max-width: 600px) {
+  .hero-banners { grid-template-columns: 1fr; max-width: none; }
 }
 
 /* Hero vitrin kartı: açık zemin */
@@ -3257,10 +3269,10 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
 
 .hb-title {
   margin: 0;
-  font-size: 25px;
+  font-size: 22px;
   line-height: 1.15;
   font-weight: 800;
-  letter-spacing: -.8px;
+  letter-spacing: -.6px;
   color: #fff;
 }
 .hb-title em { font-style: normal; color: #FF8A4C; }
@@ -3309,6 +3321,7 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
   padding: 10px 16px;
   background: #fff;
   color: #101828;
+  border: 0;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 700;
@@ -3320,5 +3333,5 @@ footer { background: #f6f7f9; border-top: 1px solid #eef0f3; }
   .hero-banner { min-height: auto; }
   .hb-media { height: 84px; }
   .hb-body { padding: 10px 20px 18px; }
-  .hb-title { font-size: 23px; }
+  .hb-title { font-size: 21px; }
 }
