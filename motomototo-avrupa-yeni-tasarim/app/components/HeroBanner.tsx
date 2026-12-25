@@ -10,8 +10,6 @@ import "./HeroBanner.css";
 export default function HeroBanner() {
   return (
     <section className="moto-hero">
-      <div className="moto-hero-bg" />
-
       <div className="moto-hero-content">
         <span className="moto-eyebrow">
           TÜRKİYE&apos;NİN OTOMOBİL PAZARYERİ
@@ -72,14 +70,24 @@ export default function HeroBanner() {
           <a href="/#ilanlar">Tüm ilanlar →</a>
           <a href="/ilan-ver">Ücretsiz ilan ver →</a>
         </div>
+
+        <div className="moto-hero-bottom">
+          <span>Güvenilir ilanlar</span>
+          <span>•</span>
+          <span>Kolay araç arama</span>
+          <span>•</span>
+          <span>Türkiye genelinde</span>
+        </div>
       </div>
 
-      <div className="moto-hero-bottom">
-        <span>Güvenilir ilanlar</span>
-        <span>•</span>
-        <span>Kolay araç arama</span>
-        <span>•</span>
-        <span>Türkiye genelinde</span>
+      <div className="moto-hero-media">
+        <img
+          src="/hero-banner-arac.webp"
+          alt="Farklı marka ve modellerden altı otomobil"
+          width={1493}
+          height={640}
+          fetchPriority="high"
+        />
       </div>
     </section>
   );
