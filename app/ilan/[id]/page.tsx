@@ -15,7 +15,7 @@ const SITE_URL = "https://motomototo.com.tr";
 export const revalidate = 60;
 
 const SELECT = `
-  id, listing_no, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
+  id, listing_no, user_id, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
   organization_id, status,
   listing_media ( id, storage_key, sort_order, is_cover )
 `;
@@ -53,6 +53,19 @@ const getListing = cache(async (id: string) => {
         type: "Galeri",
         name: org.name || "Galeri",
         verified: org.verification_status === "approved",
+      };
+    }
+  } else if (listing.user_id) {
+    const { data: prof, error: profErr } = await supabase
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("id", listing.user_id)
+      .maybeSingle();
+    if (!profErr && prof) {
+      seller = {
+        type: "Bireysel",
+        name: prof.full_name || "Bireysel satıcı",
+        verified: false,
       };
     }
   }

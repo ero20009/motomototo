@@ -45,6 +45,7 @@ import { FEATURE_GROUPS, type ListingDetailsData } from "@/lib/listingDetails";
 export interface FullListingDetail {
   id: string;
   listing_no?: number | null;
+  user_id?: string | null;
   category: string;
   brand: string;
   model: string;
