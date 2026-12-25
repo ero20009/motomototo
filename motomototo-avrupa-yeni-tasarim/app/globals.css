@@ -3478,23 +3478,54 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
   .hero h1 { font-size: 28px; line-height: 1.18; }
 }
 
-/* ===== Hero: koyu degrade arka plan, ortalanmış açık yazı ===== */
+/* ===== Hero: Copart tarzı geniş mavi banner ===== */
 .hero {
-  background: linear-gradient(135deg, #111827 0%, #3b1a10 60%, #7c2408 100%);
-  padding: 104px 24px;
+  background: linear-gradient(100deg, #063598 0%, #043BC7 38%, #122352 82%, #1D1E20 100%);
+  padding: 122px 24px;
   text-align: center;
 }
-.hero .hero-split { padding-top: 0; padding-bottom: 0; }
+.hero .hero-split {
+  display: block;
+  width: min(1340px, calc(100% - 48px));
+  padding-top: 0;
+  padding-bottom: 0;
+}
 .hero .hero-content { color: #fff; }
-.hero h1 { color: #fff; font-size: 56px; margin: 0 0 16px; }
-.hero .hero-content p { color: #e5e7eb; }
+.hero h1 { color: #fff; font-size: 64px; line-height: 1.08; margin: 0 auto 20px; max-width: 1040px; }
+.hero h1 em { color: #FFB838; }
+.hero .hero-content p { color: #DCE6FA; font-size: 19px; max-width: 640px; margin: 0 auto; }
+.hero .hero-actions {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+  gap: 14px; margin-top: 34px;
+}
+.hero .hero-cta {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: #FFB838; color: #14141A; font-size: 17px; font-weight: 700;
+  padding: 15px 32px; border-radius: 8px; text-decoration: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+  transition: background .15s;
+}
+.hero .hero-cta:hover { background: #FFA61F; }
+.hero .hero-cta:focus-visible, .hero .hero-cta-ghost:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hero .hero-cta-ghost {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: rgba(255, 255, 255, .08); color: #fff; font-size: 17px; font-weight: 700;
+  padding: 15px 30px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 8px;
+  cursor: pointer; transition: background .15s;
+}
+.hero .hero-cta-ghost:hover { background: rgba(255, 255, 255, .18); }
 @media (max-width: 900px) {
-  .hero { padding: 80px 24px; }
-  .hero h1 { font-size: 40px; }
+  .hero { padding: 88px 24px; }
+  .hero h1 { font-size: 46px; }
+  .hero .hero-content p { font-size: 17px; }
 }
 @media (max-width: 640px) {
-  .hero { padding: 56px 20px; }
-  .hero h1 { font-size: 34px; }
+  .hero { padding: 64px 20px; }
+  .hero .hero-split { width: calc(100% - 40px); }
+  .hero h1 { font-size: 36px; }
+  .hero .hero-content p { font-size: 16px; }
+  .hero .hero-actions { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 26px; }
+  .hero .hero-cta, .hero .hero-cta-ghost { justify-content: center; width: 100%; font-size: 16px; padding: 14px 22px; }
 }
 
 /* Üst sağ düğme: gri çerçeve yok, klavye odağı görünür kalır */

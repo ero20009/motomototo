@@ -481,7 +481,8 @@ export default function HomeClient({
               <h1>
                 <BlurText
                   segments={[
-                    { text: "Araç dünyasının en keyifli vitrini." },
+                    { text: "Araç dünyasının" },
+                    { text: "en keyifli vitrini.", em: true },
                   ]}
                 />
               </h1>
@@ -489,6 +490,14 @@ export default function HomeClient({
                 Bireysel satıcıların ve yetki belgeli galerilerin ilanlarını
                 tek platformda inceleyin.
               </p>
+              <div className="hero-actions">
+                <a className="hero-cta" href="#ilanlar">
+                  Vitrini keşfet <ArrowRight size={17} />
+                </a>
+                <button type="button" className="hero-cta-ghost" onClick={openQuickListing}>
+                  Ücretsiz ilan ver
+                </button>
+              </div>
             </div>
           </div>
         </section>
