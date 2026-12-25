@@ -3461,6 +3461,17 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
   .hero h1 { font-size: 28px; line-height: 1.18; }
 }
 
+/* ===== Hero: koyu degrade arka plan, ortalanmış açık yazı ===== */
+.hero {
+  background: linear-gradient(135deg, #111827 0%, #3b1a10 60%, #7c2408 100%);
+  padding: 48px 24px;
+  text-align: center;
+}
+.hero .hero-split { padding-top: 0; padding-bottom: 0; }
+.hero .hero-content { color: #fff; }
+.hero h1 { color: #fff; }
+.hero .hero-content p { color: #e5e7eb; }
+
 /* Üst sağ düğme: gri çerçeve yok, klavye odağı görünür kalır */
 .nav-actions .sell { border: 0; }
 .nav-actions .sell:focus:not(:focus-visible) { outline: none; box-shadow: 0 6px 15px #DB30002e; }
