@@ -3464,20 +3464,20 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 /* ===== Hero: koyu degrade arka plan, ortalanmış açık yazı ===== */
 .hero {
   background: linear-gradient(135deg, #111827 0%, #3b1a10 60%, #7c2408 100%);
-  padding: 72px 24px;
+  padding: 104px 24px;
   text-align: center;
 }
 .hero .hero-split { padding-top: 0; padding-bottom: 0; }
 .hero .hero-content { color: #fff; }
-.hero h1 { color: #fff; font-size: 48px; margin: 0 0 14px; }
+.hero h1 { color: #fff; font-size: 56px; margin: 0 0 16px; }
 .hero .hero-content p { color: #e5e7eb; }
 @media (max-width: 900px) {
-  .hero { padding: 60px 24px; }
-  .hero h1 { font-size: 36px; }
+  .hero { padding: 80px 24px; }
+  .hero h1 { font-size: 40px; }
 }
 @media (max-width: 640px) {
-  .hero { padding: 48px 20px; }
-  .hero h1 { font-size: 30px; }
+  .hero { padding: 56px 20px; }
+  .hero h1 { font-size: 34px; }
 }
 
 /* Üst sağ düğme: gri çerçeve yok, klavye odağı görünür kalır */
