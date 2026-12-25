@@ -2,6 +2,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   aspect-ratio: 1493 / 640;
   min-height: 450px;
   max-height: 700px;
@@ -228,6 +230,7 @@
   }
 
   .moto-hero-content {
+    order: 1;
     grid-template-columns: 1fr;
     gap: 0;
     padding: 44px 5% 26px;
@@ -258,6 +261,7 @@
   }
 
   .moto-hero-bg {
+    order: 2;
     position: static;
     display: block;
     width: 100%;
