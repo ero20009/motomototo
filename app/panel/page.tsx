@@ -300,6 +300,14 @@ export default function PanelPage() {
       setDeletingId(l.id);
       setDeleteMsg(null);
       try {
+        const { data: mediaRows } = await supabase
+          .from("listing_media")
+          .select("storage_key")
+          .eq("listing_id", l.id);
+        const keys = (mediaRows || []).map((m: any) => m.storage_key).filter(Boolean);
+        if (keys.length > 0) {
+          await supabase.storage.from("listing-images").remove(keys);
+        }
         const { data, error } = await supabase
           .from("listings")
           .delete()

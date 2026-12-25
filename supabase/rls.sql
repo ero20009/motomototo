@@ -1,0 +1,127 @@
+-- RLS etkinleştir
+alter table if exists public.listings enable row level security;
+alter table if exists public.listing_media enable row level security;
+alter table if exists public.listing_vehicle_info enable row level security;
+alter table if exists public.messages enable row level security;
+alter table if exists public.conversations enable row level security;
+alter table if exists public.profiles enable row level security;
+alter table if exists public.listing_views enable row level security;
+alter table if exists public.listing_reports enable row level security;
+
+-- listings: herkes aktif ilanları okur
+drop policy if exists "listings_select_active" on public.listings;
+create policy "listings_select_active" on public.listings
+  for select using (status = 'active' or auth.uid() = user_id);
+
+-- listings: giriş yapmış kullanıcı kendi adına ilan ekler
+drop policy if exists "listings_insert_own" on public.listings;
+create policy "listings_insert_own" on public.listings
+  for insert with check (auth.uid() = user_id);
+
+-- listings: yalnızca sahip günceller/siler
+drop policy if exists "listings_update_own" on public.listings;
+create policy "listings_update_own" on public.listings
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "listings_delete_own" on public.listings;
+create policy "listings_delete_own" on public.listings
+  for delete using (auth.uid() = user_id);
+
+-- listing_media: ilan sahibi yönetir, herkes okur
+drop policy if exists "listing_media_select_all" on public.listing_media;
+create policy "listing_media_select_all" on public.listing_media
+  for select using (true);
+
+drop policy if exists "listing_media_manage_owner" on public.listing_media;
+create policy "listing_media_manage_owner" on public.listing_media
+  for all using (
+    exists (select 1 from public.listings l where l.id = listing_id and l.user_id = auth.uid())
+  ) with check (
+    exists (select 1 from public.listings l where l.id = listing_id and l.user_id = auth.uid())
+  );
+
+-- listing_vehicle_info: ilan sahibi yönetir, herkes okur
+drop policy if exists "listing_vehicle_info_select_all" on public.listing_vehicle_info;
+create policy "listing_vehicle_info_select_all" on public.listing_vehicle_info
+  for select using (true);
+
+drop policy if exists "listing_vehicle_info_manage_owner" on public.listing_vehicle_info;
+create policy "listing_vehicle_info_manage_owner" on public.listing_vehicle_info
+  for all using (
+    exists (select 1 from public.listings l where l.id = listing_id and l.user_id = auth.uid())
+  ) with check (
+    exists (select 1 from public.listings l where l.id = listing_id and l.user_id = auth.uid())
+  );
+
+-- messages: yalnızca konuşma katılımcıları okur/yazar
+drop policy if exists "messages_select_participants" on public.messages;
+create policy "messages_select_participants" on public.messages
+  for select using (
+    exists (select 1 from public.conversations c where c.id = conversation_id and (c.buyer_id = auth.uid() or c.seller_id = auth.uid()))
+  );
+
+drop policy if exists "messages_insert_participants" on public.messages;
+create policy "messages_insert_participants" on public.messages
+  for insert with check (
+    auth.uid() = sender_id and
+    exists (select 1 from public.conversations c where c.id = conversation_id and (c.buyer_id = auth.uid() or c.seller_id = auth.uid()))
+  );
+
+-- conversations: katılımcılar okur
+drop policy if exists "conversations_select_participants" on public.conversations;
+create policy "conversations_select_participants" on public.conversations
+  for select using (buyer_id = auth.uid() or seller_id = auth.uid());
+
+drop policy if exists "conversations_insert_buyer" on public.conversations;
+create policy "conversations_insert_buyer" on public.conversations
+  for insert with check (buyer_id = auth.uid());
+
+-- profiles: herkes okur, kullanıcı kendi profilini günceller
+drop policy if exists "profiles_select_all" on public.profiles;
+create policy "profiles_select_all" on public.profiles
+  for select using (true);
+
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own" on public.profiles
+  for update using (auth.uid() = id) with check (auth.uid() = id);
+
+-- listing_views: herkes ekleyebilir (spam koruması uygulama/trigger ile yapılmalı)
+drop policy if exists "listing_views_insert_all" on public.listing_views;
+create policy "listing_views_insert_all" on public.listing_views
+  for insert with check (true);
+
+-- listing_reports: herkes ekleyebilir (spam koruması uygulama/trigger ile yapılmalı)
+drop policy if exists "listing_reports_insert_all" on public.listing_reports;
+create policy "listing_reports_insert_all" on public.listing_reports
+  for insert with check (true);
+
+-- Ayrıcalıklı alan koruması: is_featured, boost_score, status, organization_id
+-- yalnızca servis rolü veya sahip tarafından değiştirilemez (status hariç, sahip taslak->aktif yapabilir)
+create or replace function public.protect_listing_privileged_fields()
+returns trigger as $$
+begin
+  if current_user <> 'service_role' then
+    if new.is_featured is distinct from old.is_featured then
+      new.is_featured := old.is_featured;
+    end if;
+    if new.boost_score is distinct from old.boost_score then
+      new.boost_score := old.boost_score;
+    end if;
+    if new.organization_id is distinct from old.organization_id then
+      new.organization_id := old.organization_id;
+    end if;
+    -- status: sahip yalnızca draft -> active geçişini yapabilir
+    if new.status is distinct from old.status then
+      if not (old.status = 'draft' and new.status = 'active') then
+        new.status := old.status;
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists protect_listing_privileged_fields on public.listings;
+create trigger protect_listing_privileged_fields
+  before update on public.listings
+  for each row execute function public.protect_listing_privileged_fields();
