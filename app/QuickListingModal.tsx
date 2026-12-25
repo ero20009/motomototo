@@ -151,6 +151,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
     setLoading(true);
     setError(null);
     const cityValue = composeCity(province, district);
+    const uploadedKeys: string[] = [];
+    let inserted: { id: string } | null = null;
 
     try {
       const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -205,7 +207,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
       setStatus("İlan kaydı oluşturuluyor...");
 
-      const { data: inserted, error: insertErr } = await supabase
+      const { data, error: insertErr } = await supabase
         .from("listings")
         .insert([{
           user_id: user.id,
@@ -220,12 +222,13 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           price: Number(price),
           currency: "TRY",
           city: cityValue,
-          status: "active",
+          status: "draft",
         }])
         .select("id")
         .single();
 
       if (insertErr) throw insertErr;
+      inserted = data as { id: string };
 
       let coverImage = "/placeholder-car.svg";
 
@@ -233,14 +236,15 @@ export default function QuickListingModal({ onListingAdded }: Props) {
         setStatus("Fotoğraflar yükleniyor...");
         for (let i = 0; i < files.length; i++) {
           const { blob, ext, contentType } = await encodeImage(files[i]);
-          const key = `${user.id}/${inserted.id}/${Date.now()}-${i}.${ext}`;
+          const key = `${user.id}/${inserted!.id}/${Date.now()}-${i}.${ext}`;
+          uploadedKeys.push(key);
           const { error: upErr } = await supabase.storage
             .from("listing-images")
             .upload(key, blob, { contentType, cacheControl: "31536000" });
           if (upErr) throw new Error("Fotoğraf yüklenemedi: " + upErr.message);
 
           const { error: mediaErr } = await supabase.from("listing_media").insert([{
-            listing_id: inserted.id,
+            listing_id: inserted!.id,
             storage_key: key,
             sort_order: i,
             is_cover: i === 0,
@@ -257,7 +261,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
       if (wantsCondition || (detailsPayload && detailsReady)) {
         const infoRow: Record<string, unknown> = {
-          listing_id: inserted.id,
+          listing_id: inserted!.id,
           ...vehicleConditionPayload(condition),
         };
         if (detailsPayload && detailsReady) infoRow.details = detailsPayload;
@@ -289,10 +293,27 @@ export default function QuickListingModal({ onListingAdded }: Props) {
         sellerType: orgId ? "Galeri" : "Bireysel",
       };
 
+      const { error: activateErr } = await supabase
+        .from("listings")
+        .update({ status: "active" })
+        .eq("id", inserted!.id);
+      if (activateErr) throw activateErr;
+
+      /* State güncellemesi — sayfa yenilenmez */
+      newListing.status = "active";
+
       onListingAdded(newListing);
       reset();
       setDone(true);
     } catch (err: any) {
+      if (inserted?.id) {
+        await supabase.from("listing_media").delete().eq("listing_id", inserted.id);
+        await supabase.from("listing_vehicle_info").delete().eq("listing_id", inserted.id);
+        await supabase.from("listings").delete().eq("id", inserted.id);
+      }
+      if (uploadedKeys.length > 0) {
+        await supabase.storage.from("listing-images").remove(uploadedKeys);
+      }
       setError(err.message || "Beklenmeyen bir hata oluştu.");
     } finally {
       setLoading(false);

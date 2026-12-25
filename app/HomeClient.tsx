@@ -24,11 +24,9 @@ import {
 } from "lucide-react";
 import QuickListingModal from "./QuickListingModal";
 import HeroBanner from "./components/HeroBanner";
-import ShinyText from "./components/ShinyText";
 import SpotlightCard from "./components/SpotlightCard";
 import HomeAnimations from "./components/HomeAnimations";
 import CountUp from "./components/CountUp";
-import Tilt from "./components/Tilt";
 import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
@@ -61,112 +59,6 @@ function toNumberOrNull(value: string): number | null {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
-
-/* ── Hero vitrin (dönen büyük kart) ── */
-function HeroVitrin({ listings }: { listings: ListingCard[] }) {
-  const pool = listings.slice(0, 12);
-  const [idx, setIdx] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const startTimer = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (pool.length < 2) return;
-    timerRef.current = setInterval(() => {
-      setIdx((i) => (i + 1) % pool.length);
-    }, 3800);
-  };
-
-  useEffect(() => {
-    startTimer();
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool.length]);
-
-  if (pool.length === 0) {
-    return (
-      <div className="hv-wrap hv-wrap-empty">
-        <div className="hv-empty-visual">
-          <img src="/og-banner.jpg" alt="Motomototo araç vitrini" />
-        </div>
-        <div className="hv-empty">
-          <span className="hv-empty-icon"><Car size={30} /></span>
-          <b>İlk ilanı siz verin</b>
-          <p>Vitrin henüz boş. İlk aracınızı ücretsiz ekleyin.</p>
-          <a className="hv-empty-cta" href="/ilan-ver">İlan ver</a>
-        </div>
-      </div>
-    );
-  }
-
-  const cur = pool[idx % pool.length];
-  const shown = pool.slice(0, Math.min(4, pool.length));
-
-  return (
-    <div className="hv-wrap">
-      <div className="hv-header">
-        <span className="hv-dot" />
-        <span className="hv-label"><ShinyText text="CANLI VİTRİN" /></span>
-        <span className="hv-count">{pool.length} ilan</span>
-      </div>
-
-      <Tilt className="hv-tilt">
-        <div className="hv-main-card" key={cur.id}>
-        <a href={`/ilan/${cur.id}`} className="hv-main-img" aria-label={`${cur.brand} ${cur.model}`}>
-          <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.year} ${cur.brand} ${cur.model}`} onError={onImgError} />
-          {cur.isCorporateVerified && <span className="hv-corp-badge">✓ Onaylı</span>}
-          {cur.isFeatured && <span className="hv-feat-badge">VİTRİN</span>}
-        </a>
-        <div className="hv-main-info">
-          <div className="hv-main-brand">{cur.brand}</div>
-          <div className="hv-main-model">{cur.model}</div>
-          <div className="hv-main-specs">
-            <span>{cur.year}</span>
-            <span>·</span>
-            <span>{cur.km} {cur.unit}</span>
-            <span>·</span>
-            <span>{cur.city}</span>
-          </div>
-          <div className="hv-main-price">{formatPrice(cur.price, cur.currency)}</div>
-          <a href={`/ilan/${cur.id}`} className="hv-main-link">İlanı İncele →</a>
-        </div>
-        </div>
-      </Tilt>
-
-      {pool.length > 1 && (
-        <div className="hv-thumbs">
-          {shown.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`hv-thumb${i === idx % pool.length ? " active" : ""}`}
-              onClick={() => { setIdx(i); startTimer(); }}
-            >
-              <img src={item.image || "/placeholder-car.svg"} alt={item.model} onError={onImgError} />
-              <span>{item.brand} {item.model}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {pool.length > 1 && (
-        <div className="hv-dots">
-          {pool.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`hv-dot-btn${i === idx % pool.length ? " active" : ""}`}
-              onClick={() => { setIdx(i); startTimer(); }}
-              aria-label={`İlan ${i + 1}`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function HomeClient({
   initialListings = [],
 }: {
@@ -242,6 +134,7 @@ export default function HomeClient({
     if (pick("priceMax")) setPriceMax(pick("priceMax"));
     if (pick("yearMin")) setYearMin(pick("yearMin"));
     if (pick("yearMax")) setYearMax(pick("yearMax"));
+    if (pick("year")) { setYearMin(pick("year")); setYearMax(pick("year")); }
     if (pick("kmMin")) setKmMin(pick("kmMin"));
     if (pick("kmMax")) setKmMax(pick("kmMax"));
     if (pick("fuel")) setFuel(pick("fuel"));

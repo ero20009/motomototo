@@ -138,6 +138,8 @@ export default function CreateListingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setErrorMsg(null);
+    const uploadedKeys: string[] = [];
+    let inserted: { id: string } | null = null;
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
       if (!province.trim()) throw new Error("Lütfen il seçin.");
@@ -164,7 +166,7 @@ export default function CreateListingPage() {
       }
       setStatusText("İlan kaydı oluşturuluyor…");
 
-      const { data: inserted, error: insertError } = await supabase
+      const { data, error: insertError } = await supabase
         .from("listings")
         .insert([{
           user_id: user.id, organization_id: orgId,
@@ -172,16 +174,18 @@ export default function CreateListingPage() {
           year: Number(year), mileage: Number(mileage),
           fuel_type: fuelType, transmission,
           price: Number(price), currency,
-          city: composeCity(province, district), status: "active",
+          city: composeCity(province, district), status: "draft",
         }])
         .select("id").single();
       if (insertError) throw insertError;
+      inserted = data as { id: string };
 
       setStatusText("Fotoğraflar WebP formatına dönüştürülüp CDN'e yükleniyor…");
       for (let i = 0; i < files.length; i++) {
-        const storageKey = await compressAndUploadWebP(files[i], user.id, inserted.id);
+        const storageKey = await compressAndUploadWebP(files[i], user.id, inserted!.id);
+        uploadedKeys.push(storageKey);
         const { error: mediaErr } = await supabase.from("listing_media").insert([{
-          listing_id: inserted.id, storage_key: storageKey,
+          listing_id: inserted!.id, storage_key: storageKey,
           sort_order: i, is_cover: i === 0,
         }]);
         if (mediaErr) throw new Error("Fotoğraf kaydı eklenemedi: " + mediaErr.message);
@@ -190,16 +194,31 @@ export default function CreateListingPage() {
       if (wantsCondition || (detailsPayload && detailsReady)) {
         setStatusText("Araç bilgileri kaydediliyor…");
         const infoRow: Record<string, unknown> = {
-          listing_id: inserted.id,
+          listing_id: inserted!.id,
           ...vehicleConditionPayload(condition),
         };
         if (detailsPayload && detailsReady) infoRow.details = detailsPayload;
         const { error: condErr } = await supabase.from("listing_vehicle_info").insert([infoRow]);
         if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
+
+      const { error: activateErr } = await supabase
+        .from("listings")
+        .update({ status: "active" })
+        .eq("id", inserted!.id);
+      if (activateErr) throw activateErr;
+
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
       setTimeout(() => router.push("/"), 1500);
     } catch (err: any) {
+      if (inserted?.id) {
+        await supabase.from("listing_media").delete().eq("listing_id", inserted.id);
+        await supabase.from("listing_vehicle_info").delete().eq("listing_id", inserted.id);
+        await supabase.from("listings").delete().eq("id", inserted.id);
+      }
+      if (uploadedKeys.length > 0) {
+        await supabase.storage.from("listing-images").remove(uploadedKeys);
+      }
       setErrorMsg(err.message || "İlan eklenirken bir hata oluştu.");
     } finally { setLoading(false); }
   };

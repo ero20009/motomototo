@@ -179,9 +179,9 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
             </span>
             <div className="moto-field-body">
               <label htmlFor="hb-year">Model yılı</label>
-              <select id="hb-year" name="yearMin" defaultValue="">
+              <select id="hb-year" name="year" defaultValue="">
                 <option value="">Tüm yıllar</option>
-                {Array.from({ length: 27 }, (_, i) => 2026 - i).map((year) => (
+                {Array.from({ length: 27 }, (_, i) => new Date().getFullYear() - i).map((year) => (
                   <option key={year} value={year}>
                     {year}
                   </option>
