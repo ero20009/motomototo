@@ -3389,16 +3389,30 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 .listings.vit-section { padding-top: 36px; }
 .nav-actions .sell:focus, .nav-actions .sell:focus-visible { outline: none; box-shadow: 0 6px 15px #DB30002e; }
 
+/* Kurumsal banner: Copart tarzı büyük başlık, vurgulu kelime ve belirgin düğme.
+   Renkler sitedeki paletle aynı: koyu degrade zemin, turuncu düğme. */
 .corp-band {
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
-  margin: 0 auto 44px; padding: 16px 22px;
-  background: #FFF3ED; border: 1px solid #f6d3c2; border-radius: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 28px;
+  margin: 0 auto 44px; padding: 34px 40px; border-radius: 16px;
+  background: linear-gradient(100deg, #14141A 0%, #2b1712 55%, #7c2408 100%);
+  color: #fff; text-decoration: none;
+  box-shadow: 0 16px 36px #14141a26;
+  transition: transform .18s, box-shadow .18s;
 }
-.corp-band div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
-.corp-band b { font-size: 15px; color: #14141A; }
-.corp-band span { font-size: 14px; color: #4a5768; }
-.corp-band a { display: inline-flex; align-items: center; gap: 7px; color: #AD2300; font-size: 14px; font-weight: 800; white-space: nowrap; }
-.corp-band a:hover { text-decoration: underline; }
+.corp-band:hover { transform: translateY(-2px); box-shadow: 0 20px 42px #14141a33; }
+.corp-band:focus-visible { outline: 3px solid #4d8fd6; outline-offset: 3px; }
+.corp-band-copy { display: flex; flex-direction: column; gap: 8px; }
+.corp-band b { font-size: 30px; font-weight: 800; letter-spacing: -.6px; line-height: 1.15; color: #fff; }
+.corp-band .corp-band-sub { font-size: 16px; color: #e8e9ee; }
+.corp-band em { font-style: normal; font-weight: 800; color: #FF8A4D; }
+.corp-band-btn {
+  display: inline-flex; align-items: center; gap: 9px; white-space: nowrap;
+  background: #DB3000; color: #fff; font-size: 16px; font-weight: 800;
+  padding: 15px 30px; border-radius: 8px;
+  box-shadow: 0 8px 18px #DB300040;
+  transition: background .15s;
+}
+.corp-band:hover .corp-band-btn { background: #AD2300; }
 
 /* Kartlardaki küçük yazılar: daha büyük ve daha okunur */
 .vit-meta { font-size: 12.5px; color: #4a5768; }
@@ -3412,7 +3426,10 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 
 @media (max-width: 768px) {
   .hero h1 { font-size: 34px; }
-  .corp-band { flex-direction: column; align-items: flex-start; padding: 14px 16px; }
+  .corp-band { flex-direction: column; align-items: flex-start; gap: 20px; padding: 26px 22px; }
+  .corp-band b { font-size: 23px; }
+  .corp-band .corp-band-sub { font-size: 14.5px; }
+  .corp-band-btn { width: 100%; justify-content: center; }
 }
 
 /* ==========================================================================

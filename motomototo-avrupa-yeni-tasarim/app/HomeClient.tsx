@@ -905,15 +905,15 @@ export default function HomeClient({
         </section>
 
         {/* ── Kurumsal bant (galerilere özel avantajlar) ── */}
-        <section className="wrap corp-band" aria-label="Kurumsal galeriler">
-          <div>
+        <a className="wrap corp-band" href="/kurumsal-basvuru" aria-label="Kurumsal galeri başvurusu">
+          <span className="corp-band-copy">
             <b>Kurumsal galeri misiniz?</b>
-            <span>Sınırsız ilan · Mağaza sayfası · Onaylı galeri rozeti</span>
-          </div>
-          <a href="/kurumsal-basvuru">
-            Kurumsal başvuru <ArrowRight size={15} />
-          </a>
-        </section>
+            <span className="corp-band-sub">Sınırsız ilan · Mağaza sayfası · <em>Onaylı galeri rozeti</em></span>
+          </span>
+          <span className="corp-band-btn">
+            Kurumsal başvuru <ArrowRight size={16} />
+          </span>
+        </a>
       </main>
 
       <footer>
