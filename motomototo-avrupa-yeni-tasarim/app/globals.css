@@ -3492,7 +3492,7 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 }
 .hero .hero-content { color: #fff; }
 .hero h1 { color: #fff; font-size: 64px; line-height: 1.08; margin: 0 auto 20px; max-width: 1040px; }
-.hero h1 em { color: #FFB838; }
+.hero h1 em { color: #FFB838 !important; }
 .hero .hero-content p { color: #DCE6FA; font-size: 19px; max-width: 640px; margin: 0 auto; }
 .hero .hero-actions {
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
