@@ -1,0 +1,220 @@
+.moto-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 570px;
+  display: flex;
+  align-items: center;
+  padding: 104px 6%;
+  background: #edf2f7;
+  color: #10233e;
+}
+
+/* Arka plan: dış fotoğraf yok, yalnızca yumuşak renk geçişleri */
+.moto-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(620px 460px at 86% 32%, rgba(215, 25, 53, .16), transparent 70%),
+    radial-gradient(560px 420px at 70% 96%, rgba(23, 59, 101, .14), transparent 70%),
+    linear-gradient(110deg, #f7fafd 0%, #eaf0f7 48%, #dce5f0 100%);
+}
+
+.moto-hero-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  position: relative;
+}
+
+.moto-eyebrow {
+  color: #d71935;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.moto-hero h1 {
+  font-size: 56px;
+  line-height: 1.08;
+  font-weight: 850;
+  letter-spacing: -2px;
+  margin: 18px 0;
+  color: #10233e;
+}
+
+.moto-hero h1 span {
+  color: #d71935;
+}
+
+.moto-hero p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #526176;
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.moto-search {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 125px;
+  gap: 8px;
+  max-width: 900px;
+  background: white;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  box-shadow: 0 12px 40px rgba(15, 35, 60, .12);
+}
+
+.moto-search-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 12px;
+  border-right: 1px solid #e9edf2;
+  min-width: 0;
+}
+
+.moto-search-field label {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.moto-search-field input,
+.moto-search-field select {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #172b45;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.moto-search-field input:focus-visible,
+.moto-search-field select:focus-visible {
+  outline: 2px solid #d71935;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.moto-search button {
+  border: 0;
+  border-radius: 9px;
+  background: #d71935;
+  color: white;
+  font-size: 16px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.moto-search button:hover {
+  background: #ad1028;
+  transform: translateY(-2px);
+}
+
+.moto-search button:focus-visible {
+  outline: 3px solid #10233e;
+  outline-offset: 2px;
+}
+
+.moto-search button span {
+  margin-left: 8px;
+  font-size: 20px;
+}
+
+.moto-hero-links {
+  display: flex;
+  gap: 25px;
+  margin-top: 22px;
+}
+
+.moto-hero-links a {
+  color: #173b65;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.moto-hero-links a:hover {
+  color: #d71935;
+}
+
+.moto-hero-bottom {
+  position: absolute;
+  bottom: 22px;
+  left: 6%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #5b6a7e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .moto-hero {
+    padding: 80px 5% 84px;
+    min-height: 550px;
+  }
+
+  .moto-hero h1 {
+    font-size: 40px;
+  }
+
+  .moto-search {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .moto-search button {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 640px) {
+  .moto-hero {
+    padding: 56px 18px 75px;
+    min-height: auto;
+  }
+
+  .moto-hero h1 {
+    font-size: 34px;
+    letter-spacing: -1px;
+  }
+
+  .moto-hero p {
+    font-size: 15px;
+  }
+
+  .moto-search {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .moto-search-field {
+    min-height: 58px;
+    border-right: 0;
+    border-bottom: 1px solid #e9edf2;
+  }
+
+  .moto-search button {
+    min-height: 52px;
+  }
+
+  .moto-hero-bottom {
+    left: 18px;
+    bottom: 20px;
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .moto-hero-links {
+    gap: 16px;
+  }
+}

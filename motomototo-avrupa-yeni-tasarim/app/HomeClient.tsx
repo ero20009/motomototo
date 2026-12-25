@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import QuickListingModal from "./QuickListingModal";
-import BlurText from "./components/BlurText";
+import HeroBanner from "./components/HeroBanner";
 import ShinyText from "./components/ShinyText";
 import SpotlightCard from "./components/SpotlightCard";
 import HomeAnimations from "./components/HomeAnimations";
@@ -473,34 +473,8 @@ export default function HomeClient({
       </header>
 
       <main>
-        {/* ── Hero ── */}
-        <section className="hero">
-          <div className="hero-bg" />
-          <div className="wrap hero-split">
-            <div className="hero-content">
-              <h1>
-                <BlurText
-                  segments={[
-                    { text: "Araç dünyasının" },
-                    { text: "en keyifli vitrini.", em: true },
-                  ]}
-                />
-              </h1>
-              <p>
-                Bireysel satıcıların ve yetki belgeli galerilerin ilanlarını
-                tek platformda inceleyin.
-              </p>
-              <div className="hero-actions">
-                <a className="hero-cta" href="#ilanlar">
-                  Vitrini keşfet <ArrowRight size={17} />
-                </a>
-                <button type="button" className="hero-cta-ghost" onClick={openQuickListing}>
-                  Ücretsiz ilan ver
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* ── Hero (yeni banner denemesi) ── */}
+        <HeroBanner />
 
         {/* ── Gelişmiş Arama Paneli ── */}
         <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">
