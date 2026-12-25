@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -572,7 +573,7 @@ export default function PanelPage() {
                   {myListings.map((l) => (
                     <article key={l.id} className="pn-row">
                       <a href={`/ilan/${l.id}`} className="pn-thumb" aria-label={listingTitle(l)}>
-                        <img src={coverUrl(l.id)} alt={listingTitle(l)} loading="lazy" />
+                        <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={96} height={68} loading="lazy" />
                       </a>
                       <div className="pn-row-info">
                         <a href={`/ilan/${l.id}`} className="pn-row-title">{listingTitle(l)}</a>
@@ -628,7 +629,7 @@ export default function PanelPage() {
                     {favListings.map((l) => (
                       <article key={l.id} className="pn-fav-card">
                         <a href={`/ilan/${l.id}`} className="pn-fav-media">
-                          <img src={coverUrl(l.id)} alt={listingTitle(l)} loading="lazy" />
+                          <Image src={coverUrl(l.id)} alt={listingTitle(l)} fill loading="lazy" />
                         </a>
                         <div className="pn-fav-body">
                           <h3><a href={`/ilan/${l.id}`}>{listingTitle(l)}</a></h3>

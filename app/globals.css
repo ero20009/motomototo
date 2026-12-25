@@ -2087,7 +2087,7 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   flex-direction: column;
 }
 .vd-sim-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #10182817; }
-.vd-sim-media { aspect-ratio: 16 / 10; background: #e9eef4; overflow: hidden; }
+.vd-sim-media { position: relative; aspect-ratio: 16 / 10; background: #e9eef4; overflow: hidden; }
 .vd-sim-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
 .vd-sim-card:hover .vd-sim-media img { transform: scale(1.05); }
 .vd-sim-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }

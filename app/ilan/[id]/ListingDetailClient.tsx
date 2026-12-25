@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -325,10 +326,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                   onClick={() => setLightbox(true)}
                   aria-label="Fotoğrafı büyüt"
                 >
-                  <img
+                  <Image
                     src={images[active].url}
                     alt={`${title} fotoğraf ${active + 1}`}
-                    fetchPriority="high"
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, 60vw"
                   />
                 </button>
 
@@ -367,7 +370,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                       aria-current={i === active}
                       onClick={() => setActive(i)}
                     >
-                      <img src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} loading="lazy" />
+                      <Image src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} width={104} height={70} loading="lazy" />
                     </button>
                   ))}
                 </div>
@@ -557,7 +560,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               {similar.map((s) => (
                 <a key={s.id} className="vd-sim-card" href={`/ilan/${s.id}`}>
                   <div className="vd-sim-media">
-                    <img src={s.image} alt={`${s.year} ${s.brand} ${s.model}`} loading="lazy" />
+                    <Image src={s.image} alt={`${s.year} ${s.brand} ${s.model}`} fill sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" />
                   </div>
                   <div className="vd-sim-body">
                     <h3>{s.brand} {s.model}</h3>
@@ -708,11 +711,14 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             </button>
           )}
 
-          <img
+          <Image
             key={images[active].url}
             className="vd-lb-img"
             src={images[active].url}
             alt={`${title} fotoğraf ${active + 1}`}
+            width={1200}
+            height={800}
+            style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "88vh" }}
             onClick={(e) => e.stopPropagation()}
           />
 

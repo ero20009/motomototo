@@ -97,20 +97,20 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
  * altta arama çubuğu ile popüler markalar şeridi vardır.
  * Arama formu mevcut ana sayfa filtresine gider: /?q=...&brand=...&yearMin=...#ilanlar
  */
+import Image from "next/image";
+
 export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
   return (
     <section className="motomoto-hero" aria-labelledby="hero-baslik">
-      <img
+      <Image
         className="motomoto-photo"
         src="/images/motomototo-showroom.webp"
-        srcSet="/images/motomototo-showroom-720.webp 720w, /images/motomototo-showroom-1100.webp 1100w, /images/motomototo-showroom.webp 1493w"
-        sizes="100vw"
         alt=""
         aria-hidden="true"
         width={1493}
         height={640}
-        decoding="async"
-        fetchPriority="high"
+        priority
+        sizes="100vw"
       />
       <div className="motomoto-overlay" aria-hidden="true" />
 

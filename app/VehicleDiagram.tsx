@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { PartState } from "@/lib/vehicleCondition";
 
@@ -198,10 +199,13 @@ export default function VehicleDiagram({ parts, onPartClick, legend }: Props) {
       )}
       <div className="vdi-cap">ÖN</div>
       <div className="vdi-car">
-        <img
+        <Image
           src="/vehicle-diagram.webp"
           alt="Üstten görünüş sedan araç şeması; ön, arka ve yan görünüşler"
+          width={1166}
+          height={1349}
           draggable={false}
+          style={{ width: "100%", height: "auto" }}
         />
         <svg
           className="vdi-svg"

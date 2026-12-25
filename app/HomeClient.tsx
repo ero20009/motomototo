@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -722,11 +723,11 @@ export default function HomeClient({
                         href={`/ilan/${i.id}`}
                         aria-label={`${i.year} ${i.brand} ${i.model} ilanını aç`}
                       >
-                        <img
+                        <Image
                           src={i.image || "/placeholder-car.svg"}
                           alt={`${i.year} ${i.brand} ${i.model}`}
-                          loading="lazy"
-                          decoding="async"
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
                           onError={onImgError}
                         />
                       </a>

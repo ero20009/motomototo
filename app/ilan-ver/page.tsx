@@ -8,6 +8,7 @@ import {
   ArrowLeft, Building2, Camera, Car, ChevronDown,
   Fuel, Gauge, MapPin, Plus, User, X,
 } from "lucide-react";
+import Image from "next/image";
 import { PROVINCES, composeCity } from "@/lib/listings";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
 import {
@@ -33,7 +34,7 @@ const MAX_PHOTOS = 15;
 
 async function encodeImage(file: File): Promise<{ blob: Blob; ext: string; contentType: string }> {
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const i = new Image();
+    const i = new window.Image();
     i.onload = () => resolve(i);
     i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
     i.src = URL.createObjectURL(file);
@@ -600,7 +601,7 @@ export default function CreateListingPage() {
                   <div className="iv-thumbs">
                     {previews.map((url, i) => (
                       <div className="iv-thumb" key={url}>
-                        <img src={url} alt={`Araç fotoğrafı ${i + 1}`} />
+                        <Image src={url} alt={`Araç fotoğrafı ${i + 1}`} fill sizes="96px" />
                         <span className="iv-thumb-no">{i + 1}</span>
                         {i === 0 && <span className="iv-thumb-cover">Kapak</span>}
                         <button type="button" className="iv-thumb-del" onClick={() => removeFile(i)} aria-label={`${i + 1}. fotoğrafı kaldır`}>

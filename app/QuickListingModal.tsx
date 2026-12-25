@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -112,7 +113,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
   const encodeImage = async (file: File): Promise<{ blob: Blob; ext: string; contentType: string }> => {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image();
+      const i = new window.Image();
       i.onload = () => resolve(i);
       i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
       i.src = URL.createObjectURL(file);
@@ -674,7 +675,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
               <div className="qlm-thumbs">
                 {previews.map((url, i) => (
                   <div className="qlm-thumb" key={url}>
-                    <img src={url} alt={`Araç fotoğrafı ${i + 1}`} />
+                    <Image src={url} alt={`Araç fotoğrafı ${i + 1}`} fill sizes="96px" />
                     <span className="qlm-thumb-no">{i + 1}</span>
                     {i === 0 && <span className="qlm-thumb-cover">Kapak</span>}
                     <button type="button" className="qlm-thumb-del" onClick={() => removeFile(i)} aria-label={`${i + 1}. fotoğrafı kaldır`}>
