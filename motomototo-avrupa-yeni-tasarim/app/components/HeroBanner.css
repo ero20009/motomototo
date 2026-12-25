@@ -1,330 +1,333 @@
-.moto-hero {
+.motomoto-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  min-height: 650px;
   display: flex;
-  flex-direction: column;
-  aspect-ratio: 1493 / 640;
-  min-height: 450px;
-  max-height: 700px;
-  background: #e9eaeb;
+  align-items: center;
+  padding: 104px 5%;
+  background: #edf0f3;
   color: #10233e;
 }
 
-/* Arka plan: araç fotoğrafı. Alt kısım sabit, üst kısım gerekirse kırpılır. */
-.moto-hero-bg {
+/* Showroom fotoğrafı: banner'ın arkasında, tam kapsar. */
+.motomoto-photo {
   position: absolute;
   inset: 0;
   z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center center;
 }
 
-/* Üst kısmı beyaza yumuşakça açar; yazı fotoğrafın üstünde rahat okunur. */
-.moto-hero-scrim {
+/* Soldan beyaza yumuşak geçiş: yazı fotoğrafın üstünde rahat okunur. */
+.motomoto-overlay {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, .94) 0%,
-    rgba(255, 255, 255, .72) 18%,
-    rgba(255, 255, 255, .28) 32%,
-    rgba(255, 255, 255, 0) 44%
+    90deg,
+    rgba(245, 247, 250, .98) 0%,
+    rgba(245, 247, 250, .95) 30%,
+    rgba(245, 247, 250, .62) 48%,
+    rgba(245, 247, 250, .2) 64%,
+    rgba(245, 247, 250, 0) 78%
   );
 }
 
-.moto-hero-content {
+.motomoto-inner {
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 52px 6% 56px;
-  display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-  gap: 40px;
-  align-items: start;
+  max-width: 1450px;
+  margin: auto;
 }
 
-.moto-hero-head,
-.moto-hero-actions {
-  min-width: 0;
+.motomoto-copy {
+  max-width: 620px;
 }
 
-.moto-eyebrow {
+.motomoto-label {
   color: #d71935;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 2px;
 }
 
-.moto-hero h1 {
-  font-size: 46px;
+.motomoto-copy h1 {
+  font-size: 56px;
   line-height: 1.08;
-  font-weight: 850;
+  font-weight: 800;
   letter-spacing: -2px;
-  margin: 12px 0 14px;
   color: #10233e;
+  margin: 18px 0 16px;
 }
 
-.moto-hero h1 span {
+.motomoto-copy h1 span {
   color: #d71935;
 }
 
-.moto-hero p {
-  font-size: 17px;
+.motomoto-copy p {
+  font-size: 18px;
   line-height: 1.6;
-  color: #3d4b60;
-  max-width: 480px;
-  margin: 0;
+  color: #39495e;
+  margin: 0 0 26px;
 }
 
-.moto-search {
+.motomoto-search {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 125px;
+  grid-template-columns: 1.5fr 1fr 1fr 150px;
   gap: 8px;
-  max-width: 900px;
-  background: white;
   padding: 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 13px;
-  box-shadow: 0 12px 40px rgba(15, 35, 60, .14);
+  max-width: 1100px;
+  background: #fff;
+  border: 1px solid #e4e8ee;
+  border-radius: 15px;
+  box-shadow: 0 12px 35px rgba(15, 35, 60, .15);
 }
 
-.moto-search-field {
+.moto-field {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 8px 12px;
-  border-right: 1px solid #e9edf2;
-  min-width: 0;
+  padding: 9px 14px;
+  border-right: 1px solid #e8ebef;
 }
 
-.moto-search-field label {
-  font-size: 11px;
-  color: #64748b;
+.moto-field:last-of-type {
+  border-right: 0;
+}
+
+.moto-field label {
+  font-size: 12px;
+  color: #7c8999;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
-.moto-search-field input,
-.moto-search-field select {
+.moto-field input,
+.moto-field select {
   width: 100%;
+  min-width: 0;
   border: 0;
   outline: none;
   background: transparent;
-  color: #172b45;
+  color: #142b46;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
-  min-width: 0;
 }
 
-.moto-search-field input:focus-visible,
-.moto-search-field select:focus-visible {
+.moto-field select {
+  cursor: pointer;
+}
+
+.moto-field input:focus-visible,
+.moto-field select:focus-visible {
   outline: 2px solid #d71935;
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-.moto-search button {
+.moto-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 56px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #d71935;
-  color: white;
+  color: #fff;
+  font-family: inherit;
   font-size: 16px;
-  font-weight: 750;
+  font-weight: 800;
   cursor: pointer;
-  transition: .2s;
+  transition: background .2s, transform .2s;
 }
 
-.moto-search button:hover {
+.moto-search-btn:hover {
   background: #ad1028;
   transform: translateY(-2px);
 }
 
-.moto-search button:focus-visible {
+.moto-search-btn:focus-visible {
   outline: 3px solid #10233e;
   outline-offset: 2px;
 }
 
-.moto-search button span {
-  margin-left: 8px;
-  font-size: 20px;
-}
-
-.moto-hero-links {
+.motomoto-trust {
   display: flex;
-  gap: 25px;
-  margin-top: 16px;
-}
-
-.moto-hero-links a {
-  color: #173b65;
-  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 24px;
+  color: #263b55;
+  font-size: 13px;
   font-weight: 700;
-  text-decoration: none;
 }
 
-.moto-hero-links a:hover {
-  color: #d71935;
-}
-
-.moto-hero-bottom {
-  display: flex;
-  gap: 12px;
+.motomoto-trust span {
+  display: inline-flex;
   align-items: center;
-  margin-top: 14px;
-  color: #4a586c;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 6px;
+}
+
+.motomoto-trust svg {
+  color: #d71935;
+  flex-shrink: 0;
 }
 
 @media (max-width: 1200px) {
-  .moto-hero-content {
-    padding: 40px 5% 44px;
-    gap: 28px;
+  .motomoto-hero {
+    padding: 84px 5%;
   }
 
-  .moto-eyebrow {
-    font-size: 12px;
-  }
-
-  .moto-hero h1 {
-    font-size: 36px;
+  .motomoto-copy h1 {
+    font-size: 46px;
     letter-spacing: -1.5px;
   }
 
-  .moto-hero p {
-    font-size: 15px;
+  .motomoto-copy p {
+    font-size: 16px;
   }
 
-  .moto-search {
-    grid-template-columns: 1.4fr 1fr 1fr 104px;
+  .motomoto-search {
+    grid-template-columns: 1.4fr 1fr 1fr 120px;
     gap: 6px;
     padding: 8px;
   }
 
-  .moto-search-field {
+  .moto-field {
     padding: 7px 10px;
   }
 
-  .moto-search-field input,
-  .moto-search-field select {
+  .moto-field input,
+  .moto-field select {
     font-size: 13.5px;
   }
 
-  .moto-search button {
+  .moto-search-btn {
     font-size: 15px;
   }
 }
 
-/* Dar ekranlarda yazı üstte kalır, fotoğraf altında tam genişlikte görünür. */
+/* Dar ekranlarda yazı üstte kalır, fotoğraf altta tam genişlikte görünür. */
 @media (max-width: 900px) {
-  .moto-hero {
-    aspect-ratio: auto;
+  .motomoto-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     min-height: 0;
-    max-height: none;
+    padding: 0;
     background: #fff;
   }
 
-  .moto-hero-content {
+  .motomoto-inner {
     order: 1;
-    grid-template-columns: 1fr;
-    gap: 0;
+    max-width: none;
     padding: 44px 5% 26px;
   }
 
-  .moto-hero h1 {
-    font-size: 34px;
+  .motomoto-overlay {
+    display: none;
   }
 
-  .moto-search {
+  .motomoto-copy {
+    max-width: 560px;
+  }
+
+  .motomoto-copy h1 {
+    font-size: 38px;
+  }
+
+  .motomoto-search {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     padding: 10px;
+    max-width: none;
   }
 
-  .moto-search-field {
+  .moto-field {
     padding: 8px 12px;
   }
 
-  .moto-search-field input,
-  .moto-search-field select {
+  .moto-field input,
+  .moto-field select {
     font-size: 14px;
   }
 
-  .moto-search button {
-    min-height: 52px;
+  .moto-search-btn {
+    min-height: 54px;
     font-size: 16px;
   }
 
-  .moto-hero-bg {
+  .motomoto-photo {
     order: 2;
     position: static;
     display: block;
     width: 100%;
     height: 210px;
-    z-index: auto;
+    object-fit: cover;
+    object-position: center bottom;
   }
 
-  .moto-hero-scrim {
-    inset: auto 0 0 0;
-    z-index: 1;
-    height: 230px;
-    background: linear-gradient(
-      180deg,
-      #fff 0%,
-      rgba(255, 255, 255, .55) 22%,
-      rgba(255, 255, 255, 0) 42%
-    );
+  .motomoto-trust {
+    gap: 14px;
+    margin-top: 18px;
+    font-size: 12px;
   }
 }
 
 @media (max-width: 640px) {
-  .moto-hero-content {
+  .motomoto-inner {
     padding: 34px 18px 22px;
   }
 
-  .moto-hero h1 {
-    font-size: 30px;
+  .motomoto-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  .motomoto-copy h1 {
+    font-size: 32px;
     letter-spacing: -1px;
+    margin: 14px 0 12px;
   }
 
-  .moto-hero p {
+  .motomoto-copy p {
     font-size: 15px;
+    margin-bottom: 20px;
   }
 
-  .moto-search {
+  .motomoto-search {
     grid-template-columns: 1fr;
     gap: 5px;
+    padding: 8px;
+    border-radius: 13px;
   }
 
-  .moto-search-field {
-    min-height: 58px;
+  .moto-field {
+    min-height: 56px;
+    padding: 8px 10px;
     border-right: 0;
-    border-bottom: 1px solid #e9edf2;
+    border-bottom: 1px solid #e8ebef;
   }
 
-  .moto-search button {
+  .moto-field:last-of-type {
+    border-bottom: 0;
+  }
+
+  .moto-search-btn {
     min-height: 52px;
   }
 
-  .moto-hero-bg {
+  .motomoto-photo {
     height: 170px;
   }
 
-  .moto-hero-scrim {
-    height: 190px;
-  }
-
-  .moto-hero-bottom {
-    font-size: 10px;
-    gap: 6px;
-  }
-
-  .moto-hero-links {
-    gap: 16px;
+  .motomoto-trust {
+    gap: 8px 14px;
+    font-size: 11px;
   }
 }

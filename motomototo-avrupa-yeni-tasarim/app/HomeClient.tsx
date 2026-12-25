@@ -256,7 +256,18 @@ export default function HomeClient({
     } else {
       // Hero arama formu /#ilanlar adresine gider: yüklemeden sonra hedefe kaydır.
       const target = window.location.hash.slice(1);
-      setTimeout(() => scrollToId(target), 300);
+      const first = setTimeout(() => scrollToId(target), 350);
+      // Filtre paneli açılınca sayfa boyu değişebilir; hedeften sapmışsak düzelt.
+      const fix = setTimeout(() => {
+        const el = document.getElementById(target);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top;
+        if (top < -4 || top > 120) scrollToId(target);
+      }, 1700);
+      return () => {
+        clearTimeout(first);
+        clearTimeout(fix);
+      };
     }
   }, []);
 
@@ -477,8 +488,8 @@ export default function HomeClient({
       </header>
 
       <main>
-        {/* ── Hero (yeni banner denemesi) ── */}
-        <HeroBanner />
+        {/* ── Hero ── */}
+        <HeroBanner brands={brandOptions} />
 
         {/* ── Gelişmiş Arama Paneli ── */}
         <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">

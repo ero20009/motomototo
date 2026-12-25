@@ -77,7 +77,12 @@ export default function CountUp({
   useEffect(() => {
     const from = prevRef.current;
     prevRef.current = to;
-    if (!startedRef.current || from === to) return;
+    /* Sayaç henüz görünmediyse (ör. URL filtresiyle gelindi) son değeri göster. */
+    if (!startedRef.current) {
+      setDisplay(to);
+      return;
+    }
+    if (from === to) return;
     animate(from, to);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to]);
