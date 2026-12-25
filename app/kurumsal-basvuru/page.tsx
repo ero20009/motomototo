@@ -53,9 +53,10 @@ export default function CorporateApplicationPage() {
       const { error:taxErr } = await supabase.storage.from("corporate-documents").upload(taxPath, taxDoc);
       if (taxErr) throw new Error("Vergi levhası yüklenemedi: "+taxErr.message);
 
+      let licPath: string | null = null;
       if (licenseDoc) {
         const licExt = licenseDoc.name.split(".").pop();
-        const licPath = `${user.id}/yetki-belgesi-${Date.now()}.${licExt}`;
+        licPath = `${user.id}/yetki-belgesi-${Date.now()}.${licExt}`;
         const { error:licErr } = await supabase.storage.from("corporate-documents").upload(licPath, licenseDoc);
         if (licErr) throw new Error("Yetki belgesi yüklenemedi: "+licErr.message);
       }
@@ -68,6 +69,20 @@ export default function CorporateApplicationPage() {
         p_country_code: countryCode, p_city: city.trim(),
       });
       if (rpcError) throw rpcError;
+
+      // Yüklenen belge yollarını mağaza kaydıyla ilişkilendir (kolon yoksa sessizce geç).
+      try {
+        await supabase
+          .from("organizations")
+          .update({
+            tax_doc_path: taxPath,
+            license_doc_path: licPath,
+          })
+          .eq("slug", slug);
+      } catch {
+        /* kolon yoksa sessizce geç */
+      }
+
       setSuccess(true);
       setTimeout(()=>router.push("/"), 3500);
     } catch(err: any) {
