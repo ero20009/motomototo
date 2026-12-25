@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -66,6 +67,7 @@ export default function HomeClient({
 }: {
   initialListings?: ListingCard[];
 }) {
+  const router = useRouter();
   /* ── Filtre durumu ── */
   const [category, setCategory] = useState("Tümü");
   const [q, setQ] = useState("");
@@ -121,6 +123,7 @@ export default function HomeClient({
     return () => clearTimeout(t);
   }, [loggedIn]);
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   /* ── URL'deki kayıtlı arama parametrelerini uygula ── */
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -169,6 +172,7 @@ export default function HomeClient({
       };
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   /* ── Seçenekler: yalnızca yayındaki ilanlardan türetilir ── */
   const brandOptions = useMemo(
@@ -317,7 +321,7 @@ export default function HomeClient({
     if (loggedIn) {
       scrollToId("hizli-ilan", -16);
     } else {
-      window.location.href = "/giris";
+      router.push("/giris");
     }
   };
 
@@ -860,10 +864,10 @@ export default function HomeClient({
           <div>
             <h3>Popüler aramalar</h3>
             {CATEGORY_OPTIONS.map((c) => (
-              <a key={c} href={`/?category=${encodeURIComponent(c)}`}>{c} ilanları</a>
+              <Link key={c} href={`/?category=${encodeURIComponent(c)}`}>{c} ilanları</Link>
             ))}
-            <a href={`/?gear=${encodeURIComponent("Otomatik")}`}>Otomatik vitesli araçlar</a>
-            <a href={`/?fuel=${encodeURIComponent("Elektrik")}`}>Elektrikli araçlar</a>
+            <Link href={`/?gear=${encodeURIComponent("Otomatik")}`}>Otomatik vitesli araçlar</Link>
+            <Link href={`/?fuel=${encodeURIComponent("Elektrik")}`}>Elektrikli araçlar</Link>
           </div>
           <div>
             <h3>Kurumsal</h3>

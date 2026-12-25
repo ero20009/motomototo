@@ -135,8 +135,8 @@ function MessagesContent() {
   /* Seçili sohbetin mesajlarını yükle + yeni mesajları canlı dinle */
   useEffect(() => {
     if (!activeConv) {
-      setMessages([]);
-      return;
+      const t = setTimeout(() => setMessages([]), 0);
+      return () => clearTimeout(t);
     }
     let cancelled = false;
     async function fetchMessages() {

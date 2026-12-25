@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -111,6 +112,7 @@ function timeAgo(iso: string) {
 }
 
 export default function PanelPage() {
+  const router = useRouter();
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [memberSince, setMemberSince] = useState("");
@@ -168,8 +170,11 @@ export default function PanelPage() {
   );
 
   useEffect(() => {
-    setSaved(readSavedSearches());
-    setNotifReadAt(readNotifReadAt());
+    const t = setTimeout(() => {
+      setSaved(readSavedSearches());
+      setNotifReadAt(readNotifReadAt());
+    }, 0);
+    return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -435,7 +440,7 @@ export default function PanelPage() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    window.location.href = "/";
+    router.push("/");
   };
 
   const handleProfileSave = async (e: React.FormEvent) => {
