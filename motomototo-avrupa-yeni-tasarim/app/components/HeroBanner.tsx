@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Search } from "lucide-react";
+import { ArrowRight, Calendar, Car, Check, Search } from "lucide-react";
 import "./HeroBanner.css";
 
 /**
  * Ana sayfa hero banner'ı.
- * Showroom fotoğrafı arka plandadır; yazı ve arama formu fotoğrafın üstünde durur.
+ * Showroom fotoğrafı arka plandadır; yazı üstte, arama çubuğu banner'ın altındadır.
  * Arama formu mevcut ana sayfa filtresine gider: /?q=...&brand=...&yearMin=...#ilanlar
  * Böylece gelişmiş arama paneli aynı parametreleri uygular.
  */
@@ -50,42 +50,58 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
           aria-label="Hızlı araç arama"
         >
           <div className="moto-field moto-keyword">
-            <label htmlFor="hb-q">Ne arıyorsun?</label>
-            <input
-              id="hb-q"
-              type="search"
-              name="q"
-              placeholder="Marka veya model ara"
-              autoComplete="off"
-            />
+            <span className="moto-field-icon" aria-hidden="true">
+              <Search size={20} />
+            </span>
+            <div className="moto-field-body">
+              <label htmlFor="hb-q">Ne arıyorsun?</label>
+              <input
+                id="hb-q"
+                type="search"
+                name="q"
+                placeholder="Marka veya model ara"
+                autoComplete="off"
+              />
+            </div>
           </div>
 
           <div className="moto-field">
-            <label htmlFor="hb-brand">Marka</label>
-            <select id="hb-brand" name="brand" defaultValue="">
-              <option value="">Tüm markalar</option>
-              {brands.map((brand) => (
-                <option key={brand} value={brand}>
-                  {brand}
-                </option>
-              ))}
-            </select>
+            <span className="moto-field-icon" aria-hidden="true">
+              <Car size={20} />
+            </span>
+            <div className="moto-field-body">
+              <label htmlFor="hb-brand">Marka</label>
+              <select id="hb-brand" name="brand" defaultValue="">
+                <option value="">Tüm markalar</option>
+                {brands.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="moto-field">
-            <label htmlFor="hb-year">Model yılı</label>
-            <select id="hb-year" name="yearMin" defaultValue="">
-              <option value="">Tüm yıllar</option>
-              {Array.from({ length: 27 }, (_, i) => 2026 - i).map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
+            <span className="moto-field-icon" aria-hidden="true">
+              <Calendar size={20} />
+            </span>
+            <div className="moto-field-body">
+              <label htmlFor="hb-year">Model yılı</label>
+              <select id="hb-year" name="yearMin" defaultValue="">
+                <option value="">Tüm yıllar</option>
+                {Array.from({ length: 27 }, (_, i) => 2026 - i).map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <button type="submit" className="moto-search-btn">
             <Search size={18} aria-hidden="true" /> Ara
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>
 
