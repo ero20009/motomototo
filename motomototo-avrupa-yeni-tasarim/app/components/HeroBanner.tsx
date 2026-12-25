@@ -1,7 +1,94 @@
 "use client";
 
-import { ArrowRight, Calendar, Car, Check, Search } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowRight, Calendar, Car, Search } from "lucide-react";
 import "./HeroBanner.css";
+
+/* Popüler markalar şeridi: tıklanınca o markanın ilanlarına gider. */
+const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
+  {
+    name: "BMW",
+    icon: (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="16" cy="16" r="8.8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M16 7.2a8.8 8.8 0 0 1 8.8 8.8H16z" fill="currentColor" />
+        <path d="M16 24.8a8.8 8.8 0 0 1-8.8-8.8H16z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    name: "Mercedes-Benz",
+    icon: (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <path
+          d="M16 16V2.6M16 16 5 22.9M16 16l11 6.9"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Volkswagen",
+    icon: (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <path
+          d="M7.6 8.6 12.3 19.8 16 11.2l3.7 8.6 4.7-11.2"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Renault",
+    icon: (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          d="M16 2.8 26.4 16 16 29.2 5.6 16z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16 9.2 21.2 16 16 22.8 10.8 16z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Fiat",
+    icon: (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2.5" y="6.5" width="27" height="19" rx="6.5" fill="currentColor" />
+        <text
+          x="16"
+          y="19.7"
+          textAnchor="middle"
+          fontSize="9.5"
+          fontWeight="800"
+          letterSpacing="0.4"
+          fill="#fff"
+        >
+          FIAT
+        </text>
+      </svg>
+    ),
+  },
+];
 
 /**
  * Ana sayfa hero banner'ı.
@@ -22,6 +109,8 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
         fetchPriority="high"
       />
       <div className="motomoto-overlay" aria-hidden="true" />
+      <span className="motomoto-ribbon motomoto-ribbon-tl" aria-hidden="true" />
+      <span className="motomoto-ribbon motomoto-ribbon-br" aria-hidden="true" />
 
       <div className="motomoto-inner">
         <div className="motomoto-copy">
@@ -59,7 +148,7 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
                 id="hb-q"
                 type="search"
                 name="q"
-                placeholder="Marka veya model ara"
+                placeholder="Marka, model veya ilan numarası"
                 autoComplete="off"
               />
             </div>
@@ -105,17 +194,17 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
           </button>
         </form>
 
-        <div className="motomoto-trust">
-          <span>
-            <Check size={14} aria-hidden="true" /> Güvenilir ilanlar
-          </span>
-          <span>
-            <Check size={14} aria-hidden="true" /> Kolay araç arama
-          </span>
-          <span>
-            <Check size={14} aria-hidden="true" /> Türkiye genelinde
-          </span>
-        </div>
+        <nav className="motomoto-brands" aria-label="Popüler markalar">
+          {POPULAR_BRANDS.map((brand) => (
+            <a
+              key={brand.name}
+              href={`/?brand=${encodeURIComponent(brand.name)}#ilanlar`}
+            >
+              {brand.icon}
+              <span>{brand.name}</span>
+            </a>
+          ))}
+        </nav>
       </div>
     </section>
   );

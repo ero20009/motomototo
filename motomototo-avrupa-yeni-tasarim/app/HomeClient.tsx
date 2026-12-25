@@ -360,7 +360,7 @@ export default function HomeClient({
         return false;
 
       if (needle) {
-        const hay = `${i.brand} ${i.model} ${i.year} ${i.city} ${i.category} ${i.fuel} ${i.gear}`.toLocaleLowerCase("tr-TR");
+        const hay = `${i.brand} ${i.model} ${i.year} ${i.city} ${i.category} ${i.fuel} ${i.gear} ${i.id}`.toLocaleLowerCase("tr-TR");
         if (!hay.includes(needle)) return false;
       }
 

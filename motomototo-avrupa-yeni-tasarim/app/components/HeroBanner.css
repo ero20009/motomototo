@@ -2,10 +2,10 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 700px;
+  min-height: 720px;
   display: flex;
   flex-direction: column;
-  padding: 64px 5% 34px;
+  padding: 76px 5% 26px;
   background: #edf0f3;
   color: #10233e;
 }
@@ -30,10 +30,10 @@
   background: linear-gradient(
     90deg,
     rgba(245, 247, 250, .97) 0%,
-    rgba(245, 247, 250, .93) 26%,
-    rgba(245, 247, 250, .56) 44%,
-    rgba(245, 247, 250, .14) 62%,
-    rgba(245, 247, 250, 0) 76%
+    rgba(245, 247, 250, .92) 25%,
+    rgba(245, 247, 250, .54) 43%,
+    rgba(245, 247, 250, .13) 61%,
+    rgba(245, 247, 250, 0) 75%
   );
 }
 
@@ -46,11 +46,50 @@
     180deg,
     rgba(245, 247, 250, 0) 0%,
     rgba(245, 247, 250, .55) 55%,
-    rgba(245, 247, 250, .82) 100%
+    rgba(245, 247, 250, .85) 100%
+  );
+}
+
+/* Köşe kurdeleleri: marka rengiyle kurumsal çerçeve. */
+.motomoto-ribbon {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.motomoto-ribbon-tl {
+  top: 0;
+  left: 0;
+  width: 170px;
+  height: 92px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: linear-gradient(
+    135deg,
+    #d71935 0 46%,
+    #e9edf2 46% 55%,
+    #d6dde6 55% 60%,
+    transparent 60%
+  );
+}
+
+.motomoto-ribbon-br {
+  right: 0;
+  bottom: 0;
+  width: 250px;
+  height: 100px;
+  clip-path: polygon(100% 100%, 100% 0, 0 100%);
+  background: linear-gradient(
+    315deg,
+    #0f2238 0 40%,
+    #d71935 40% 48%,
+    #dfe5ec 48% 54%,
+    transparent 54%
   );
 }
 
 .motomoto-inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1450px;
   margin: 0 auto;
@@ -81,13 +120,27 @@
 
 .motomoto-copy h1 span {
   color: #d71935;
+  font-style: italic;
 }
 
 .motomoto-copy p {
   font-size: 18px;
-  line-height: 1.6;
-  color: #39495e;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1c2e47;
   margin: 0;
+}
+
+.motomoto-copy::after {
+  content: "";
+  display: block;
+  width: 150px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: #d71935;
+  transform: rotate(-1.2deg) skewX(-20deg);
+  transform-origin: left center;
 }
 
 /* Arama çubuğu: banner'ın altında, geniş beyaz kart. */
@@ -194,31 +247,51 @@
   outline-offset: 2px;
 }
 
-.motomoto-trust {
+/* Popüler markalar şeridi: arama çubuğunun altında, ortada. */
+.motomoto-brands {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 10px 32px;
-  margin-top: 18px;
-  color: #263b55;
-  font-size: 13px;
-  font-weight: 700;
+  margin-top: 16px;
 }
 
-.motomoto-trust span {
+.motomoto-brands a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
+  padding: 2px 26px;
+  border-left: 1px solid #c5ceda;
+  color: #16263d;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .2s;
 }
 
-.motomoto-trust svg {
+.motomoto-brands a:first-child {
+  border-left: 0;
+}
+
+.motomoto-brands a:hover {
   color: #d71935;
+}
+
+.motomoto-brands a:focus-visible {
+  outline: 2px solid #d71935;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.motomoto-brands svg {
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
 
 @media (max-width: 1200px) {
   .motomoto-hero {
-    padding: 52px 5% 30px;
+    padding: 64px 5% 24px;
   }
 
   .motomoto-copy h1 {
@@ -258,6 +331,16 @@
     min-height: 62px;
     font-size: 15px;
   }
+
+  .motomoto-brands a {
+    padding: 2px 18px;
+    font-size: 13px;
+  }
+
+  .motomoto-brands svg {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 /* Dar ekranlarda yazı üstte kalır, fotoğraf altta tam genişlikte görünür. */
@@ -276,7 +359,8 @@
     padding: 44px 5% 26px;
   }
 
-  .motomoto-overlay {
+  .motomoto-overlay,
+  .motomoto-ribbon {
     display: none;
   }
 
@@ -288,8 +372,12 @@
     font-size: 38px;
   }
 
+  .motomoto-copy p {
+    font-size: 15px;
+  }
+
   .motomoto-search {
-    margin-top: 24px;
+    margin-top: 22px;
     grid-template-columns: 1fr 1fr;
     gap: 10px 14px;
     padding: 14px;
@@ -332,6 +420,23 @@
     font-size: 16px;
   }
 
+  .motomoto-brands {
+    justify-content: flex-start;
+    gap: 10px 20px;
+    margin-top: 18px;
+  }
+
+  .motomoto-brands a {
+    padding: 2px 0;
+    border-left: 0;
+    font-size: 13px;
+  }
+
+  .motomoto-brands svg {
+    width: 22px;
+    height: 22px;
+  }
+
   .motomoto-photo {
     order: 2;
     position: static;
@@ -340,13 +445,6 @@
     height: 210px;
     object-fit: cover;
     object-position: center bottom;
-  }
-
-  .motomoto-trust {
-    justify-content: flex-start;
-    gap: 8px 16px;
-    margin-top: 18px;
-    font-size: 12px;
   }
 }
 
@@ -370,6 +468,12 @@
     font-size: 15px;
   }
 
+  .motomoto-copy::after {
+    width: 120px;
+    height: 4px;
+    margin-top: 12px;
+  }
+
   .motomoto-search {
     grid-template-columns: 1fr;
     gap: 0;
@@ -388,12 +492,22 @@
     min-height: 52px;
   }
 
-  .motomoto-photo {
-    height: 170px;
+  .motomoto-brands {
+    gap: 8px 16px;
+    margin-top: 16px;
   }
 
-  .motomoto-trust {
-    gap: 6px 14px;
-    font-size: 11px;
+  .motomoto-brands a {
+    font-size: 12px;
+    gap: 7px;
+  }
+
+  .motomoto-brands svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .motomoto-photo {
+    height: 170px;
   }
 }

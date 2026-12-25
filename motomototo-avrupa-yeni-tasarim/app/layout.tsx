@@ -12,6 +12,7 @@ const DESCRIPTION =
 // Fontlar derleme sırasında indirilip kendi domaininizden sunulur: ek istek ve render engeli yok.
 const body = DM_Sans({
   subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-body",
 });
