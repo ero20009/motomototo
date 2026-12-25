@@ -70,30 +70,30 @@
 .motomoto-ribbon-tl {
   top: 0;
   left: 0;
-  width: 150px;
-  height: 80px;
+  width: 170px;
+  height: 92px;
   clip-path: polygon(0 0, 100% 0, 0 100%);
   background: linear-gradient(
     135deg,
-    #DB3000 0 48%,
-    #eef1f5 48% 57%,
-    #d3dbe5 57% 62%,
-    transparent 62%
+    #d71935 0 46%,
+    #e9edf2 46% 55%,
+    #d6dde6 55% 60%,
+    transparent 60%
   );
 }
 
 .motomoto-ribbon-br {
   right: 0;
   bottom: 0;
-  width: 200px;
-  height: 86px;
+  width: 250px;
+  height: 100px;
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
   background: linear-gradient(
     315deg,
-    #0f2238 0 42%,
-    #DB3000 42% 51%,
-    #e7ecf1 51% 57%,
-    transparent 57%
+    #0f2238 0 40%,
+    #d71935 40% 48%,
+    #dfe5ec 48% 54%,
+    transparent 54%
   );
 }
 
