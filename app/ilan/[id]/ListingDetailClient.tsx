@@ -122,15 +122,18 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     [images.length]
   );
 
-  /* Görüntülenme kaydı: önce bu tarayıcıda, sonra veritabanı tablosu varsa orada */
+  /* Görüntülenme kaydı: tarayıcıda bir kez, veritabanında bir kez */
   useEffect(() => {
     recordListingView(listing.id);
     (async () => {
       try {
+        const viewKey = `mm_view_${listing.id}`;
+        if (sessionStorage.getItem(viewKey)) return;
         const { data: sess } = await supabase.auth.getSession();
-        await supabase.from("listing_views").insert([
+        const { error } = await supabase.from("listing_views").insert([
           { listing_id: listing.id, viewer_id: sess.session?.user.id ?? null },
         ]);
+        if (!error) sessionStorage.setItem(viewKey, "1");
       } catch {
         /* tablo yoksa sessizce geç */
       }
@@ -170,6 +173,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       setReportError("Lütfen şikayet nedeninizi kısaca yazın.");
       return;
     }
+    const reportKey = `mm_report_${listing.id}`;
+    const last = localStorage.getItem(reportKey);
+    if (last && Date.now() - Number(last) < 24 * 60 * 60 * 1000) {
+      setReportError("Bu ilanı zaten şikayet ettiniz. 24 saat sonra tekrar deneyebilirsiniz.");
+      return;
+    }
     setReportBusy(true);
     setReportError(null);
     try {
@@ -185,6 +194,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       if (error) {
         setReportError("Şikayet şu an kaydedilemedi. Lütfen daha sonra tekrar deneyin.");
       } else {
+        localStorage.setItem(reportKey, String(Date.now()));
         setReportSent(true);
       }
     } catch {

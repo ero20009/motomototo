@@ -125,3 +125,48 @@ drop trigger if exists protect_listing_privileged_fields on public.listings;
 create trigger protect_listing_privileged_fields
   before update on public.listings
   for each row execute function public.protect_listing_privileged_fields();
+
+-- Tekrar eden görüntüleme/şikayet kayıtlarını sınırla (spam koruması)
+create or replace function public.limit_listing_views()
+returns trigger as $$
+begin
+  if (select count(*) from public.listing_views
+      where listing_id = new.listing_id
+        and created_at > now() - interval '1 hour') > 1000 then
+    raise exception 'Çok fazla görüntüleme kaydı. Lütfen daha sonra deneyin.';
+  end if;
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists limit_listing_views on public.listing_views;
+create trigger limit_listing_views
+  before insert on public.listing_views
+  for each row execute function public.limit_listing_views();
+
+create or replace function public.limit_listing_reports()
+returns trigger as $$
+begin
+  if (select count(*) from public.listing_reports
+      where listing_id = new.listing_id
+        and created_at > now() - interval '1 hour') > 10 then
+    raise exception 'Çok fazla şikayet kaydı. Lütfen daha sonra deneyin.';
+  end if;
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists limit_listing_reports on public.listing_reports;
+create trigger limit_listing_reports
+  before insert on public.listing_reports
+  for each row execute function public.limit_listing_reports();
+
+-- Aynı kullanıcıdan tekrar kaydı engelle
+do $$ begin
+  if not exists (select 1 from pg_indexes where indexname = 'uniq_listing_view_user') then
+    create unique index uniq_listing_view_user on public.listing_views (listing_id, viewer_id) where viewer_id is not null;
+  end if;
+  if not exists (select 1 from pg_indexes where indexname = 'uniq_listing_report_user') then
+    create unique index uniq_listing_report_user on public.listing_reports (listing_id, reporter_id) where reporter_id is not null;
+  end if;
+end $$;
