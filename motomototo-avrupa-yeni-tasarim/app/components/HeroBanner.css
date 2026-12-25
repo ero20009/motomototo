@@ -2,10 +2,10 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 570px;
+  min-height: 470px;
   display: flex;
   align-items: center;
-  padding: 104px 6%;
+  padding: 80px 6%;
   background: #fff;
   color: #10233e;
 }
@@ -33,7 +33,7 @@
 }
 
 .moto-hero h1 {
-  font-size: 56px;
+  font-size: 48px;
   line-height: 1.08;
   font-weight: 850;
   letter-spacing: -2px;
@@ -157,12 +157,12 @@
 
 @media (max-width: 900px) {
   .moto-hero {
-    padding: 80px 5% 84px;
-    min-height: 550px;
+    padding: 64px 5% 76px;
+    min-height: 440px;
   }
 
   .moto-hero h1 {
-    font-size: 40px;
+    font-size: 36px;
   }
 
   .moto-search {
@@ -176,12 +176,12 @@
 
 @media (max-width: 640px) {
   .moto-hero {
-    padding: 56px 18px 75px;
+    padding: 44px 18px 70px;
     min-height: auto;
   }
 
   .moto-hero h1 {
-    font-size: 34px;
+    font-size: 30px;
     letter-spacing: -1px;
   }
 
