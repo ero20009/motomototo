@@ -6,19 +6,16 @@
   display: flex;
   align-items: center;
   padding: 104px 6%;
-  background: #edf2f7;
+  background: #fff;
   color: #10233e;
 }
 
-/* Arka plan: dış fotoğraf yok, yalnızca yumuşak renk geçişleri */
+/* Arka plan: düz beyaz */
 .moto-hero-bg {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(620px 460px at 86% 32%, rgba(215, 25, 53, .16), transparent 70%),
-    radial-gradient(560px 420px at 70% 96%, rgba(23, 59, 101, .14), transparent 70%),
-    linear-gradient(110deg, #f7fafd 0%, #eaf0f7 48%, #dce5f0 100%);
+  background: #fff;
 }
 
 .moto-hero-content {
