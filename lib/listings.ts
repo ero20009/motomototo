@@ -2,6 +2,7 @@ export type SellerType = "Bireysel" | "Galeri";
 
 export type ListingCard = {
   id: string;
+  listingNo?: number | null;
   category: string;
   brand: string;
   model: string;

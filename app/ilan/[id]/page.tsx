@@ -15,7 +15,7 @@ const SITE_URL = "https://motomototo.com.tr";
 export const revalidate = 60;
 
 const SELECT = `
-  id, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
+  id, listing_no, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
   organization_id, status,
   listing_media ( id, storage_key, sort_order, is_cover )
 `;

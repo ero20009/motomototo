@@ -57,6 +57,7 @@ async function getListings(): Promise<ListingCard[]> {
     const org = r.organization_id ? orgs[r.organization_id] : null;
     return {
       id: String(r.id),
+      listingNo: r.listing_no ?? null,
       category: r.category || "Otomobil",
       brand: r.brand,
       model: r.model,

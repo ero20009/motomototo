@@ -44,6 +44,7 @@ import { FEATURE_GROUPS, type ListingDetailsData } from "@/lib/listingDetails";
 
 export interface FullListingDetail {
   id: string;
+  listing_no?: number | null;
   category: string;
   brand: string;
   model: string;
@@ -250,7 +251,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     : "-";
   const attributes: { label: string; value: string }[] = [
     { label: "Yer", value: loc.district ? `${loc.province}, ${loc.district}` : loc.province || "Türkiye" },
-    { label: "İlan No", value: listing.id },
+    { label: "İlan No", value: listing.listing_no ? String(listing.listing_no) : listing.id },
     { label: "İlan Tarihi", value: formatDate(listing.created_at) },
     { label: "Marka", value: listing.brand },
     { label: "Seri", value: d.series || "-" },
