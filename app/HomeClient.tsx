@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -68,25 +68,29 @@ export default function HomeClient({
   initialListings?: ListingCard[];
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pick = (k: string) => searchParams.get(k) || "";
   /* ── Filtre durumu ── */
-  const [category, setCategory] = useState("Tümü");
-  const [q, setQ] = useState("");
-  const [brand, setBrand] = useState("");
-  const [model, setModel] = useState("");
-  const [province, setProvince] = useState("");
-  const [district, setDistrict] = useState("");
-  const [priceMin, setPriceMin] = useState("");
-  const [priceMax, setPriceMax] = useState("");
-  const [yearMin, setYearMin] = useState("");
-  const [yearMax, setYearMax] = useState("");
-  const [kmMin, setKmMin] = useState("");
-  const [kmMax, setKmMax] = useState("");
-  const [fuel, setFuel] = useState("");
-  const [gear, setGear] = useState("");
-  const [seller, setSeller] = useState("");
-  const [sort, setSort] = useState("default");
+  const [category, setCategory] = useState(() => pick("category") || "Tümü");
+  const [q, setQ] = useState(() => pick("q"));
+  const [brand, setBrand] = useState(() => pick("brand"));
+  const [model, setModel] = useState(() => pick("model"));
+  const [province, setProvince] = useState(() => pick("province"));
+  const [district, setDistrict] = useState(() => pick("district"));
+  const [priceMin, setPriceMin] = useState(() => pick("priceMin"));
+  const [priceMax, setPriceMax] = useState(() => pick("priceMax"));
+  const [yearMin, setYearMin] = useState(() => (pick("year") || pick("yearMin")));
+  const [yearMax, setYearMax] = useState(() => (pick("year") || pick("yearMax")));
+  const [kmMin, setKmMin] = useState(() => pick("kmMin"));
+  const [kmMax, setKmMax] = useState(() => pick("kmMax"));
+  const [fuel, setFuel] = useState(() => pick("fuel"));
+  const [gear, setGear] = useState(() => pick("gear"));
+  const [seller, setSeller] = useState(() => pick("seller"));
+  const [sort, setSort] = useState(() => pick("sort") || "default");
   const [onlyFavs, setOnlyFavs] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(() =>
+    ["district", "yearMin", "yearMax", "kmMin", "kmMax", "fuel", "gear", "seller", "priceMin", "priceMax", "model"].some((k) => pick(k))
+  );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -123,56 +127,26 @@ export default function HomeClient({
     return () => clearTimeout(t);
   }, [loggedIn]);
 
-  /* eslint-disable react-hooks/set-state-in-effect */
-  /* ── URL'deki kayıtlı arama parametrelerini uygula ── */
   useEffect(() => {
-    const sp = new URLSearchParams(window.location.search);
-    const pick = (k: string) => sp.get(k) || "";
-    if (!Array.from(sp.keys()).length) return;
-    if (pick("category")) setCategory(pick("category"));
-    if (pick("q")) setQ(pick("q"));
-    if (pick("brand")) setBrand(pick("brand"));
-    if (pick("model")) setModel(pick("model"));
-    if (pick("province")) setProvince(pick("province"));
-    if (pick("district")) setDistrict(pick("district"));
-    if (pick("priceMin")) setPriceMin(pick("priceMin"));
-    if (pick("priceMax")) setPriceMax(pick("priceMax"));
-    if (pick("yearMin")) setYearMin(pick("yearMin"));
-    if (pick("yearMax")) setYearMax(pick("yearMax"));
-    if (pick("year")) { setYearMin(pick("year")); setYearMax(pick("year")); }
-    if (pick("kmMin")) setKmMin(pick("kmMin"));
-    if (pick("kmMax")) setKmMax(pick("kmMax"));
-    if (pick("fuel")) setFuel(pick("fuel"));
-    if (pick("gear")) setGear(pick("gear"));
-    if (pick("seller")) setSeller(pick("seller"));
-    if (pick("sort")) setSort(pick("sort"));
-    if (
-      ["district", "yearMin", "yearMax", "kmMin", "kmMax", "fuel", "gear", "seller", "priceMin", "priceMax", "model"].some(
-        (k) => pick(k)
-      )
-    ) {
-      setShowAdvanced(true);
-    }
+    const hasParams = searchParams.toString().length > 0;
+    if (!hasParams) return;
     if (!window.location.hash) {
-      setTimeout(() => scrollToId("arama"), 150);
-    } else {
-      // Hero arama formu /#ilanlar adresine gider: yüklemeden sonra hedefe kaydır.
-      const target = window.location.hash.slice(1);
-      const first = setTimeout(() => scrollToId(target), 350);
-      // Filtre paneli açılınca sayfa boyu değişebilir; hedeften sapmışsak düzelt.
-      const fix = setTimeout(() => {
-        const el = document.getElementById(target);
-        if (!el) return;
-        const top = el.getBoundingClientRect().top;
-        if (top < -4 || top > 120) scrollToId(target);
-      }, 1700);
-      return () => {
-        clearTimeout(first);
-        clearTimeout(fix);
-      };
+      const t = setTimeout(() => scrollToId("arama"), 150);
+      return () => clearTimeout(t);
     }
-  }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
+    const target = window.location.hash.slice(1);
+    const first = setTimeout(() => scrollToId(target), 350);
+    const fix = setTimeout(() => {
+      const el = document.getElementById(target);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top < -4 || top > 120) scrollToId(target);
+    }, 1700);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(fix);
+    };
+  }, [searchParams]);
 
   /* ── Seçenekler: yalnızca yayındaki ilanlardan türetilir ── */
   const brandOptions = useMemo(

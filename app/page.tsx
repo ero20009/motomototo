@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import HomeClient from "./HomeClient";
 import type { ListingCard } from "@/lib/listings";
@@ -94,5 +95,9 @@ async function getListings(): Promise<ListingCard[]> {
 export default async function Page() {
   const listings = await getListings();
   /* Yalnızca gerçek yayın ilanları gösterilir; örnek/demo ilan yoktur. */
-  return <HomeClient initialListings={listings} />;
+  return (
+    <Suspense fallback={null}>
+      <HomeClient initialListings={listings} />
+    </Suspense>
+  );
 }

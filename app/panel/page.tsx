@@ -129,8 +129,12 @@ export default function PanelPage() {
   const [dbViews, setDbViews] = useState<Record<string, number>>({});
   const [viewsDbOk, setViewsDbOk] = useState(true);
 
-  const [saved, setSaved] = useState<SavedSearch[]>([]);
-  const [notifReadAt, setNotifReadAt] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedSearch[]>(() =>
+    typeof window === "undefined" ? [] : readSavedSearches()
+  );
+  const [notifReadAt, setNotifReadAt] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : readNotifReadAt()
+  );
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -169,13 +173,7 @@ export default function PanelPage() {
     [covers]
   );
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSaved(readSavedSearches());
-      setNotifReadAt(readNotifReadAt());
-    }, 0);
-    return () => clearTimeout(t);
-  }, []);
+
 
   useEffect(() => {
     let cancelled = false;

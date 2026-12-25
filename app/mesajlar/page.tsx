@@ -48,6 +48,7 @@ function MessagesContent() {
   const [listings, setListings] = useState<Record<string, ListingBrief>>({});
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const visibleMessages = activeConv ? messages : [];
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -134,10 +135,7 @@ function MessagesContent() {
 
   /* Seçili sohbetin mesajlarını yükle + yeni mesajları canlı dinle */
   useEffect(() => {
-    if (!activeConv) {
-      const t = setTimeout(() => setMessages([]), 0);
-      return () => clearTimeout(t);
-    }
+    if (!activeConv) return;
     let cancelled = false;
     async function fetchMessages() {
       const { data } = await supabase
@@ -288,12 +286,12 @@ function MessagesContent() {
               </div>
 
               <div className="msj-messages">
-                {messages.length === 0 ? (
+                {visibleMessages.length === 0 ? (
                   <p className="msj-messages-empty">
                     Satıcıya araç durumu, ekspertiz veya takas hakkında ilk mesajınızı gönderin.
                   </p>
                 ) : (
-                  messages.map((m) => {
+                  visibleMessages.map((m) => {
                     const mine = m.sender_id === userId;
                     return (
                       <div key={m.id} className={`msj-row${mine ? " mine" : ""}`}>

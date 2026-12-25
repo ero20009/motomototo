@@ -18,6 +18,7 @@ export default function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(to);
+  const [started, setStarted] = useState(false);
   const startedRef = useRef(false);
   const prevRef = useRef(to);
   const rafRef = useRef<number | null>(null);
@@ -41,21 +42,18 @@ export default function CountUp({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
     const start = () => {
       if (startedRef.current) return;
       startedRef.current = true;
+      setStarted(true);
       prevRef.current = to;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setDisplay(to);
+        return;
+      }
       setDisplay(0);
       animate(0, to);
     };
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) {
-      start();
-      return;
-    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -78,7 +76,6 @@ export default function CountUp({
     prevRef.current = to;
     /* Sayaç henüz görünmediyse (ör. URL filtresiyle gelindi) son değeri göster. */
     if (!startedRef.current) {
-      setDisplay(to);
       return;
     }
     if (from === to) return;
@@ -88,7 +85,7 @@ export default function CountUp({
 
   return (
     <span ref={ref} className={className}>
-      {display.toLocaleString("tr-TR")}
+      {(started ? display : to).toLocaleString("tr-TR")}
     </span>
   );
 }

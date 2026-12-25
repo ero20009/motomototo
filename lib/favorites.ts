@@ -18,15 +18,15 @@ function readFavorites(): string[] {
 
 /** Favorileri tarayıcıda saklar; tüm bileşenler aynı listeyi anında görür. */
 export function useFavorites() {
-  const [favs, setFavs] = useState<string[]>([]);
+  const [favs, setFavs] = useState<string[]>(() =>
+    typeof window === "undefined" ? [] : readFavorites()
+  );
 
   useEffect(() => {
-    const t = setTimeout(() => setFavs(readFavorites()), 0);
     const sync = () => setFavs(readFavorites());
     window.addEventListener(CHANGE_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
-      clearTimeout(t);
       window.removeEventListener(CHANGE_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
