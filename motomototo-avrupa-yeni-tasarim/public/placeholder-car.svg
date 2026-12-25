@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#0f172a"/><path d="M140 310 Q220 210 380 210 L520 210 Q610 245 660 310 L680 340 L120 340 Z" fill="rgba(255,255,255,0.15)"/><circle cx="230" cy="345" r="42" fill="#111" stroke="#fff" stroke-width="6"/><circle cx="570" cy="345" r="42" fill="#111" stroke="#fff" stroke-width="6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f7fa"/>
+      <stop offset="1" stop-color="#dde6ef"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9d4e2"/>
+      <stop offset="1" stop-color="#9fb0c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="436" rx="290" ry="34" fill="#0f172a" opacity=".09"/>
+  <path d="M168 380 Q248 280 398 272 L500 272 Q600 300 662 370 L686 404 Q692 420 674 424 L126 424 Q110 420 116 404 Z" fill="url(#car)"/>
+  <path d="M252 370 Q302 306 400 300 L470 300 Q530 320 566 368 Z" fill="#eef3f9"/>
+  <path d="M400 300 L400 370" stroke="#b8c6d8" stroke-width="4"/>
+  <circle cx="246" cy="424" r="46" fill="#1f2d42"/>
+  <circle cx="246" cy="424" r="22" fill="#c6d2e0"/>
+  <circle cx="554" cy="424" r="46" fill="#1f2d42"/>
+  <circle cx="554" cy="424" r="22" fill="#c6d2e0"/>
+  <rect x="160" y="452" width="480" height="6" rx="3" fill="#d71935" opacity=".85"/>
+</svg>

@@ -352,6 +352,11 @@
     padding: 20px 5% 16px;
   }
 
+  /* Dar genişlikte sağdaki araçlar kesilmesin; soldaki soluk araçlar kırpılır. */
+  .motomoto-photo {
+    object-position: 72% bottom;
+  }
+
   .motomoto-wordmark {
     font-size: 27px;
     padding-right: 38px;

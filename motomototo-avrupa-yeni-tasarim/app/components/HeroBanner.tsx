@@ -102,10 +102,13 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
       <img
         className="motomoto-photo"
         src="/images/motomototo-showroom.webp"
+        srcSet="/images/motomototo-showroom-720.webp 720w, /images/motomototo-showroom-1100.webp 1100w, /images/motomototo-showroom.webp 1493w"
+        sizes="100vw"
         alt=""
         aria-hidden="true"
         width={1493}
         height={640}
+        decoding="async"
         fetchPriority="high"
       />
       <div className="motomoto-overlay" aria-hidden="true" />

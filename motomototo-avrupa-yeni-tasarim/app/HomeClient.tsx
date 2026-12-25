@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   ArrowRight,
@@ -51,6 +51,14 @@ function uniqueSorted(values: string[]): string[] {
   return Array.from(new Set(values.filter(Boolean))).sort((a, b) =>
     a.localeCompare(b, "tr")
   );
+}
+
+/** Yüklenemeyen ilan fotoğrafı yerine yedek görseli gösterir. */
+function onImgError(e: SyntheticEvent<HTMLImageElement>) {
+  const img = e.currentTarget;
+  if (!img.src.endsWith("/placeholder-car.svg")) {
+    img.src = "/placeholder-car.svg";
+  }
 }
 
 function toNumberOrNull(value: string): number | null {
@@ -110,7 +118,7 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
       <Tilt className="hv-tilt">
         <div className="hv-main-card" key={cur.id}>
         <a href={`/ilan/${cur.id}`} className="hv-main-img" aria-label={`${cur.brand} ${cur.model}`}>
-          <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.year} ${cur.brand} ${cur.model}`} />
+          <img src={cur.image || "/placeholder-car.svg"} alt={`${cur.year} ${cur.brand} ${cur.model}`} onError={onImgError} />
           {cur.isCorporateVerified && <span className="hv-corp-badge">✓ Onaylı</span>}
           {cur.isFeatured && <span className="hv-feat-badge">VİTRİN</span>}
         </a>
@@ -139,7 +147,7 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
               className={`hv-thumb${i === idx % pool.length ? " active" : ""}`}
               onClick={() => { setIdx(i); startTimer(); }}
             >
-              <img src={item.image || "/placeholder-car.svg"} alt={item.model} />
+              <img src={item.image || "/placeholder-car.svg"} alt={item.model} onError={onImgError} />
               <span>{item.brand} {item.model}</span>
             </button>
           ))}
@@ -810,6 +818,8 @@ export default function HomeClient({
                           src={i.image || "/placeholder-car.svg"}
                           alt={`${i.year} ${i.brand} ${i.model}`}
                           loading="lazy"
+                          decoding="async"
+                          onError={onImgError}
                         />
                       </a>
                       {badge && (
