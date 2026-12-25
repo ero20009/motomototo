@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 import {
   BadgeCheck,
   Building2,
@@ -30,11 +30,6 @@ import {
 } from "@/lib/listingDetails";
 import VehicleConditionFields from "./VehicleConditionFields";
 import VehicleFeaturesFields from "./VehicleFeaturesFields";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
 
 type SellerType = "bireysel" | "kurumsal";
 

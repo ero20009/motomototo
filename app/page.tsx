@@ -1,159 +1,97 @@
-// Bu dosya artık bir SUNUCU bileşenidir ('use client' yok):
-// statik bölümler tarayıcıya JavaScript olarak gönderilmez.
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, BadgeCheck, ChevronDown, Heart, Plus, Search, ShieldCheck } from "lucide-react";
-import { ExplorerProvider } from "./components/ExplorerProvider";
-import SearchPanel from "./components/SearchPanel";
-import Listings from "./components/Listings";
-import MobileMenu from "./components/MobileMenu";
+import type { Metadata } from "next";
+import { supabase } from "@/lib/supabase";
+import HomeClient from "./HomeClient";
+import type { ListingCard } from "@/lib/listings";
 
-export default function Home() {
-  return (
-    <>
-      <div className="topline">
-        <div className="wrap topline-inner">
-          <span>Türkiye’nin araç ilan platformu</span>
-          <div>
-            <a href="#guven">Güvenli alışveriş</a>
-            <a href="#yardim">Yardım</a>
-            <span>TR <ChevronDown size={12} aria-hidden /></span>
-          </div>
-        </div>
-      </div>
+export const revalidate = 60;
 
-      <header className="header">
-        <div className="wrap nav">
-          <Link className="logo" href="/" aria-label="Motomototo ana sayfa">
-            <span className="logo-mark">M</span>
-            <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
-          </Link>
-          <nav aria-label="Ana menü">
-            <a className="active" href="#ilanlar">Araç bul</a>
-            <a href="#ilanlar">Vitrin ilanları</a>
-            <a href="#kurumsal">Kurumsal</a>
-            <a href="#guven">Nasıl çalışır?</a>
-          </nav>
-          <div className="nav-actions">
-            <button type="button" className="login">Giriş yap</button>
-            <a className="sell" href="#ilanver"><Plus size={17} aria-hidden /> Ücretsiz ilan ver</a>
-            <MobileMenu />
-          </div>
-        </div>
-      </header>
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
-      <main id="icerik">
-        <ExplorerProvider>
-          <section className="hero">
-            <div className="hero-bg" aria-hidden="true">
-              <Image
-                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=75"
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-              />
-            </div>
-            <div className="wrap hero-content">
-              <div className="eyebrow"><span /> YENİ NESİL ARAÇ İLAN PLATFORMU</div>
-              <h1>Doğru araç,<br /><em>doğru yerde.</em></h1>
-              <p>
-                Türkiye genelindeki araç ilanlarını tek platformda inceleyin, karşılaştırın
-                ve satıcılarla güvenle iletişime geçin.
-              </p>
-              <div className="hero-note"><ShieldCheck size={17} aria-hidden /> Şeffaf ilan. Kolay arama. Güvenli iletişim.</div>
-            </div>
-            <div className="wrap search-wrap">
-              <SearchPanel />
-            </div>
-          </section>
+async function getListings(): Promise<ListingCard[]> {
+  const { data, error } = await supabase
+    .from("listings")
+    .select("*")
+    .eq("status", "active")
+    .order("created_at", { ascending: false });
 
-          <section className="wrap trust-row" id="guven" aria-label="Neden Motomototo">
-            <div>
-              <span className="trust-icon"><ShieldCheck aria-hidden /></span>
-              <span><b>Şeffaf ilanlar</b><small>Fiyat, kilometre ve araç bilgileri net</small></span>
-            </div>
-            <div>
-              <span className="trust-icon"><Search aria-hidden /></span>
-              <span><b>Hızlı arama</b><small>Marka, model ve şehre göre filtreleyin</small></span>
-            </div>
-            <div>
-              <span className="trust-icon"><BadgeCheck aria-hidden /></span>
-              <span><b>Kurumsal vitrin</b><small>Galeriler için profesyonel mağaza sayfası</small></span>
-            </div>
-            <div>
-              <span className="trust-icon"><Heart aria-hidden /></span>
-              <span><b>Favori listesi</b><small>Beğendiğiniz ilanları kaydedin</small></span>
-            </div>
-          </section>
+  if (error) console.error("listings sorgusu başarısız:", error.message);
+  if (error || !data) return [];
 
-          <Listings />
-        </ExplorerProvider>
+  const ids = data.map((r: any) => r.id);
 
-        <section className="dealer" id="kurumsal">
-          <div className="wrap dealer-inner">
-            <div>
-              <div className="eyebrow">MOTOMOTOTO KURUMSAL</div>
-              <h2>Galeriniz için<br /><em>dijital vitrin.</em></h2>
-              <p>
-                Otomotiv profesyonelleri için markanızı öne çıkaran ve ilanlarınızın
-                görünürlüğünü artıran kurumsal çözümler sunuyoruz.
-              </p>
-              <a href="#ilanver" className="dealer-link">Kurumsal çözümleri inceleyin <ArrowRight size={16} aria-hidden /></a>
-            </div>
-            <div className="dealer-art">
-              <div className="dealer-stat"><strong>360°</strong><span>Markanıza özel mağaza sayfası</span></div>
-              <div className="dealer-car">
-                <Image
-                  src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80"
-                  alt="Kurumsal vitrin için premium otomobil"
-                  width={1100}
-                  height={800}
-                  sizes="(min-width: 900px) 550px, 100vw"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
+  const covers: Record<string, string> = {};
+  if (ids.length > 0) {
+    const { data: media, error: mErr } = await supabase
+      .from("listing_media")
+      .select("listing_id, storage_key, is_cover, sort_order")
+      .in("listing_id", ids)
+      .order("sort_order", { ascending: true });
+    if (mErr) console.error("listing_media sorgusu başarısız:", mErr.message);
+    (media || []).forEach((m: any) => {
+      const key = String(m.listing_id);
+      if (!covers[key] || m.is_cover) covers[key] = m.storage_key;
+    });
+  }
 
-      <footer id="yardim">
-        <div className="wrap footer-main">
-          <div className="footer-brand">
-            <Link className="logo light" href="/" aria-label="Motomototo ana sayfa">
-              <span className="logo-mark">M</span>
-              <span>MOTOMOTOTO<small>ARAÇ PAZARYERİ</small></span>
-            </Link>
-            <p>Türkiye’nin yeni nesil araç ilan platformu.</p>
-          </div>
-          <div>
-            <b>Keşfet</b>
-            <a href="#ilanlar">Otomobil ilanları</a>
-            <a href="#ilanlar">SUV &amp; 4x4</a>
-            <a href="#ilanlar">Ticari araçlar</a>
-          </div>
-          <div>
-            <b>Motomototo</b>
-            <a href="#kurumsal">Hakkımızda</a>
-            <a href="#guven">Güvenli alışveriş</a>
-            <a href="#yardim">İletişim</a>
-          </div>
-          <div>
-            <b>Satıcılar</b>
-            <a href="#ilanver">Ücretsiz ilan ver</a>
-            <a href="#kurumsal">Kurumsal üyelik</a>
-            <a href="#yardim">Yardım merkezi</a>
-          </div>
-        </div>
-        <div className="wrap footer-bottom">
-          <span>© 2026 Motomototo. Tüm hakları saklıdır.</span>
-          <span>Türkiye · TL / EUR</span>
-        </div>
-      </footer>
-
-      <div id="ilanver" className="floating-note">
-        <span><Plus size={16} aria-hidden /></span> İlan verme ve üyelik özellikleri çok yakında hizmetinizde.
-      </div>
-    </>
+  const orgIds = Array.from(
+    new Set(data.map((r: any) => r.organization_id).filter(Boolean))
   );
+  const orgs: Record<string, any> = {};
+  if (orgIds.length > 0) {
+    const { data: orgRows, error: oErr } = await supabase
+      .from("organizations")
+      .select("id, name, verification_status")
+      .in("id", orgIds);
+    if (oErr) console.error("organizations sorgusu başarısız:", oErr.message);
+    (orgRows || []).forEach((o: any) => (orgs[o.id] = o));
+  }
+
+  const mapped: (ListingCard & { _boost: number })[] = data.map((r: any) => {
+    const key = covers[String(r.id)];
+    const image = key
+      ? supabase.storage.from("listing-images").getPublicUrl(key).data
+          .publicUrl
+      : "/placeholder-car.svg";
+    const org = r.organization_id ? orgs[r.organization_id] : null;
+    return {
+      id: String(r.id),
+      category: r.category || "Otomobil",
+      brand: r.brand,
+      model: r.model,
+      year: Number(r.year) || 0,
+      km: Math.round(Number(r.mileage || 0)).toLocaleString("tr-TR"),
+      mileage: Math.round(Number(r.mileage || 0)),
+      unit: r.category === "Tarım traktörü" ? "saat" : "km",
+      fuel: r.fuel_type || "",
+      gear: r.transmission || "",
+      city: r.city || "",
+      price: String(Math.round(Number(r.price) || 0)),
+      currency: r.currency || "TRY",
+      image,
+      createdAt: r.created_at || "",
+      status: r.status || "active",
+      isFeatured:
+        Boolean(r.is_featured) &&
+        (!r.featured_until || new Date(r.featured_until) > new Date()),
+      isCorporateVerified: org?.verification_status === "approved",
+      orgName: org?.name || null,
+      sellerType: r.organization_id ? "Galeri" : "Bireysel",
+      _boost: Number(r.boost_score) || 0,
+    };
+  });
+
+  mapped.sort(
+    (a, b) =>
+      Number(b.isFeatured) - Number(a.isFeatured) || b._boost - a._boost
+  );
+
+  return mapped.map(({ _boost, ...rest }) => rest);
+}
+
+export default async function Page() {
+  const listings = await getListings();
+  /* Yalnızca gerçek yayın ilanları gösterilir; örnek/demo ilan yoktur. */
+  return <HomeClient initialListings={listings} />;
 }

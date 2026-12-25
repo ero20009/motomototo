@@ -1,36 +1,152 @@
 "use client";
 
-import { useEffect, useState, useRef, Suspense } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { Send, MessageSquare, ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronLeft,
+  MessageSquare,
+  Send,
+} from "lucide-react";
+import { currencySign, formatPrice } from "@/lib/listings";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
+type Conversation = {
+  id: string;
+  listing_id: string;
+  buyer_id: string;
+  seller_id: string;
+  last_message_at: string | null;
+  created_at?: string | null;
+};
+
+type ListingBrief = {
+  id: string;
+  brand: string;
+  model: string;
+  year: number;
+  price: number;
+  currency: string;
+};
+
+type Message = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string;
+  created_at: string;
+};
 
 function MessagesContent() {
   const searchParams = useSearchParams();
   const targetListingId = searchParams.get("listingId");
 
   const [userId, setUserId] = useState<string | null>(null);
-  const [conversations, setConversations] = useState<any[]>([]);
-  const [activeConv, setActiveConv] = useState<any | null>(null);
-  const [messages, setMessages] = useState<any[]>([]);
-  const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [listings, setListings] = useState<Record<string, ListingBrief>>({});
+  const [activeConv, setActiveConv] = useState<Conversation | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    initMessaging();
-  }, [targetListingId]);
+  const loadListingBriefs = useCallback(async (list: Conversation[]) => {
+    const ids = Array.from(new Set(list.map((c) => c.listing_id).filter(Boolean)));
+    if (ids.length === 0) return;
+    const { data } = await supabase
+      .from("listings")
+      .select("id, brand, model, year, price, currency")
+      .in("id", ids);
+    if (data) {
+      const map: Record<string, ListingBrief> = {};
+      (data as ListingBrief[]).forEach((l) => (map[l.id] = l));
+      setListings(map);
+    }
+  }, []);
 
-  // Seçili konuşma değiştiğinde mesajları yükle ve Realtime dinleyiciyi başlat
   useEffect(() => {
-    if (!activeConv) return;
-    fetchMessages(activeConv.id);
+    let cancelled = false;
+
+    async function init() {
+      setLoading(true);
+      setNotice(null);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (cancelled) return;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      setUserId(user.id);
+
+      /* İlan detayından "Mesaj gönder" ile gelindiyse sohbeti aç veya bul */
+      if (targetListingId) {
+        const { data: listing } = await supabase
+          .from("listings")
+          .select("id, user_id, organization_id")
+          .eq("id", targetListingId)
+          .maybeSingle();
+
+        if (listing && listing.user_id !== user.id) {
+          await supabase.from("conversations").upsert(
+            {
+              listing_id: listing.id,
+              buyer_id: user.id,
+              seller_id: listing.user_id,
+              organization_id: listing.organization_id || null,
+            },
+            { onConflict: "listing_id,buyer_id" }
+          );
+        }
+      }
+
+      const { data: convList, error: convErr } = await supabase
+        .from("conversations")
+        .select("*")
+        .order("last_message_at", { ascending: false, nullsFirst: false });
+      if (cancelled) return;
+
+      if (convErr) {
+        setNotice("Konuşmalar yüklenemedi. Lütfen tekrar deneyin.");
+        setLoading(false);
+        return;
+      }
+
+      const list = (convList as Conversation[]) || [];
+      setConversations(list);
+      await loadListingBriefs(list);
+
+      if (targetListingId) {
+        const found = list.find((c) => c.listing_id === targetListingId);
+        if (found) setActiveConv(found);
+        else setNotice("Bu ilan için sohbet başlatılamadı.");
+      } else if (list.length > 0) {
+        setActiveConv((prev) => prev ?? list[0]);
+      }
+      setLoading(false);
+    }
+
+    init();
+    return () => { cancelled = true; };
+  }, [targetListingId, loadListingBriefs]);
+
+  /* Seçili sohbetin mesajlarını yükle + yeni mesajları canlı dinle */
+  useEffect(() => {
+    if (!activeConv) {
+      setMessages([]);
+      return;
+    }
+    let cancelled = false;
+    async function fetchMessages() {
+      const { data } = await supabase
+        .from("messages")
+        .select("*")
+        .eq("conversation_id", activeConv!.id)
+        .order("created_at", { ascending: true });
+      if (!cancelled && data) setMessages(data as Message[]);
+    }
+    fetchMessages();
 
     const channel = supabase
       .channel(`chat-${activeConv.id}`)
@@ -43,211 +159,151 @@ function MessagesContent() {
           filter: `conversation_id=eq.${activeConv.id}`,
         },
         (payload) => {
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === payload.new.id)) return prev;
-            return [...prev, payload.new];
-          });
+          const incoming = payload.new as Message;
+          setMessages((prev) =>
+            prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+          );
         }
       )
       .subscribe();
 
     return () => {
+      cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, [activeConv?.id]);
+  }, [activeConv]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  async function initMessaging() {
-    setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-    setUserId(user.id);
-
-    // Eğer ilan detayından "Mesaj Gönder" diyerek gelindiyse konuşma odası aç/bul
-    if (targetListingId) {
-      const { data: listing } = await supabase
-        .from("listings")
-        .select("id, user_id, organization_id")
-        .eq("id", targetListingId)
-        .single();
-
-      if (listing && listing.user_id !== user.id) {
-        await supabase.from("conversations").upsert(
-          {
-            listing_id: listing.id,
-            buyer_id: user.id,
-            seller_id: listing.user_id,
-            organization_id: listing.organization_id || null,
-          },
-          { onConflict: "listing_id,buyer_id" }
-        );
-      }
-    }
-
-    // Kullanıcının tüm konuşmalarını getir
-    const { data: convList } = await supabase
-      .from("conversations")
-      .select(`
-        id, listing_id, buyer_id, seller_id, last_message_at,
-        listings ( brand, model, year, price, currency ),
-        buyer:profiles!conversations_buyer_id_fkey ( full_name ),
-        seller:profiles!conversations_seller_id_fkey ( full_name ),
-        organizations ( name )
-      `)
-      .order("last_message_at", { ascending: false });
-
-    if (convList) {
-      setConversations(convList);
-      if (targetListingId) {
-        const found = convList.find((c) => c.listing_id === targetListingId);
-        if (found) setActiveConv(found);
-      } else if (convList.length > 0 && !activeConv) {
-        setActiveConv(convList[0]);
-      }
-    }
-    setLoading(false);
-  }
-
-  async function fetchMessages(convId: string) {
-    const { data } = await supabase
-      .from("messages")
-      .select("*")
-      .eq("conversation_id", convId)
-      .order("created_at", { ascending: true });
-    if (data) setMessages(data);
-  }
-
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim() || !activeConv || !userId) return;
-
     const text = newMessage.trim();
+    if (!text || !activeConv || !userId || sending) return;
+    setSending(true);
     setNewMessage("");
 
-    const { error } = await supabase.from("messages").insert([
-      {
-        conversation_id: activeConv.id,
-        sender_id: userId,
-        content: text,
-      },
-    ]);
+    const { data: inserted, error } = await supabase
+      .from("messages")
+      .insert([{ conversation_id: activeConv.id, sender_id: userId, content: text }])
+      .select()
+      .single();
 
-    if (!error) {
+    if (error) {
+      setNotice("Mesaj gönderilemedi. Lütfen tekrar deneyin.");
+      setNewMessage(text);
+    } else if (inserted) {
+      setMessages((prev) =>
+        prev.some((m) => m.id === inserted.id) ? prev : [...prev, inserted as Message]
+      );
       await supabase
         .from("conversations")
         .update({ last_message_at: new Date().toISOString() })
         .eq("id", activeConv.id);
     }
+    setSending(false);
   };
 
   if (loading) {
-    return <div className="max-w-5xl mx-auto py-20 px-4 text-center text-slate-400">Mesaj kutusu yükleniyor...</div>;
+    return <div className="msj-state">Mesaj kutusu yükleniyor...</div>;
   }
 
   if (!userId) {
     return (
-      <div className="max-w-md mx-auto py-24 px-4 text-center">
-        <h2 className="text-2xl font-bold mb-2">Mesajlarınızı Görmek İçin Giriş Yapın</h2>
-        <p className="text-slate-400 text-sm mb-6">Alıcı ve satıcılarla güvenli yazışmak için oturum açmalısınız.</p>
-        <Link href="/" className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold">
-          Ana Sayfaya Dön
-        </Link>
+      <div className="msj-state">
+        <span className="msj-state-icon"><MessageSquare size={26} /></span>
+        <h1>Mesajlarınızı görmek için giriş yapın</h1>
+        <p>Alıcı ve satıcılarla güvenle yazışmak için oturum açın.</p>
+        <div className="msj-state-actions">
+          <a href="/giris" className="vd-btn primary">Giriş yap</a>
+          <a href="/" className="vd-btn secondary">Ana sayfa</a>
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="max-w-6xl mx-auto py-8 px-4">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2.5">
-          <MessageSquare className="text-blue-400" size={24} />
-          <h1 className="text-2xl font-extrabold text-white">Mesajlarım</h1>
-        </div>
-        <Link href="/" className="text-xs text-slate-400 hover:text-white flex items-center gap-1">
-          <ArrowLeft size={14} /> Ana Sayfa
-        </Link>
-      </div>
+  const activeListing = activeConv ? listings[activeConv.listing_id] : undefined;
 
-      <div className="grid grid-cols-1 md:grid-cols-3 bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden min-h-[540px]">
-        {/* SOL KOLON: KONUŞMA LİSTESİ */}
-        <div className="border-r border-slate-800 bg-slate-950/50 overflow-y-auto max-h-[600px]">
+  return (
+    <main className="msj-page">
+      <header className="msj-top">
+        <div className="msj-top-inner">
+          <a href="/" className="msj-home"><ChevronLeft size={16} /> Ana sayfa</a>
+          <div className="msj-title">
+            <MessageSquare size={19} /> Mesajlarım
+          </div>
+          <span className="msj-top-count">{conversations.length} konuşma</span>
+        </div>
+      </header>
+
+      {notice && <div className="msj-notice" role="status">{notice}</div>}
+
+      <div className="msj-shell">
+        <aside className="msj-list" aria-label="Konuşmalar">
           {conversations.length === 0 ? (
-            <p className="text-xs text-slate-400 text-center p-8">Henüz aktif bir mesajlaşmanız bulunmuyor.</p>
+            <p className="msj-list-empty">
+              Henüz bir konuşmanız yok. Bir ilan sayfasından "Mesaj gönder" ile başlayın.
+            </p>
           ) : (
             conversations.map((c) => {
+              const l = listings[c.listing_id];
               const isBuyer = c.buyer_id === userId;
-              const counterpartName = isBuyer
-                ? c.organizations?.name || c.seller?.full_name || "Satıcı"
-                : c.buyer?.full_name || "Alıcı";
-
               return (
                 <button
                   key={c.id}
+                  type="button"
+                  className={`msj-conv${activeConv?.id === c.id ? " active" : ""}`}
                   onClick={() => setActiveConv(c)}
-                  className={`w-full text-left p-4 border-b border-slate-800/70 transition ${
-                    activeConv?.id === c.id ? "bg-blue-950/40 border-l-4 border-l-blue-500" : "hover:bg-slate-900/60"
-                  }`}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <strong className="text-sm text-white truncate">{counterpartName}</strong>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                      {isBuyer ? "Alıcı" : "Satıcı"}
-                    </span>
-                  </div>
-                  <p className="text-xs text-blue-400 truncate">
-                    {c.listings?.year} {c.listings?.brand} {c.listings?.model}
-                  </p>
+                  <span className="msj-conv-role">{isBuyer ? "Alıcı" : "Satıcı"}</span>
+                  <strong>
+                    {l ? `${l.year} ${l.brand} ${l.model}` : "İlan"}
+                  </strong>
+                  <small>
+                    {isBuyer ? "Satıcı" : "Alıcı"} · {l ? formatPrice(l.price, l.currency) : "-"}
+                  </small>
                 </button>
               );
             })
           )}
-        </div>
+        </aside>
 
-        {/* SAĞ 2 KOLON: AKTİF SOHBET PENCERESİ */}
-        <div className="md:col-span-2 flex flex-col justify-between bg-slate-900/30">
+        <section className="msj-chat" aria-label="Sohbet">
           {activeConv ? (
             <>
-              {/* Sohbet Üst Bilgisi */}
-              <div className="p-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
-                <div>
-                  <Link href={`/ilan/${activeConv.listing_id}`} className="text-sm font-bold text-white hover:text-blue-400">
-                    {activeConv.listings?.year} {activeConv.listings?.brand} {activeConv.listings?.model} →
-                  </Link>
-                  <span className="block text-xs text-slate-400">
-                    {Number(activeConv.listings?.price || 0).toLocaleString("tr-TR")}{" "}
-                    {activeConv.listings?.currency === "EUR" ? "€" : "₺"}
-                  </span>
-                </div>
+              <div className="msj-chat-head">
+                {activeListing ? (
+                  <a href={`/ilan/${activeListing.id}`}>
+                    <strong>{activeListing.year} {activeListing.brand} {activeListing.model}</strong>
+                    <span>
+                      {Number(activeListing.price).toLocaleString("tr-TR")} {currencySign(activeListing.currency)}
+                    </span>
+                  </a>
+                ) : (
+                  <strong>İlan sohbeti</strong>
+                )}
+                <a href="/#ilanlar" className="msj-back-link">İlanlara dön</a>
               </div>
 
-              {/* Mesaj Akışı */}
-              <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[400px]">
+              <div className="msj-messages">
                 {messages.length === 0 ? (
-                  <p className="text-xs text-slate-500 text-center my-12">
+                  <p className="msj-messages-empty">
                     Satıcıya araç durumu, ekspertiz veya takas hakkında ilk mesajınızı gönderin.
                   </p>
                 ) : (
                   messages.map((m) => {
-                    const isMine = m.sender_id === userId;
+                    const mine = m.sender_id === userId;
                     return (
-                      <div key={m.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
-                        <div
-                          className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${
-                            isMine
-                              ? "bg-blue-600 text-white rounded-br-none"
-                              : "bg-slate-800 text-slate-100 rounded-bl-none"
-                          }`}
-                        >
+                      <div key={m.id} className={`msj-row${mine ? " mine" : ""}`}>
+                        <div className="msj-bubble">
                           <p>{m.content}</p>
-                          <span className="block text-[10px] opacity-60 mt-1 text-right">
-                            {new Date(m.created_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
-                          </span>
+                          <time>
+                            {new Date(m.created_at).toLocaleTimeString("tr-TR", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </time>
                         </div>
                       </div>
                     );
@@ -256,37 +312,35 @@ function MessagesContent() {
                 <div ref={bottomRef} />
               </div>
 
-              {/* Mesaj Yazma Kutusu */}
-              <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-800 bg-slate-950/70 flex gap-2">
+              <form className="msj-form" onSubmit={handleSend}>
                 <input
                   type="text"
                   placeholder="Mesajınızı yazın..."
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
+                  aria-label="Mesaj"
                 />
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold flex items-center gap-1.5"
-                >
+                <button type="submit" disabled={sending || !newMessage.trim()}>
                   <Send size={15} /> Gönder
                 </button>
               </form>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-500 text-sm p-8">
-              Yazışmayı görüntülemek için soldan bir konuşma seçin veya bir ilandan mesaj başlatın.
+            <div className="msj-chat-empty">
+              <MessageSquare size={28} />
+              <p>Yazışmayı görüntülemek için soldan bir konuşma seçin veya bir ilandan mesaj başlatın.</p>
+              <a href="/#ilanlar" className="vd-btn secondary"><ArrowLeft size={15} /> İlanlara göz at</a>
             </div>
           )}
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 
 export default function MessagesPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-slate-400">Yükleniyor...</div>}>
+    <Suspense fallback={<div className="msj-state">Yükleniyor...</div>}>
       <MessagesContent />
     </Suspense>
   );

@@ -1,16 +1,11 @@
 "use client";
 import React, { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 import {
   X, Mail, Lock, User, Phone, ShieldCheck, KeyRound,
   MapPin, CalendarDays, Gauge, Fuel, Trash2, LogOut, ExternalLink
 } from "lucide-react";
 import Link from "next/link";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
 
 /* ============================================================================
    1. GİRİŞ YAP / KAYIT OL / 6 HANELİ KOD DOĞRULAMA MODALI (AuthModal)

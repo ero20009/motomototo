@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 import sharp from "sharp";
 
 const WIDTH = 1200;
@@ -20,11 +20,6 @@ export async function GET(
 ) {
   const origin = new URL(req.url).origin;
   const { id } = await params;
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-  );
-
   let source: Buffer | null = null;
   try {
     const { data } = await supabase

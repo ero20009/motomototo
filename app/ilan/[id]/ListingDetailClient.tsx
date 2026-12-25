@@ -1,7 +1,44 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
+import {
+  BadgeCheck,
+  Building2,
+  Calendar,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Cog,
+  ExternalLink,
+  Flag,
+  Fuel,
+  Gauge,
+  Heart,
+  MapPin,
+  Maximize2,
+  MessageSquare,
+  Phone,
+  ShieldCheck,
+  User,
+  X,
+} from "lucide-react";
+import { useFavorites } from "@/lib/favorites";
+import VehicleDiagram from "@/app/VehicleDiagram";
+import DetailAnimations from "./DetailAnimations";
+import { lockScroll } from "@/lib/scroll";
+import VehiclePartLists from "@/app/VehiclePartLists";
+import { recordListingView } from "@/lib/savedSearches";
+import {
+  buildVehicleSummary,
+  formatDate,
+  formatPrice,
+  parseCity,
+  type SimilarListing,
+} from "@/lib/listings";
+import type { PartState, VehicleConditionData } from "@/lib/vehicleCondition";
+import { FEATURE_GROUPS, type ListingDetailsData } from "@/lib/listingDetails";
 
 export interface FullListingDetail {
   id: string;
@@ -16,14 +53,8 @@ export interface FullListingDetail {
   currency: string;
   city: string;
   created_at: string;
-  profiles: { full_name: string; is_identity_verified: boolean } | null;
-  organizations: {
-    name: string;
-    slug: string;
-    city: string;
-    trade_license_no: string | null;
-    verification_status: string;
-  } | null;
+  organization_id?: string | null;
+  status?: string;
   listing_media: {
     id: string;
     storage_key: string;
@@ -32,39 +63,152 @@ export interface FullListingDetail {
   }[];
 }
 
+export type SellerInfo = {
+  type: "Bireysel" | "Galeri";
+  name: string;
+  verified: boolean;
+};
+
 type Props = {
   listing: FullListingDetail;
   media: { id: string; url: string }[];
+  seller: SellerInfo;
+  similar: SimilarListing[];
+  condition?: VehicleConditionData | null;
+  details?: ListingDetailsData | null;
 };
 
-const box = {
-  background: "#fff",
-  border: "1px solid var(--line)",
-  borderRadius: 12,
-  padding: 24,
-} as const;
+const REPORT_REASONS = [
+  "İlanda belirtilen ürün/hizmet satılmış ya da kiralanmış",
+  "İlan kategorisi hatalı",
+  "İlan bilgileri hatalı veya yanlış",
+  "İlan birden fazla kere yayımlanmış",
+  "Diğer",
+];
 
-const cell = {
-  padding: 12,
-  background: "var(--bg)",
-  border: "1px solid var(--line)",
-  borderRadius: 10,
-} as const;
+export default function ListingDetailClient({ listing, media, seller, similar, condition, details }: Props) {
+  const { favs, toggle } = useFavorites();
+  const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
 
-export default function ListingDetailClient({ listing, media }: Props) {
   const [active, setActive] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
+
   const [showPhone, setShowPhone] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
 
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetail, setReportDetail] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportSent, setReportSent] = useState(false);
+
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
-  const verified = listing.organizations?.verification_status === "approved";
   const title = `${listing.year} ${listing.brand} ${listing.model}`;
+  const loc = parseCity(listing.city);
+  const saved = favs.includes(listing.id);
+  const statusText = (listing.status || "active") === "active" ? "Yayında" : listing.status || "Yayında";
 
-  // Telefon yalnızca düğmeye basılınca ve yalnızca giriş yapmış kullanıcıya gelir.
+  const next = useCallback(
+    () => setActive((i) => (i + 1) % images.length),
+    [images.length]
+  );
+  const prev = useCallback(
+    () => setActive((i) => (i - 1 + images.length) % images.length),
+    [images.length]
+  );
+
+  /* Görüntülenme kaydı: önce bu tarayıcıda, sonra veritabanı tablosu varsa orada */
+  useEffect(() => {
+    recordListingView(listing.id);
+    (async () => {
+      try {
+        const { data: sess } = await supabase.auth.getSession();
+        await supabase.from("listing_views").insert([
+          { listing_id: listing.id, viewer_id: sess.session?.user.id ?? null },
+        ]);
+      } catch {
+        /* tablo yoksa sessizce geç */
+      }
+    })();
+  }, [listing.id]);
+
+  /* Şikayet penceresi: Escape ile kapatma, arka plan kaydırma kilidi */
+  useEffect(() => {
+    if (!reportOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setReportOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    lockScroll(true);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      lockScroll(false);
+    };
+  }, [reportOpen]);
+
+  const openReport = () => {
+    setReportReason("");
+    setReportDetail("");
+    setReportError(null);
+    setReportSent(false);
+    setReportBusy(false);
+    setReportOpen(true);
+  };
+
+  const submitReport = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!reportReason) {
+      setReportError("Lütfen şikayet nedeninizi belirtiniz.");
+      return;
+    }
+    if (reportReason === "Diğer" && !reportDetail.trim()) {
+      setReportError("Lütfen şikayet nedeninizi kısaca yazın.");
+      return;
+    }
+    setReportBusy(true);
+    setReportError(null);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const { error } = await supabase.from("listing_reports").insert([
+        {
+          listing_id: listing.id,
+          reporter_id: sess.session?.user.id ?? null,
+          reason: reportReason,
+          details: reportDetail.trim() || null,
+        },
+      ]);
+      if (error) {
+        setReportError("Şikayet şu an kaydedilemedi. Lütfen daha sonra tekrar deneyin.");
+      } else {
+        setReportSent(true);
+      }
+    } catch {
+      setReportError("Şikayet şu an kaydedilemedi. Lütfen daha sonra tekrar deneyin.");
+    }
+    setReportBusy(false);
+  };
+
+  /* Işık kutusu: klavye ile gezinme, Escape ile kapatma, arka plan kaydırma kilidi */
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    };
+    document.addEventListener("keydown", onKey);
+    lockScroll(true);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      lockScroll(false);
+    };
+  }, [lightbox, next, prev]);
+
   const togglePhone = async () => {
     if (showPhone) {
       setShowPhone(false);
@@ -72,255 +216,509 @@ export default function ListingDetailClient({ listing, media }: Props) {
     }
     setShowPhone(true);
     if (phoneLoaded) return;
-
     setPhoneLoading(true);
     setNeedLogin(false);
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-    );
     const { data: sess } = await supabase.auth.getSession();
     if (!sess.session) {
       setNeedLogin(true);
       setPhoneLoading(false);
       return;
     }
-    const { data } = await supabase.rpc("get_listing_phone", {
-      p_listing_id: listing.id,
-    });
+    const { data } = await supabase.rpc("get_listing_phone", { p_listing_id: listing.id });
     setPhone((data as string | null) ?? null);
     setPhoneLoaded(true);
     setPhoneLoading(false);
   };
 
-  const specs: [string, string][] = [
-    ["Marka", listing.brand],
-    ["Model", listing.model],
-    ["Model yılı", String(listing.year)],
-    [
-      isHours ? "Çalışma saati" : "Kilometre",
-      `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}`,
-    ],
-    ["Yakıt", listing.fuel_type],
-    ["Vites", listing.transmission],
+  const d: ListingDetailsData = details || {};
+  const volumeText = d.engineVolume
+    ? /^\d+$/.test(d.engineVolume)
+      ? `${Number(d.engineVolume).toLocaleString("tr-TR")} cm³`
+      : d.engineVolume
+    : "-";
+  const attributes: { label: string; value: string }[] = [
+    { label: "Yer", value: loc.district ? `${loc.province}, ${loc.district}` : loc.province || "Türkiye" },
+    { label: "İlan No", value: listing.id },
+    { label: "İlan Tarihi", value: formatDate(listing.created_at) },
+    { label: "Marka", value: listing.brand },
+    { label: "Seri", value: d.series || "-" },
+    { label: "Model", value: listing.model },
+    { label: "Yıl", value: String(listing.year) },
+    { label: "Yakıt / Motor Tipi", value: listing.fuel_type || "-" },
+    { label: "Vites", value: listing.transmission || "-" },
+    { label: "Araç Durumu", value: d.vehicleCondition || "İkinci El" },
+    { label: "KM", value: `${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}` },
+    { label: "Kasa Tipi", value: d.bodyType || "-" },
+    { label: "Motor Gücü", value: d.enginePower ? `${d.enginePower} HP` : "-" },
+    { label: "Motor Hacmi", value: volumeText },
+    { label: "Çekiş", value: d.drive || "-" },
+    { label: "Renk", value: d.color || "-" },
+    { label: "Servis Garantisi", value: d.serviceWarranty || "-" },
+    { label: "Ağır Hasar", value: d.heavyDamage || "-" },
+    { label: "Plaka / Uyruk", value: d.plate || "Türkiye (TR) Plakalı" },
+    { label: "Kimden", value: d.seller || (seller.type === "Galeri" ? "Galeriden" : "Sahibinden") },
+    { label: "Takas", value: d.barter || "-" },
   ];
 
+  const selectedFeatures = new Set(details?.features || []);
+  const featureGroups = FEATURE_GROUPS.map((g) => ({
+    title: g.title,
+    items: g.items.filter((item) => selectedFeatures.has(item)),
+  })).filter((g) => g.items.length > 0);
+
+  const partEntries = Object.entries(condition?.parts || {}) as [string, PartState][];
+  const expertise = condition?.expertise || null;
+
+  const summary = buildVehicleSummary({
+    year: listing.year,
+    brand: listing.brand,
+    model: listing.model,
+    km: Number(listing.mileage).toLocaleString("tr-TR"),
+    unit,
+    fuel: listing.fuel_type,
+    gear: listing.transmission,
+    city: listing.city,
+    category: listing.category,
+  });
+
+  const mapQuery = encodeURIComponent(
+    [loc.province, loc.district, "Türkiye"].filter(Boolean).join(", ")
+  );
+
   return (
-    <main className="wrap" style={{ padding: "28px 0 64px", color: "var(--ink)" }}>
-      <nav
-        aria-label="Konum"
-        style={{ fontSize: 13, color: "var(--muted)", marginBottom: 18 }}
-      >
-        <a href="/" style={{ color: "var(--blue)", fontWeight: 600 }}>
-          Ana sayfa
-        </a>{" "}
-        / {listing.category} / {listing.brand} / {listing.model}
-      </nav>
-
-      <div
-        style={{
-          display: "grid",
-          gap: 24,
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-          alignItems: "start",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div
-            style={{
-              position: "relative",
-              aspectRatio: "16 / 10",
-              background: "#edf1f5",
-              borderRadius: 12,
-              overflow: "hidden",
-              border: "1px solid var(--line)",
-            }}
-          >
-            {media[active] ? (
-              <img
-                src={media[active].url}
-                alt={title}
-                fetchPriority="high"
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            ) : (
-              <img
-                src="/placeholder-car.svg"
-                alt={title}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            )}
-            {media.length > 1 && (
-              <span
-                style={{
-                  position: "absolute",
-                  right: 12,
-                  bottom: 12,
-                  background: "rgba(20,44,75,0.85)",
-                  color: "#fff",
-                  padding: "4px 10px",
-                  borderRadius: 8,
-                  fontSize: 12,
-                }}
-              >
-                {active + 1} / {media.length}
-              </span>
-            )}
+    <>
+      <main className="vd-page">
+        <div className="vd-top">
+          <div className="wrap vd-top-inner">
+            <nav aria-label="Konum" className="vd-crumb">
+              <a href="/">Ana sayfa</a>
+              <span>/</span>
+              <a href="/#ilanlar">{listing.category}</a>
+              <span>/</span>
+              <span>{listing.brand} {listing.model}</span>
+            </nav>
+            <a href="/#ilanlar" className="vd-back">
+              <ChevronLeft size={15} /> Tüm ilanlar
+            </a>
           </div>
+        </div>
 
-          {media.length > 1 && (
-            <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 6 }}>
-              {media.map((m, i) => (
+        <div className="wrap vd-layout">
+          {/* ── Sol: galeri + bilgiler ── */}
+          <div className="vd-left">
+            <section className="vd-gallery" aria-label="Fotoğraf galerisi">
+              <div className="vd-main-photo">
                 <button
-                  key={m.id}
                   type="button"
-                  aria-label={`Fotoğraf ${i + 1}`}
-                  onClick={() => setActive(i)}
-                  style={{
-                    width: 96,
-                    height: 64,
-                    flexShrink: 0,
-                    padding: 0,
-                    borderRadius: 8,
-                    overflow: "hidden",
-                    cursor: "pointer",
-                    background: "#fff",
-                    border: i === active ? "2px solid var(--red)" : "2px solid var(--line)",
-                    opacity: i === active ? 1 : 0.7,
-                  }}
+                  className="vd-photo-btn"
+                  onClick={() => setLightbox(true)}
+                  aria-label="Fotoğrafı büyüt"
                 >
                   <img
-                    src={m.url}
-                    alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`}
-                    loading="lazy"
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    src={images[active].url}
+                    alt={`${title} fotoğraf ${active + 1}`}
+                    fetchPriority="high"
                   />
                 </button>
-              ))}
-            </div>
-          )}
 
-          <section style={box}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 14px", color: "var(--navy)" }}>
-              Araç bilgileri
-            </h2>
-            <div
-              style={{
-                display: "grid",
-                gap: 12,
-                gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-              }}
-            >
-              {specs.map(([label, value]) => (
-                <div key={label} style={cell}>
-                  <span style={{ display: "block", fontSize: 12, color: "var(--muted)" }}>
-                    {label}
-                  </span>
-                  <strong style={{ color: "var(--navy)" }}>{value}</strong>
+                {images.length > 1 && (
+                  <>
+                    <button type="button" className="vd-nav prev" onClick={prev} aria-label="Önceki fotoğraf">
+                      <ChevronLeft size={22} />
+                    </button>
+                    <button type="button" className="vd-nav next" onClick={next} aria-label="Sonraki fotoğraf">
+                      <ChevronRight size={22} />
+                    </button>
+                    <span className="vd-counter">{active + 1} / {images.length}</span>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  className="vd-expand"
+                  onClick={() => setLightbox(true)}
+                  aria-label="Tam ekran"
+                >
+                  <Maximize2 size={16} />
+                </button>
+
+                <span className="vd-photo-status"><i /> {statusText}</span>
+              </div>
+
+              {images.length > 1 && (
+                <div className="vd-thumbs">
+                  {images.map((m, i) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`vd-thumb${i === active ? " active" : ""}`}
+                      aria-label={`Fotoğraf ${i + 1}`}
+                      aria-current={i === active}
+                      onClick={() => setActive(i)}
+                    >
+                      <img src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} loading="lazy" />
+                    </button>
+                  ))}
                 </div>
+              )}
+            </section>
+
+            <section className="vd-box">
+              <h2>Araç Bilgileri</h2>
+              <div className="vd-attrs">
+                {attributes.map((a) => (
+                  <div key={a.label} className="vd-attr">
+                    <span>{a.label}</span>
+                    <strong>{a.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {featureGroups.length > 0 && (
+              <section className="vd-box">
+                <h2>İlan Özellikleri</h2>
+                <div className="vd-feats">
+                  {featureGroups.map((g) => (
+                    <div key={g.title} className="vd-feat-group">
+                      <h3>{g.title}</h3>
+                      <div className="vd-feat-list">
+                        {g.items.map((item) => (
+                          <span key={item} className="vd-feat">
+                            <Check size={13} /> {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(partEntries.length > 0 || expertise) && (
+              <section className="vd-box">
+                <h2>Araç durumu</h2>
+
+                {partEntries.length > 0 && (
+                  <>
+                    <div className="vd-cond-sub">Boyalı veya değişen parçalar</div>
+                    <VehicleDiagram parts={Object.fromEntries(partEntries)} legend />
+                    <VehiclePartLists parts={Object.fromEntries(partEntries)} />
+                  </>
+                )}
+
+                {expertise && (
+                  <div className={`vd-cond-exp${expertise.status === "var" ? " ok" : ""}`}>
+                    <span className="vd-cond-exp-icon"><ShieldCheck size={18} /></span>
+                    <div>
+                      <strong>
+                        {expertise.status === "var" ? "Ekspertiz raporu var" : "Ekspertiz raporu yok"}
+                      </strong>
+                      {(expertise.date || expertise.note) && (
+                        <span>
+                          {[expertise.date ? formatDate(expertise.date) : "", expertise.note || ""]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <section className="vd-box">
+              <h2>Araç açıklaması</h2>
+              <p className="vd-desc">{summary}</p>
+              <p className="vd-desc-note">
+                Satıcı bu ilan için ayrıca açıklama eklemedi. Araç hakkında daha fazla bilgi için
+                satıcıyla iletişime geçin.
+              </p>
+            </section>
+
+            <section className="vd-box vd-loc">
+              <h2>Konum bilgisi</h2>
+              <div className="vd-loc-row">
+                <span className="vd-loc-icon"><MapPin size={18} /></span>
+                <div>
+                  <strong>{loc.district ? `${loc.province}, ${loc.district}` : listing.city || "Türkiye"}</strong>
+                  <span>İlan sahibinin belirttiği konum</span>
+                </div>
+                <a
+                  className="vd-map-link"
+                  href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Haritada gör <ExternalLink size={13} />
+                </a>
+              </div>
+            </section>
+          </div>
+
+          {/* ── Sağ: fiyat, satıcı, iletişim ── */}
+          <aside className="vd-side">
+            <div className="vd-side-card">
+              <div className="vd-chips">
+                <span>{listing.category}</span>
+                <span><MapPin size={12} /> {listing.city || "Türkiye"}</span>
+              </div>
+
+              <h1>{title}</h1>
+              <div className="vd-price">{formatPrice(listing.price, listing.currency)}</div>
+
+              <div className="vd-quick">
+                <span><Calendar size={14} /> {listing.year}</span>
+                <span><Gauge size={14} /> {Number(listing.mileage).toLocaleString("tr-TR")} {unit}</span>
+                <span><Fuel size={14} /> {listing.fuel_type || "-"}</span>
+                <span><Cog size={14} /> {listing.transmission || "-"}</span>
+              </div>
+
+              <div className="vd-side-actions">
+                <button
+                  type="button"
+                  className={saved ? "vd-fav saved" : "vd-fav"}
+                  aria-pressed={saved}
+                  onClick={() => toggle(listing.id)}
+                >
+                  <Heart size={17} fill={saved ? "currentColor" : "none"} />
+                  {saved ? "Favorilerde" : "Favorilere ekle"}
+                </button>
+                <span className="vd-date"><Clock size={13} /> {formatDate(listing.created_at)}</span>
+              </div>
+
+              <div className="vd-seller">
+                <span className="vd-seller-avatar">
+                  {seller.type === "Galeri" ? <Building2 size={20} /> : <User size={20} />}
+                </span>
+                <div>
+                  <small>Satıcı bilgileri · {seller.type}</small>
+                  <strong>{seller.name}</strong>
+                  {seller.verified ? (
+                    <span className="vd-verified"><BadgeCheck size={13} /> Onaylı galeri</span>
+                  ) : (
+                    <span className="vd-seller-note">
+                      {seller.type === "Galeri" ? "Kurumsal satıcı" : "Bireysel satıcı"}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <button type="button" className="vd-btn primary" onClick={togglePhone}>
+                <Phone size={17} />
+                {showPhone
+                  ? phoneLoading
+                    ? "Yükleniyor..."
+                    : needLogin
+                    ? "Telefonu görmek için giriş yapın"
+                    : phone || "Telefon bilgisi belirtilmemiş"
+                  : "Satıcı telefonunu göster"}
+              </button>
+              {showPhone && needLogin && (
+                <a href="/giris" className="vd-login-link">Giriş yap →</a>
+              )}
+
+              <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
+                <MessageSquare size={17} /> Mesaj gönder
+              </a>
+
+              <a href="/guvenli-alisveris" className="vd-safe">
+                <ShieldCheck size={14} /> Güvenli alım satım ipuçları
+              </a>
+
+              <button type="button" className="vd-report-btn" onClick={openReport}>
+                <Flag size={14} /> İlan ile İlgili Şikayetim Var
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        {/* ── Benzer ilanlar ── */}
+        {similar.length > 0 && (
+          <section className="wrap vd-similar">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow dark"><span />BENZER İLANLAR</div>
+                <h2>Bunlar da <em>ilginizi çekebilir</em></h2>
+              </div>
+            </div>
+            <div className="vd-sim-grid">
+              {similar.map((s) => (
+                <a key={s.id} className="vd-sim-card" href={`/ilan/${s.id}`}>
+                  <div className="vd-sim-media">
+                    <img src={s.image} alt={`${s.year} ${s.brand} ${s.model}`} loading="lazy" />
+                  </div>
+                  <div className="vd-sim-body">
+                    <h3>{s.brand} {s.model}</h3>
+                    <div className="vd-sim-meta">
+                      <span>{s.year}</span>
+                      <span>{s.km} {s.unit}</span>
+                      <span>{s.city || "Türkiye"}</span>
+                    </div>
+                    <b>{formatPrice(s.price, s.currency)}</b>
+                  </div>
+                </a>
               ))}
             </div>
           </section>
-        </div>
+        )}
+      </main>
 
-        <aside style={box}>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            {listing.category} · {listing.city}
+      <DetailAnimations />
+
+      <footer style={{ background: "#0e2138", color: "#cdd7e3" }}>
+        <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "22px 0", fontSize: 13 }}>
+          <span>© 2026 Motomototo</span>
+          <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+            <a href="/guvenli-alisveris" style={{ color: "#cdd7e3" }}>Güvenli alım satım</a>
+            <a href="/kvkk" style={{ color: "#cdd7e3" }}>KVKK ve Gizlilik</a>
+            <a href="mailto:destek@motomototo.com.tr" style={{ color: "#cdd7e3" }}>İletişim</a>
           </span>
-          <h1
-            style={{
-              fontSize: 26,
-              fontWeight: 800,
-              margin: "4px 0 16px",
-              color: "var(--navy)",
-              letterSpacing: "-0.5px",
-            }}
-          >
-            {title}
-          </h1>
-          <div
-            style={{
-              fontSize: 30,
-              fontWeight: 800,
-              color: "var(--red)",
-              paddingBottom: 18,
-              borderBottom: "1px solid var(--line)",
-            }}
-          >
-            {Number(listing.price).toLocaleString("tr-TR")}{" "}
-            {listing.currency === "EUR" ? "€" : "₺"}
-          </div>
+        </div>
+      </footer>
 
-          <div style={{ ...cell, margin: "18px 0 14px" }}>
-            {listing.organizations ? (
-              <>
-                <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                  Kurumsal satıcı{" "}
-                  {verified && (
-                    <b style={{ color: "#15803d" }}>· ✓ Onaylı galeri</b>
-                  )}
-                </span>
-                <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>
-                  {listing.organizations.name}
-                </strong>
-                {listing.organizations.trade_license_no && (
-                  <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                    Yetki belge no: {listing.organizations.trade_license_no}
-                  </span>
-                )}
-              </>
+      {/* ── Şikayet penceresi ── */}
+      {reportOpen && (
+        <div
+          className="vd-report-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vd-report-title"
+          onClick={() => setReportOpen(false)}
+        >
+          <div className="vd-report" role="document" data-lenis-prevent onClick={(e) => e.stopPropagation()}>
+            <div className="vd-report-head">
+              <div>
+                <h2 id="vd-report-title">İlan ile İlgili Şikayetim Var</h2>
+                <p>Lütfen şikayet nedeninizi belirtiniz.</p>
+              </div>
+              <button
+                type="button"
+                className="vd-report-close"
+                onClick={() => setReportOpen(false)}
+                aria-label="Kapat"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {reportSent ? (
+              <div className="vd-report-done">
+                <p>Şikayetiniz bize ulaştı. İlanı inceleyip gerekli işlemi yapacağız.</p>
+                <button type="button" className="vd-btn primary" onClick={() => setReportOpen(false)}>
+                  Kapat
+                </button>
+              </div>
             ) : (
-              <>
-                <span style={{ fontSize: 12, color: "var(--muted)" }}>Bireysel satıcı</span>
-                <strong style={{ display: "block", fontSize: 16, color: "var(--navy)" }}>
-                  {listing.profiles?.full_name || "Üye"}
-                </strong>
-                {listing.profiles?.is_identity_verified && (
-                  <span style={{ fontSize: 12, color: "#15803d" }}>✓ Kimlik doğrulanmış</span>
+              <form className="vd-report-form" onSubmit={submitReport}>
+                <div className="vd-report-opts" role="radiogroup" aria-label="Şikayet nedeni">
+                  {REPORT_REASONS.map((r) => (
+                    <label
+                      key={r}
+                      className={reportReason === r ? "vd-report-opt active" : "vd-report-opt"}
+                    >
+                      <input
+                        type="radio"
+                        name="report-reason"
+                        value={r}
+                        checked={reportReason === r}
+                        onChange={() => {
+                          setReportReason(r);
+                          setReportError(null);
+                        }}
+                      />
+                      <span>{r}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {reportReason === "Diğer" && (
+                  <textarea
+                    className="vd-report-text"
+                    value={reportDetail}
+                    onChange={(e) => setReportDetail(e.target.value)}
+                    placeholder="Şikayet nedeninizi kısaca yazın"
+                    rows={3}
+                    maxLength={1000}
+                  />
                 )}
-              </>
+
+                {reportError && (
+                  <div className="vd-report-err" role="alert">
+                    {reportError}
+                  </div>
+                )}
+
+                <div className="vd-report-actions">
+                  <button
+                    type="button"
+                    className="vd-btn secondary"
+                    onClick={() => setReportOpen(false)}
+                  >
+                    Vazgeç
+                  </button>
+                  <button type="submit" className="vd-btn primary" disabled={reportBusy}>
+                    {reportBusy ? "Gönderiliyor..." : "Şikayeti gönder"}
+                  </button>
+                </div>
+              </form>
             )}
           </div>
+        </div>
+      )}
 
+      {/* ── Tam ekran fotoğraf görüntüleyici ── */}
+      {lightbox && (
+        <div
+          className="vd-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} fotoğraf görüntüleyici`}
+          data-lenis-prevent
+          onClick={() => setLightbox(false)}
+        >
           <button
             type="button"
-            onClick={togglePhone}
-            style={{
-              width: "100%",
-              padding: "14px 16px",
-              borderRadius: 8,
-              background: "var(--red)",
-              color: "#fff",
-              fontWeight: 700,
-              border: "none",
-              cursor: "pointer",
-            }}
+            className="vd-lb-close"
+            onClick={() => setLightbox(false)}
+            aria-label="Kapat"
           >
-            {showPhone
-              ? phoneLoading
-                ? "Yükleniyor..."
-                : needLogin
-                ? "Telefonu görmek için giriş yapın"
-                : phone || "Telefon bilgisi belirtilmemiş"
-              : "Satıcı telefonunu göster"}
+            <X size={24} />
           </button>
-          {showPhone && needLogin && (
-            <a
-              href="/giris"
-              style={{
-                display: "block",
-                textAlign: "center",
-                marginTop: 10,
-                fontSize: 13,
-                color: "var(--blue)",
-                fontWeight: 700,
-              }}
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              className="vd-lb-nav prev"
+              onClick={(e) => { e.stopPropagation(); prev(); }}
+              aria-label="Önceki fotoğraf"
             >
-              Giriş yap →
-            </a>
+              <ChevronLeft size={30} />
+            </button>
           )}
-        </aside>
-      </div>
-    </main>
+
+          <img
+            key={images[active].url}
+            className="vd-lb-img"
+            src={images[active].url}
+            alt={`${title} fotoğraf ${active + 1}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              className="vd-lb-nav next"
+              onClick={(e) => { e.stopPropagation(); next(); }}
+              aria-label="Sonraki fotoğraf"
+            >
+              <ChevronRight size={30} />
+            </button>
+          )}
+
+          <span className="vd-lb-counter">{active + 1} / {images.length}</span>
+        </div>
+      )}
+    </>
   );
 }
