@@ -1176,10 +1176,10 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   border: 1px solid #dbe3ec;
   background: #fff;
   color: #455468;
-  border-radius: 999px;
-  padding: 5px 10px;
+  border-radius: 6px;
+  padding: 4px 9px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   transition: background .15s, border-color .15s, color .15s;
 }
@@ -1195,14 +1195,14 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 .vsearch-chip.soon:not(.active):hover { border-color: #dbe3ec; background: #f7f9fb; }
 .vsearch-soon {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #fdecef;
-  color: #b4182e;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: transparent;
+  color: #9aa6b5;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .3px;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: .2px;
+  text-transform: none;
   line-height: 1.5;
 }
 
