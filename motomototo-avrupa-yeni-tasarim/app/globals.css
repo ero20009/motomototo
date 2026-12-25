@@ -1168,13 +1168,14 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   flex-wrap: nowrap;
   gap: 7px;
   overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
   min-width: 0;
   flex: 1 1 auto;
 }
 
-.vsearch-cats::-webkit-scrollbar { display: none; }
+.vsearch-cats::-webkit-scrollbar { height: 6px; }
+.vsearch-cats::-webkit-scrollbar-thumb { background: #c9d3de; border-radius: 999px; }
 
 .vsearch-chip {
   border: 1px solid #dbe3ec;
@@ -1603,7 +1604,8 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 
 @media (max-width: 640px) {
   .vsearch-panel { padding: 14px 14px 12px; border-radius: 14px; }
-  .vsearch-top { padding-bottom: 12px; }
+  .vsearch-top { padding-bottom: 12px; flex-wrap: wrap; }
+  .vsearch-cats { flex-wrap: wrap; overflow-x: visible; }
   .vsearch-main { gap: 8px; padding-top: 12px; }
   .vsearch-main .vsearch-range { grid-column: span 2; }
   .vsearch-field { min-height: 58px; padding: 7px 10px; }
