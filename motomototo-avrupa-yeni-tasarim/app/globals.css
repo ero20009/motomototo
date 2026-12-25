@@ -1158,16 +1158,23 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 
 .vsearch-cats {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  min-width: 0;
+  flex: 1 1 auto;
 }
+
+.vsearch-cats::-webkit-scrollbar { display: none; }
 
 .vsearch-chip {
   border: 1px solid #dbe3ec;
@@ -1206,6 +1213,7 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  flex-shrink: 0;
   border: 1px solid #d7e2ee;
   background: #FFF3ED;
   color: var(--blue);
