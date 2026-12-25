@@ -97,8 +97,9 @@ function HeroVitrin({ listings }: { listings: ListingCard[] }) {
         </div>
         <div className="hv-empty">
           <span className="hv-empty-icon"><Car size={30} /></span>
-          <b>Henüz yayında ilan bulunmuyor.</b>
-          <p>İlk ilanı siz oluşturabilirsiniz.</p>
+          <b>İlk ilanı siz verin</b>
+          <p>Vitrin henüz boş. İlk aracınızı ücretsiz ekleyin.</p>
+          <a className="hv-empty-cta" href="/ilan-ver">İlan ver</a>
         </div>
       </div>
     );
@@ -505,17 +506,25 @@ export default function HomeClient({
           <div className="vsearch-panel">
             <div className="vsearch-top">
               <div className="vsearch-cats" role="group" aria-label="Araç türü">
-                {["Tümü", ...CATEGORY_OPTIONS].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className={`vsearch-chip${category === c ? " active" : ""}`}
-                    aria-pressed={category === c}
-                    onClick={() => setCategory(c)}
-                  >
-                    {c}
-                  </button>
-                ))}
+                {["Tümü", ...CATEGORY_OPTIONS].map((c) => {
+                  const soon =
+                    c !== "Tümü" && !liveListings.some((i) => i.category === c);
+                  const isActive = category === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      className={`vsearch-chip${isActive ? " active" : ""}${soon ? " soon" : ""}`}
+                      aria-pressed={isActive}
+                      disabled={soon && !isActive}
+                      title={soon ? `${c}: yakında` : undefined}
+                      onClick={() => setCategory(c)}
+                    >
+                      {c}
+                      {soon && <span className="vsearch-soon">Yakında</span>}
+                    </button>
+                  );
+                })}
               </div>
               <button
                 type="button"
@@ -770,33 +779,43 @@ export default function HomeClient({
           </div>
 
           {list.length === 0 ? (
-            <div className="vit-empty">
-              <div className="vit-empty-icon"><Car size={34} /></div>
-              <b>
-                {liveListings.length === 0
-                  ? "Henüz yayında ilan bulunmuyor."
-                  : onlyFavs && favs.length === 0
-                  ? "Henüz favori ilanınız yok."
-                  : "Bu filtrelere uygun ilan bulunamadı."}
-              </b>
-              <p>
-                {liveListings.length === 0
-                  ? "İlk ilanı siz oluşturabilirsiniz."
-                  : onlyFavs && favs.length === 0
-                  ? "Beğendiğiniz ilanları kalp simgesiyle kaydedin."
-                  : "Filtreleri değiştirin ya da temizleyin."}
-              </p>
-              <div className="vit-empty-actions">
-                {liveListings.length > 0 && (
+            liveListings.length === 0 ? (
+              <div className="vit-empty vit-empty-first">
+                <div className="vit-empty-icon"><Car size={34} /></div>
+                <b>İlk ilanı siz verin</b>
+                <p>
+                  Henüz yayında ilan yok. İlk aracınızı ücretsiz ekleyerek
+                  vitrini siz açın.
+                </p>
+                <div className="vit-empty-actions">
+                  <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
+                    <Plus size={16} /> İlk ilanı ver
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="vit-empty">
+                <div className="vit-empty-icon"><Car size={34} /></div>
+                <b>
+                  {onlyFavs && favs.length === 0
+                    ? "Henüz favori ilanınız yok."
+                    : "Bu filtrelere uygun ilan bulunamadı."}
+                </b>
+                <p>
+                  {onlyFavs && favs.length === 0
+                    ? "Beğendiğiniz ilanları kalp simgesiyle kaydedin."
+                    : "Filtreleri değiştirin ya da temizleyin."}
+                </p>
+                <div className="vit-empty-actions">
                   <button type="button" className="vit-empty-clear" onClick={reset}>
                     <RotateCcw size={14} /> Filtreleri temizle
                   </button>
-                )}
-                <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
-                  <Plus size={16} /> Ücretsiz ilan ver
-                </button>
+                  <button type="button" className="hero-ilan-btn" onClick={openQuickListing}>
+                    <Plus size={16} /> Ücretsiz ilan ver
+                  </button>
+                </div>
               </div>
-            </div>
+            )
           ) : (
             <div className="vit-grid">
               {list.map((i) => {

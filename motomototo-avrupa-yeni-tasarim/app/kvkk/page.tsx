@@ -47,7 +47,7 @@ export default function KvkkPage() {
     <div style={{ minHeight: "100vh", background: "#f6f8fb", color: "#1d2938", fontFamily: "var(--font-body, system-ui, sans-serif)" }}>
       <header style={{ background: "#fff", borderBottom: "1px solid #e6eaf0" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "#101828", fontSize: 18, fontWeight: 800, letterSpacing: "-0.5px", textDecoration: "none" }}>
+          <Link href="/" aria-label="Motomototo ana sayfa" style={{ display: "flex", alignItems: "center", gap: 10, color: "#101828", fontSize: 18, fontWeight: 800, letterSpacing: "-0.5px", textDecoration: "none" }}>
             <span style={{ width: 36, height: 36, borderRadius: 9, background: "#DB3000", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800, fontStyle: "italic" }}>M</span>
             <span>
               MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>

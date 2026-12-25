@@ -10,13 +10,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/iletisim" },
   openGraph: {
     title: "İletişim | Motomototo",
-    description: "Motomototo destek ve kurumsal iletişim bilgileri.",
+    description: "Motomototo iletişim: destek e-postası, kurumsal bilgiler ve başvuru konuları.",
     url: "/iletisim",
   },
   twitter: {
     card: "summary_large_image",
     title: "İletişim | Motomototo",
-    description: "Motomototo destek ve kurumsal iletişim bilgileri: soru, öneri ve bildirimleriniz için bize ulaşın.",
+    description:
+      "Motomototo ile iletişime geçin: ilan, üyelik, kurumsal başvuru ve güvenlik bildirimleriniz için destek@motomototo.com.tr adresine yazın.",
     images: ["/og-banner.jpg"],
   },
 };

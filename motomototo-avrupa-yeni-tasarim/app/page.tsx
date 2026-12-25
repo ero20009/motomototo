@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import HomeClient from "./HomeClient";
-import { DEMO_LISTINGS } from "@/lib/demoListings";
 import type { ListingCard } from "@/lib/listings";
 
 export const revalidate = 60;
@@ -98,10 +97,6 @@ async function getListings(): Promise<ListingCard[]> {
 
 export default async function Page() {
   const listings = await getListings();
-  /*
-   * Yayında gerçek ilan yoksa canlıda boş durum gösterilir; yalnızca geliştirme
-   * ortamında tasarım önizlemesi için örnek ilanlar kullanılır.
-   */
-  const usingDemo = process.env.NODE_ENV !== "production" && listings.length === 0;
-  return <HomeClient initialListings={usingDemo ? DEMO_LISTINGS : listings} />;
+  /* Yalnızca gerçek yayın ilanları gösterilir; örnek/demo ilan yoktur. */
+  return <HomeClient initialListings={listings} />;
 }

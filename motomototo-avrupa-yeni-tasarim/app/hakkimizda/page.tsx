@@ -9,13 +9,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/hakkimizda" },
   openGraph: {
     title: "Hakkımızda | Motomototo",
-    description: "Motomototo araç pazaryerinin amacı, ilkeleri ve sunduğu hizmetler.",
+    description:
+      "Motomototo araç pazaryerinin amacı, ilkeleri ve hizmetleri: bireysel satıcılar ve belgeli galeriler tek vitrinde.",
     url: "/hakkimizda",
   },
   twitter: {
     card: "summary_large_image",
     title: "Hakkımızda | Motomototo",
-    description: "Motomototo araç pazaryerinin amacı, ilkeleri ve sunduğu hizmetler.",
+    description:
+      "Motomototo'nun amacı ve ilkeleri: doğru araç bilgisi, belgeleri incelenen galerilere verilen onaylı rozet ve güvenli alım satım.",
     images: ["/og-banner.jpg"],
   },
 };
