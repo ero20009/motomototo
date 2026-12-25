@@ -25,18 +25,13 @@
   filter: brightness(1.06) contrast(1.02) saturate(1.02);
 }
 
-/* Beyaz showroom ışığı: solda yazı zemini, üstte hafif aydınlık, altta arama zemini. */
+/* Beyaz showroom ışığı: solda yazı zemini; üst/alt çizgiler kaldırıldı. */
 .motomoto-overlay {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(
-      180deg,
-      rgba(250, 251, 253, .72) 0%,
-      rgba(250, 251, 253, 0) 24%
-    ),
     linear-gradient(
       90deg,
       rgba(250, 251, 253, .99) 0%,
@@ -45,56 +40,6 @@
       rgba(250, 251, 253, .16) 60%,
       rgba(250, 251, 253, 0) 74%
     );
-}
-
-.motomoto-overlay::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 195px;
-  background: linear-gradient(
-    180deg,
-    rgba(250, 251, 253, 0) 0%,
-    rgba(250, 251, 253, .58) 55%,
-    rgba(250, 251, 253, .92) 100%
-  );
-}
-
-/* Köşe kurdeleleri: marka rengiyle kurumsal çerçeve. */
-.motomoto-ribbon {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.motomoto-ribbon-tl {
-  top: 0;
-  left: 0;
-  width: 170px;
-  height: 92px;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-  background: linear-gradient(
-    135deg,
-    #d71935 0 46%,
-    #e9edf2 46% 55%,
-    #d6dde6 55% 60%,
-    transparent 60%
-  );
-}
-
-.motomoto-ribbon-br {
-  right: 0;
-  bottom: 0;
-  width: 250px;
-  height: 100px;
-  clip-path: polygon(100% 100%, 100% 0, 0 100%);
-  background: linear-gradient(
-    315deg,
-    #0f2238 0 40%,
-    #d71935 40% 48%,
-    #dfe5ec 48% 54%,
-    transparent 54%
-  );
 }
 
 .motomoto-inner {
@@ -403,8 +348,7 @@
     background: #fff;
   }
 
-  .motomoto-overlay,
-  .motomoto-ribbon {
+  .motomoto-overlay {
     display: none;
   }
 

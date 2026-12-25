@@ -113,8 +113,6 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
         fetchPriority="high"
       />
       <div className="motomoto-overlay" aria-hidden="true" />
-      <span className="motomoto-ribbon motomoto-ribbon-tl" aria-hidden="true" />
-      <span className="motomoto-ribbon motomoto-ribbon-br" aria-hidden="true" />
 
       <div className="motomoto-inner">
         <div className="motomoto-copy">
