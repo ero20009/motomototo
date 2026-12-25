@@ -1,43 +1,54 @@
 .moto-hero {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  padding: 56px 0 0;
-  background: #fff;
+  aspect-ratio: 1493 / 640;
+  min-height: 450px;
+  max-height: 700px;
+  background: #e9eaeb;
   color: #10233e;
 }
 
-.moto-hero-content {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 6%;
-  position: relative;
-}
-
-/* Alt şerit: araç fotoğrafı. Üst kısım beyaza yumuşak geçer. */
-.moto-hero-media {
-  position: relative;
-  margin-top: 30px;
-  width: 100%;
-  aspect-ratio: 10 / 3;
-  overflow: hidden;
-}
-
-.moto-hero-media img {
-  display: block;
+/* Arka plan: araç fotoğrafı. Alt kısım sabit, üst kısım gerekirse kırpılır. */
+.moto-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
 }
 
-.moto-hero-media::after {
-  content: "";
+/* Üst kısmı beyaza yumuşakça açar; yazı fotoğrafın üstünde rahat okunur. */
+.moto-hero-scrim {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 18%;
-  background: linear-gradient(to bottom, #fff, rgba(255, 255, 255, 0));
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .94) 0%,
+    rgba(255, 255, 255, .72) 18%,
+    rgba(255, 255, 255, .28) 32%,
+    rgba(255, 255, 255, 0) 44%
+  );
+}
+
+.moto-hero-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 52px 6% 56px;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.moto-hero-head,
+.moto-hero-actions {
+  min-width: 0;
 }
 
 .moto-eyebrow {
@@ -48,11 +59,11 @@
 }
 
 .moto-hero h1 {
-  font-size: 48px;
+  font-size: 46px;
   line-height: 1.08;
   font-weight: 850;
   letter-spacing: -2px;
-  margin: 18px 0;
+  margin: 12px 0 14px;
   color: #10233e;
 }
 
@@ -61,11 +72,11 @@
 }
 
 .moto-hero p {
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.6;
-  color: #526176;
+  color: #3d4b60;
   max-width: 480px;
-  margin-bottom: 32px;
+  margin: 0;
 }
 
 .moto-search {
@@ -77,7 +88,7 @@
   padding: 10px;
   border: 1px solid #e2e8f0;
   border-radius: 13px;
-  box-shadow: 0 12px 40px rgba(15, 35, 60, .12);
+  box-shadow: 0 12px 40px rgba(15, 35, 60, .14);
 }
 
 .moto-search-field {
@@ -144,7 +155,7 @@
 .moto-hero-links {
   display: flex;
   gap: 25px;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
 .moto-hero-links a {
@@ -162,51 +173,114 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-top: 20px;
-  color: #5b6a7e;
+  margin-top: 14px;
+  color: #4a586c;
   font-size: 12px;
   font-weight: 600;
 }
 
-@media (max-width: 900px) {
-  .moto-hero {
-    padding: 44px 0 0;
+@media (max-width: 1200px) {
+  .moto-hero-content {
+    padding: 40px 5% 44px;
+    gap: 28px;
   }
 
-  .moto-hero-content {
-    padding: 0 5%;
+  .moto-eyebrow {
+    font-size: 12px;
   }
 
   .moto-hero h1 {
     font-size: 36px;
+    letter-spacing: -1.5px;
+  }
+
+  .moto-hero p {
+    font-size: 15px;
+  }
+
+  .moto-search {
+    grid-template-columns: 1.4fr 1fr 1fr 104px;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .moto-search-field {
+    padding: 7px 10px;
+  }
+
+  .moto-search-field input,
+  .moto-search-field select {
+    font-size: 13.5px;
+  }
+
+  .moto-search button {
+    font-size: 15px;
+  }
+}
+
+/* Dar ekranlarda yazı üstte kalır, fotoğraf altında tam genişlikte görünür. */
+@media (max-width: 900px) {
+  .moto-hero {
+    aspect-ratio: auto;
+    min-height: 0;
+    max-height: none;
+    background: #fff;
+  }
+
+  .moto-hero-content {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 44px 5% 26px;
+  }
+
+  .moto-hero h1 {
+    font-size: 34px;
   }
 
   .moto-search {
     grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .moto-search-field {
+    padding: 8px 12px;
+  }
+
+  .moto-search-field input,
+  .moto-search-field select {
+    font-size: 14px;
   }
 
   .moto-search button {
     min-height: 52px;
+    font-size: 16px;
+  }
+
+  .moto-hero-bg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 210px;
+    z-index: auto;
+  }
+
+  .moto-hero-scrim {
+    inset: auto 0 0 0;
+    z-index: 1;
+    height: 230px;
+    background: linear-gradient(
+      180deg,
+      #fff 0%,
+      rgba(255, 255, 255, .55) 22%,
+      rgba(255, 255, 255, 0) 42%
+    );
   }
 }
 
 @media (max-width: 640px) {
-  .moto-hero {
-    padding: 34px 0 0;
-  }
-
   .moto-hero-content {
-    padding: 0 18px;
-  }
-
-  .moto-hero-media {
-    margin-top: 22px;
-    aspect-ratio: auto;
-    height: 190px;
-  }
-
-  .moto-hero-media::after {
-    height: 26%;
+    padding: 34px 18px 22px;
   }
 
   .moto-hero h1 {
@@ -233,8 +307,15 @@
     min-height: 52px;
   }
 
+  .moto-hero-bg {
+    height: 170px;
+  }
+
+  .moto-hero-scrim {
+    height: 190px;
+  }
+
   .moto-hero-bottom {
-    margin-top: 14px;
     font-size: 10px;
     gap: 6px;
   }
