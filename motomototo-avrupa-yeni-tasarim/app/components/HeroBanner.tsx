@@ -10,10 +10,10 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
     name: "BMW",
     icon: (
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
-        <circle cx="16" cy="16" r="8.8" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M16 7.2a8.8 8.8 0 0 1 8.8 8.8H16z" fill="currentColor" />
-        <path d="M16 24.8a8.8 8.8 0 0 1-8.8-8.8H16z" fill="currentColor" />
+        <circle cx="16" cy="16" r="14.4" fill="#fff" stroke="#14181f" strokeWidth="2.2" />
+        <circle cx="16" cy="16" r="8.8" fill="#fff" stroke="#14181f" strokeWidth="1.7" />
+        <path d="M16 7.2a8.8 8.8 0 0 1 8.8 8.8H16z" fill="#0a67b3" />
+        <path d="M16 24.8a8.8 8.8 0 0 1-8.8-8.8H16z" fill="#0a67b3" />
       </svg>
     ),
   },
@@ -21,11 +21,11 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
     name: "Mercedes-Benz",
     icon: (
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="16" cy="16" r="14.4" fill="none" stroke="#1b222c" strokeWidth="2.2" />
         <path
           d="M16 16V2.6M16 16 5 22.9M16 16l11 6.9"
           fill="none"
-          stroke="currentColor"
+          stroke="#1b222c"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
@@ -36,11 +36,11 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
     name: "Volkswagen",
     icon: (
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="16" cy="16" r="14.4" fill="none" stroke="#12325c" strokeWidth="2.2" />
         <path
           d="M7.6 8.6 12.3 19.8 16 11.2l3.7 8.6 4.7-11.2"
           fill="none"
-          stroke="currentColor"
+          stroke="#12325c"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -55,14 +55,14 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
         <path
           d="M16 2.8 26.4 16 16 29.2 5.6 16z"
           fill="none"
-          stroke="currentColor"
+          stroke="#16263d"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
         <path
           d="M16 9.2 21.2 16 16 22.8 10.8 16z"
           fill="none"
-          stroke="currentColor"
+          stroke="#16263d"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
@@ -73,7 +73,7 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
     name: "Fiat",
     icon: (
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2.5" y="6.5" width="27" height="19" rx="6.5" fill="currentColor" />
+        <rect x="2.5" y="6.5" width="27" height="19" rx="6.5" fill="#d71935" />
         <text
           x="16"
           y="19.7"
@@ -92,9 +92,9 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
 
 /**
  * Ana sayfa hero banner'ı.
- * Showroom fotoğrafı arka plandadır; yazı üstte, arama çubuğu banner'ın altındadır.
+ * Showroom fotoğrafı arka plandadır; üstte marka yazısı ve tanıtım,
+ * altta arama çubuğu ile popüler markalar şeridi vardır.
  * Arama formu mevcut ana sayfa filtresine gider: /?q=...&brand=...&yearMin=...#ilanlar
- * Böylece gelişmiş arama paneli aynı parametreleri uygular.
  */
 export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
   return (
@@ -113,6 +113,34 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
       <span className="motomoto-ribbon motomoto-ribbon-br" aria-hidden="true" />
 
       <div className="motomoto-inner">
+        <div className="motomoto-brandline" aria-hidden="true">
+          <div className="motomoto-wordmark">
+            MOTOMOT<span>OTO</span> <em>İLAN</em>
+            <svg className="motomoto-gauge" viewBox="0 0 84 52">
+              <path
+                d="M10 46a32 32 0 0 1 64 0"
+                fill="none"
+                stroke="#d71935"
+                strokeWidth="9"
+                strokeDasharray="15 6"
+              />
+              <path
+                d="M42 42 64 17"
+                fill="none"
+                stroke="#d71935"
+                strokeWidth="5.5"
+                strokeLinecap="round"
+              />
+              <circle cx="42" cy="42" r="5.5" fill="#d71935" />
+            </svg>
+          </div>
+          <div className="motomoto-tagline">
+            <i aria-hidden="true" />
+            <span>Türkiye&apos;nin Otomobil İlan Platformu</span>
+            <i aria-hidden="true" />
+          </div>
+        </div>
+
         <div className="motomoto-copy">
           <span className="motomoto-label">
             TÜRKİYE&apos;NİN OTOMOBİL PAZARYERİ
@@ -140,7 +168,7 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
         >
           <div className="moto-field moto-keyword">
             <span className="moto-field-icon" aria-hidden="true">
-              <Search size={20} />
+              <Search size={21} />
             </span>
             <div className="moto-field-body">
               <label htmlFor="hb-q">Ne arıyorsun?</label>
@@ -156,7 +184,7 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
 
           <div className="moto-field">
             <span className="moto-field-icon" aria-hidden="true">
-              <Car size={20} />
+              <Car size={21} />
             </span>
             <div className="moto-field-body">
               <label htmlFor="hb-brand">Marka</label>
@@ -173,7 +201,7 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
 
           <div className="moto-field">
             <span className="moto-field-icon" aria-hidden="true">
-              <Calendar size={20} />
+              <Calendar size={21} />
             </span>
             <div className="moto-field-body">
               <label htmlFor="hb-year">Model yılı</label>
@@ -189,8 +217,8 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
           </div>
 
           <button type="submit" className="moto-search-btn">
-            <Search size={18} aria-hidden="true" /> Ara
-            <ArrowRight size={16} aria-hidden="true" />
+            <Search size={19} aria-hidden="true" /> Ara
+            <ArrowRight size={17} aria-hidden="true" />
           </button>
         </form>
 
