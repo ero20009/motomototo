@@ -444,7 +444,7 @@ export default function HomeClient({
           <a className="logo" href="/" aria-label="Motomototo ana sayfa">
             <span className="logo-mark">M</span>
             <span>
-              MOTOMOT<span style={{ color: "#FA3C00" }}>OTO</span>
+              MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>
               <small>ARAÇ PAZARYERİ</small>
             </span>
           </a>
@@ -949,7 +949,7 @@ export default function HomeClient({
             <a className="logo light" href="/" aria-label="Motomototo ana sayfa">
               <span className="logo-mark">M</span>
               <span>
-                MOTOMOT<span style={{ color: "#FA3C00" }}>OTO</span>
+                MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
             </a>

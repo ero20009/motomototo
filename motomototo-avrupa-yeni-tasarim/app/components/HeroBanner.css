@@ -2,10 +2,10 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 520px;
+  min-height: 460px;
   display: flex;
   flex-direction: column;
-  padding: 22px 5% 14px;
+  padding: 18px 5% 12px;
   background: #f4f6f8;
   color: #10233e;
 }
@@ -75,7 +75,7 @@
   clip-path: polygon(0 0, 100% 0, 0 100%);
   background: linear-gradient(
     135deg,
-    #d71935 0 48%,
+    #DB3000 0 48%,
     #eef1f5 48% 57%,
     #d3dbe5 57% 62%,
     transparent 62%
@@ -91,7 +91,7 @@
   background: linear-gradient(
     315deg,
     #0f2238 0 42%,
-    #d71935 42% 51%,
+    #DB3000 42% 51%,
     #e7ecf1 51% 57%,
     transparent 57%
   );
@@ -130,7 +130,7 @@
 
 .motomoto-wordmark span,
 .motomoto-wordmark em {
-  color: #d71935;
+  color: #DB3000;
   font-style: normal;
 }
 
@@ -155,7 +155,7 @@
   width: 62px;
   height: 1.5px;
   border-radius: 2px;
-  background: #d71935;
+  background: #DB3000;
 }
 
 .motomoto-copy {
@@ -163,7 +163,7 @@
 }
 
 .motomoto-label {
-  color: #d71935;
+  color: #DB3000;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -179,7 +179,7 @@
 }
 
 .motomoto-copy h1 span {
-  color: #d71935;
+  color: #DB3000;
   font-style: italic;
   font-size: 1.15em;
 }
@@ -199,7 +199,7 @@
   height: 5px;
   margin-top: 12px;
   border-radius: 999px;
-  background: #d71935;
+  background: #DB3000;
   transform: rotate(-1.2deg) skewX(-20deg);
   transform-origin: left center;
 }
@@ -208,7 +208,7 @@
 .motomoto-search {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 190px;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1.4fr 170px;
   align-items: stretch;
   width: 100%;
   max-width: 1240px;
@@ -270,13 +270,42 @@
   color: #7c8999;
 }
 
+/* Fiyat aralığı: iki giriş tek alanda. */
+.moto-range .moto-field-body {
+  gap: 4px;
+}
+
+.moto-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.moto-range-inputs input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #5a6b80;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 0;
+}
+
+.moto-range-inputs i {
+  color: #7c8999;
+  font-style: normal;
+}
+
 .moto-field select {
   cursor: pointer;
 }
 
 .moto-field input:focus-visible,
 .moto-field select:focus-visible {
-  outline: 2px solid #d71935;
+  outline: 2px solid #DB3000;
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -289,7 +318,7 @@
   min-height: 60px;
   border: 0;
   border-radius: 11px;
-  background: #d71935;
+  background: #DB3000;
   color: #fff;
   font-family: inherit;
   font-size: 16.5px;
@@ -299,7 +328,7 @@
 }
 
 .moto-search-btn:hover {
-  background: #ad1028;
+  background: #AD2300;
   transform: translateY(-2px);
 }
 
@@ -340,11 +369,11 @@
 }
 
 .motomoto-brands a:hover {
-  color: #d71935;
+  color: #DB3000;
 }
 
 .motomoto-brands a:focus-visible {
-  outline: 2px solid #d71935;
+  outline: 2px solid #DB3000;
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -533,7 +562,7 @@
     position: static;
     display: block;
     width: 100%;
-    height: 150px;
+    height: 130px;
     object-fit: cover;
     object-position: center bottom;
   }
@@ -599,6 +628,6 @@
   }
 
   .motomoto-photo {
-    height: 120px;
+    height: 100px;
   }
 }

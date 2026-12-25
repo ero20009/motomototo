@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowRight, Calendar, Car, Search } from "lucide-react";
+import { ArrowRight, Calendar, Car, MapPin, Search } from "lucide-react";
+import { PROVINCES } from "@/lib/listings";
 import "./HeroBanner.css";
 
 /* Popüler markalar şeridi: tıklanınca o markanın ilanlarına gider. */
@@ -73,7 +74,7 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
     name: "Fiat",
     icon: (
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2.5" y="6.5" width="27" height="19" rx="6.5" fill="#d71935" />
+        <rect x="2.5" y="6.5" width="27" height="19" rx="6.5" fill="#DB3000" />
         <text
           x="16"
           y="19.7"
@@ -116,37 +117,9 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
       <span className="motomoto-ribbon motomoto-ribbon-br" aria-hidden="true" />
 
       <div className="motomoto-inner">
-        <div className="motomoto-brandline" aria-hidden="true">
-          <div className="motomoto-wordmark">
-            MOTOMOT<span>OTO</span> <em>İLAN</em>
-            <svg className="motomoto-gauge" viewBox="0 0 84 52">
-              <path
-                d="M10 46a32 32 0 0 1 64 0"
-                fill="none"
-                stroke="#d71935"
-                strokeWidth="9"
-                strokeDasharray="15 6"
-              />
-              <path
-                d="M42 42 64 17"
-                fill="none"
-                stroke="#d71935"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-              />
-              <circle cx="42" cy="42" r="5.5" fill="#d71935" />
-            </svg>
-          </div>
-          <div className="motomoto-tagline">
-            <i aria-hidden="true" />
-            <span>Türkiye&apos;nin Otomobil İlan Platformu</span>
-            <i aria-hidden="true" />
-          </div>
-        </div>
-
         <div className="motomoto-copy">
           <span className="motomoto-label">
-            TÜRKİYE&apos;NİN OTOMOBİL PAZARYERİ
+            TÜRKİYE&apos;NİN ARAÇ PAZARYERİ
           </span>
 
           <h1 id="hero-baslik">
@@ -158,7 +131,7 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
           <p>
             Binlerce araç ilanını keşfet.
             <br />
-            Hayalindeki otomobile kolayca ulaş.
+            Hayalindeki araca kolayca ulaş.
           </p>
         </div>
 
@@ -216,6 +189,48 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="moto-field">
+            <span className="moto-field-icon" aria-hidden="true">
+              <MapPin size={21} />
+            </span>
+            <div className="moto-field-body">
+              <label htmlFor="hb-city">Şehir</label>
+              <select id="hb-city" name="province" defaultValue="">
+                <option value="">Tüm şehirler</option>
+                {PROVINCES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="moto-field moto-range">
+            <div className="moto-field-body">
+              <label>Fiyat (₺)</label>
+              <div className="moto-range-inputs">
+                <input
+                  type="number"
+                  name="priceMin"
+                  min={0}
+                  inputMode="numeric"
+                  placeholder="Min"
+                  aria-label="Minimum fiyat"
+                />
+                <i aria-hidden="true">—</i>
+                <input
+                  type="number"
+                  name="priceMax"
+                  min={0}
+                  inputMode="numeric"
+                  placeholder="Maks"
+                  aria-label="Maksimum fiyat"
+                />
+              </div>
             </div>
           </div>
 
