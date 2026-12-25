@@ -218,21 +218,21 @@ export default function LoginPage() {
                   <>
                     <div className="gp-field">
                       <label><User size={12} /> Ad Soyad</label>
-                      <input type="text" required placeholder="Adınız Soyadınız" value={fullName} onChange={e => setFullName(e.target.value)} />
+                      <input type="text" required aria-label="Ad soyad" autoComplete="name" placeholder="Adınız Soyadınız" value={fullName} onChange={e => setFullName(e.target.value)} />
                     </div>
                     <div className="gp-field">
                       <label><Phone size={12} /> Telefon</label>
-                      <input type="tel" required placeholder="+90 5XX XXX XX XX" value={phone} onChange={e => setPhone(e.target.value)} />
+                      <input type="tel" required aria-label="Telefon" autoComplete="tel" placeholder="+90 5XX XXX XX XX" value={phone} onChange={e => setPhone(e.target.value)} />
                     </div>
                   </>
                 )}
                 <div className="gp-field">
                   <label><Mail size={12} /> E-posta</label>
-                  <input type="email" required placeholder="ornek@mail.com" value={email} onChange={e => setEmail(e.target.value)} />
+                  <input type="email" required aria-label="E-posta" autoComplete="email" placeholder="ornek@mail.com" value={email} onChange={e => setEmail(e.target.value)} />
                 </div>
                 <div className="gp-field">
                   <label>Şifre</label>
-                  <input type="password" required minLength={6} placeholder="En az 6 karakter" value={password} onChange={e => setPassword(e.target.value)} />
+                  <input type="password" required minLength={6} aria-label="Şifre" autoComplete={isRegister ? "new-password" : "current-password"} placeholder="En az 6 karakter" value={password} onChange={e => setPassword(e.target.value)} />
                 </div>
 
                 <button type="submit" disabled={loading} className="gp-submit">
