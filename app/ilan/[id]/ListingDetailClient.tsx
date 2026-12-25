@@ -101,7 +101,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
-  const [needLogin, setNeedLogin] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -231,15 +230,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     setShowPhone(true);
     if (phoneLoaded) return;
     setPhoneLoading(true);
-    setNeedLogin(false);
-    const { data: sess } = await supabase.auth.getSession();
-    if (!sess.session) {
-      setNeedLogin(true);
-      setPhoneLoading(false);
-      return;
-    }
-    const { data } = await supabase.rpc("get_listing_phone", { p_listing_id: listing.id });
-    setPhone((data as string | null) ?? null);
+    const { data } = await supabase
+      .from("profiles")
+      .select("phone")
+      .eq("id", listing.user_id ?? "")
+      .maybeSingle();
+    setPhone((data as { phone?: string | null } | null)?.phone ?? null);
     setPhoneLoaded(true);
     setPhoneLoading(false);
   };
@@ -525,14 +521,9 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                 {showPhone
                   ? phoneLoading
                     ? "Yükleniyor..."
-                    : needLogin
-                    ? "Telefonu görmek için giriş yapın"
                     : phone || "Telefon bilgisi belirtilmemiş"
                   : "Satıcı telefonunu göster"}
               </button>
-              {showPhone && needLogin && (
-                <a href="/giris" className="vd-login-link">Giriş yap →</a>
-              )}
 
               <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
                 <MessageSquare size={17} /> Mesaj gönder
