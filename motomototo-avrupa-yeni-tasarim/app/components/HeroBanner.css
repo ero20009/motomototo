@@ -311,11 +311,16 @@
 /* Popüler markalar şeridi: arama çubuğunun altında, ortada. */
 .motomoto-brands {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   margin-top: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
+
+.motomoto-brands::-webkit-scrollbar { height: 4px; }
+.motomoto-brands::-webkit-scrollbar-thumb { background: #c5ceda; border-radius: 999px; }
 
 .motomoto-brands a {
   display: inline-flex;
