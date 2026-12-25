@@ -136,7 +136,7 @@ export default function LoginPage() {
         {/* Header */}
         <header className="gp-header">
           <div className="gp-header-inner">
-            <Link href="/" className="gp-logo">
+            <Link href="/" className="gp-logo" aria-label="Motomototo ana sayfa">
               <span className="gp-logo-mark">M</span>
               <span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>

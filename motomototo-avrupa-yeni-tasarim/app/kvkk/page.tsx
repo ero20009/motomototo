@@ -12,6 +12,13 @@ export const metadata: Metadata = {
       "Kişisel verilerin işlenmesi, saklanması ve haklarınız hakkında bilgilendirme.",
     url: "/kvkk",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "KVKK ve Gizlilik Aydınlatma Metni | Motomototo",
+    description:
+      "Kişisel verilerin işlenmesi, saklanması ve haklarınız hakkında bilgilendirme.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 const s = {

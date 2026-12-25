@@ -11,6 +11,12 @@ export const metadata: Metadata = {
     description: "Motomototo'da ilan yayınlarken uyulması gereken kurallar.",
     url: "/ilan-yayin-kurallari",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "İlan Yayın Kuralları | Motomototo",
+    description: "Motomototo'da ilan yayınlarken uyulması gereken kurallar.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function ListingRulesPage() {

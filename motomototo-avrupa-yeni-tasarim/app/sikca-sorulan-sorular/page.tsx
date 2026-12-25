@@ -11,6 +11,12 @@ export const metadata: Metadata = {
     description: "Motomototo hakkında sık sorulan sorular ve yanıtları.",
     url: "/sikca-sorulan-sorular",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sık Sorulan Sorular | Motomototo",
+    description: "Motomototo hakkında sık sorulan sorular ve yanıtları.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function FaqPage() {

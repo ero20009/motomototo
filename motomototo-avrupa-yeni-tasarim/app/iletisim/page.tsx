@@ -13,6 +13,12 @@ export const metadata: Metadata = {
     description: "Motomototo destek ve kurumsal iletişim bilgileri.",
     url: "/iletisim",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "İletişim | Motomototo",
+    description: "Motomototo destek ve kurumsal iletişim bilgileri: soru, öneri ve bildirimleriniz için bize ulaşın.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function ContactPage() {

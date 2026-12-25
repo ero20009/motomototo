@@ -93,7 +93,7 @@ export default function SafeShoppingPage() {
         {/* Header */}
         <header className="gs-header">
           <div className="gs-header-inner">
-            <Link href="/" className="gs-logo">
+            <Link href="/" className="gs-logo" aria-label="Motomototo ana sayfa">
               <span className="gs-logo-mark">M</span>
               <span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>

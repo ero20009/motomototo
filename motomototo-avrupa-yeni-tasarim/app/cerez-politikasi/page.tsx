@@ -11,6 +11,12 @@ export const metadata: Metadata = {
     description: "Motomototo sitesinde kullanılan çerezler ve tercihlerinizi yönetme yolları.",
     url: "/cerez-politikasi",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Çerez Politikası | Motomototo",
+    description: "Motomototo sitesinde kullanılan çerezler ve tercihlerinizi yönetme yolları.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function CookiePolicyPage() {

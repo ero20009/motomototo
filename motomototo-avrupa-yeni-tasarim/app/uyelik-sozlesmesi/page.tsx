@@ -11,6 +11,12 @@ export const metadata: Metadata = {
     description: "Motomototo üyelik sözleşmesinin koşulları ve tarafların yükümlülükleri.",
     url: "/uyelik-sozlesmesi",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Üyelik Sözleşmesi | Motomototo",
+    description: "Motomototo üyelik sözleşmesinin koşulları ve tarafların yükümlülükleri.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function MembershipAgreementPage() {

@@ -56,7 +56,7 @@ export default function LegalShell({ eyebrow, title, intro, children }: Props) {
       <div className="lp-page">
         <header className="lp-header">
           <div className="lp-header-inner">
-            <Link href="/" className="lp-logo">
+            <Link href="/" className="lp-logo" aria-label="Motomototo ana sayfa">
               <span className="lp-logo-mark">M</span>
               <span>
                 MOTOMOT<span style={{ color: "#FA3C00" }}>OTO</span>

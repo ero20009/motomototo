@@ -12,6 +12,12 @@ export const metadata: Metadata = {
     description: "Motomototo araç pazaryerinin amacı, ilkeleri ve sunduğu hizmetler.",
     url: "/hakkimizda",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hakkımızda | Motomototo",
+    description: "Motomototo araç pazaryerinin amacı, ilkeleri ve sunduğu hizmetler.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function AboutPage() {

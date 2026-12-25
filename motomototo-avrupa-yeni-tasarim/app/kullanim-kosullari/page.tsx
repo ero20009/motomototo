@@ -11,6 +11,12 @@ export const metadata: Metadata = {
     description: "Motomototo platformunun kullanımına ilişkin koşullar.",
     url: "/kullanim-kosullari",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kullanım Koşulları | Motomototo",
+    description: "Motomototo platformunun kullanımına ilişkin koşullar.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function TermsPage() {

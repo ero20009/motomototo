@@ -11,6 +11,13 @@ export const metadata: Metadata = {
       "Motomototo'da güvenli araç alım satımı için 6 altın kural.",
     url: "/guvenli-alisveris",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Güvenli Alım Satım Kılavuzu | Motomototo",
+    description:
+      "Motomototo'da güvenli araç alım satımı için 6 altın kural.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function SafeShoppingLayout({

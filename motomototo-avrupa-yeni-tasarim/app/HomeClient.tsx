@@ -417,7 +417,7 @@ export default function HomeClient({
 
       <header className="header">
         <div className="wrap nav">
-          <a className="logo" href="/">
+          <a className="logo" href="/" aria-label="Motomototo ana sayfa">
             <span className="logo-mark">M</span>
             <span>
               MOTOMOT<span style={{ color: "#FA3C00" }}>OTO</span>
@@ -919,7 +919,7 @@ export default function HomeClient({
       <footer>
         <div className="wrap footer-main">
           <div className="footer-brand">
-            <a className="logo light" href="/">
+            <a className="logo light" href="/" aria-label="Motomototo ana sayfa">
               <span className="logo-mark">M</span>
               <span>
                 MOTOMOT<span style={{ color: "#FA3C00" }}>OTO</span>

@@ -11,6 +11,13 @@ export const metadata: Metadata = {
       "Galeriniz için kurumsal hesap açın, onaylı galeri rozetini kazanın.",
     url: "/kurumsal-basvuru",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kurumsal Mağaza Başvurusu | Motomototo",
+    description:
+      "Galeriniz için kurumsal hesap açın, onaylı galeri rozetini kazanın.",
+    images: ["/og-banner.jpg"],
+  },
 };
 
 export default function CorporateApplicationLayout({
