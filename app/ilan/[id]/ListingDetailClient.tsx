@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -301,15 +302,15 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
         <div className="vd-top">
           <div className="wrap vd-top-inner">
             <nav aria-label="Konum" className="vd-crumb">
-              <a href="/">Ana sayfa</a>
+              <Link href="/">Ana sayfa</Link>
               <span>/</span>
-              <a href="/#ilanlar">{listing.category}</a>
+                             <Link href="/#ilanlar">{listing.category}</Link>
               <span>/</span>
               <span>{listing.brand} {listing.model}</span>
             </nav>
-            <a href="/#ilanlar" className="vd-back">
+                         <Link href="/#ilanlar" className="vd-back">
               <ChevronLeft size={15} /> Tüm ilanlar
-            </a>
+            </Link>
           </div>
         </div>
 

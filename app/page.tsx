@@ -19,7 +19,7 @@ async function getListings(): Promise<ListingCard[]> {
   if (error) console.error("listings sorgusu başarısız:", error.message);
   if (error || !data) return [];
 
-  const ids = data.map((r: any) => r.id);
+  const ids = data.map((r) => r.id);
 
   const covers: Record<string, string> = {};
   if (ids.length > 0) {
@@ -29,26 +29,26 @@ async function getListings(): Promise<ListingCard[]> {
       .in("listing_id", ids)
       .order("sort_order", { ascending: true });
     if (mErr) console.error("listing_media sorgusu başarısız:", mErr.message);
-    (media || []).forEach((m: any) => {
+    (media || []).forEach((m) => {
       const key = String(m.listing_id);
       if (!covers[key] || m.is_cover) covers[key] = m.storage_key;
     });
   }
 
   const orgIds = Array.from(
-    new Set(data.map((r: any) => r.organization_id).filter(Boolean))
+    new Set(data.map((r) => r.organization_id).filter(Boolean))
   );
-  const orgs: Record<string, any> = {};
+  const orgs: Record<string, { name?: string; verification_status?: string }> = {};
   if (orgIds.length > 0) {
     const { data: orgRows, error: oErr } = await supabase
       .from("organizations")
       .select("id, name, verification_status")
       .in("id", orgIds);
     if (oErr) console.error("organizations sorgusu başarısız:", oErr.message);
-    (orgRows || []).forEach((o: any) => (orgs[o.id] = o));
+    (orgRows || []).forEach((o) => (orgs[o.id] = o));
   }
 
-  const mapped: (ListingCard & { _boost: number })[] = data.map((r: any) => {
+  const mapped: (ListingCard & { _boost: number })[] = data.map((r) => {
     const key = covers[String(r.id)];
     const image = key
       ? supabase.storage.from("listing-images").getPublicUrl(key).data
@@ -87,7 +87,7 @@ async function getListings(): Promise<ListingCard[]> {
       Number(b.isFeatured) - Number(a.isFeatured) || b._boost - a._boost
   );
 
-  return mapped.map(({ _boost, ...rest }) => rest);
+  return mapped.map(({ _boost, ...rest }) => { void _boost; return rest; });
 }
 
 export default async function Page() {

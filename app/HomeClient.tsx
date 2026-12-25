@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -329,13 +330,13 @@ export default function HomeClient({
 
       <header className="header">
         <div className="wrap nav">
-          <a className="logo" href="/" aria-label="Motomototo ana sayfa">
+          <Link className="logo" href="/" aria-label="Motomototo ana sayfa">
             <span className="logo-mark">M</span>
             <span>
               MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>
               <small>ARAÇ PAZARYERİ</small>
             </span>
-          </a>
+          </Link>
           <nav>
             <a className="active" href="#ilanlar">Vitrin</a>
             <a href="#arama">Gelişmiş arama</a>
@@ -834,13 +835,13 @@ export default function HomeClient({
       <footer>
         <div className="wrap footer-main">
           <div className="footer-brand">
-            <a className="logo light" href="/" aria-label="Motomototo ana sayfa">
+            <Link className="logo light" href="/" aria-label="Motomototo ana sayfa">
               <span className="logo-mark">M</span>
               <span>
                 MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
-            </a>
+            </Link>
             <p>Türkiye genelindeki bireysel ve kurumsal araç ilanları.</p>
           </div>
           <div>

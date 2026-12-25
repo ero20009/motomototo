@@ -70,7 +70,7 @@ async function compressAndUploadWebP(file: File, userId: string, listingId: stri
 
 export default function CreateListingPage() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ id: string } | null>(null);
   const [orgId, setOrgId] = useState<string | null>(null);
   const [orgName, setOrgName] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -129,7 +129,7 @@ export default function CreateListingPage() {
         if (mem?.organization_id) {
           setOrgId(mem.organization_id);
           const orgObj = Array.isArray(mem.organizations) ? mem.organizations[0] : mem.organizations;
-          setOrgName((orgObj as any)?.name || "Kurumsal Mağaza");
+          setOrgName((orgObj as { name?: string } | null)?.name || "Kurumsal Mağaza");
           setDetails((d) => ({ ...d, seller: "Galeriden" }));
         }
       }
@@ -210,7 +210,7 @@ export default function CreateListingPage() {
 
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
       setTimeout(() => router.push("/"), 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (inserted?.id) {
         await supabase.from("listing_media").delete().eq("listing_id", inserted.id);
         await supabase.from("listing_vehicle_info").delete().eq("listing_id", inserted.id);
@@ -219,7 +219,8 @@ export default function CreateListingPage() {
       if (uploadedKeys.length > 0) {
         await supabase.storage.from("listing-images").remove(uploadedKeys);
       }
-      setErrorMsg(err.message || "İlan eklenirken bir hata oluştu.");
+      const message = err instanceof Error ? err.message : String(err);
+      setErrorMsg(message || "İlan eklenirken bir hata oluştu.");
     } finally { setLoading(false); }
   };
 
@@ -334,7 +335,7 @@ export default function CreateListingPage() {
         <div className="topline">
           <div className="wrap topline-inner">
             <span>Motomototo · İlan Ver</span>
-            <div><a href="/">Ana Sayfa</a></div>
+            <div><Link href="/">Ana Sayfa</Link></div>
           </div>
         </div>
 
@@ -345,7 +346,7 @@ export default function CreateListingPage() {
               <span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span>
             </Link>
             <nav>
-              <a href="/#ilanlar">Araç bul</a>
+                             <Link href="/#ilanlar">Araç bul</Link>
               <a href="/kurumsal-basvuru">Kurumsal</a>
               <a href="/guvenli-alisveris">Güvenli alım satım</a>
             </nav>
@@ -363,7 +364,7 @@ export default function CreateListingPage() {
               {orgId ? <><Building2 size={13} /> Kurumsal Mağaza: {orgName} · Sınırsız İlan</> : <><User size={13} /> Bireysel Hesap · 1 Ücretsiz İlan Hakkı</>}
             </div>
             <h1>Araç İlanı<br /><em>Yayınla</em></h1>
-            <p>Araç bilgilerini eksiksiz doldurun. Fotoğraflarınız otomatik olarak WebP formatına optimize edilir ve CDN'e yüklenir.</p>
+            <p>Araç bilgilerini eksiksiz doldurun. Fotoğraflarınız otomatik olarak WebP formatına optimize edilir ve CDN&apos;e yüklenir.</p>
           </div>
         </div>
 

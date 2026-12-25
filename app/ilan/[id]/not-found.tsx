@@ -1,3 +1,4 @@
+import Link from "next/link";
 export default function NotFound() {
   return (
     <main
@@ -10,7 +11,7 @@ export default function NotFound() {
       <p style={{ color: "var(--muted)", fontSize: 15, marginBottom: 24 }}>
         Bu ilan yayından kaldırılmış veya satılmış olabilir.
       </p>
-      <a
+      <Link
         href="/"
         style={{
           padding: "12px 20px",
@@ -21,7 +22,7 @@ export default function NotFound() {
         }}
       >
         Ana sayfaya dön
-      </a>
+      </Link>
     </main>
   );
 }

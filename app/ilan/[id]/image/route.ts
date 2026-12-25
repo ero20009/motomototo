@@ -29,7 +29,7 @@ export async function GET(
       .eq("status", "active")
       .maybeSingle();
 
-    const media = ((data?.listing_media as any[]) || [])
+    const media = ((data?.listing_media as { storage_key: string; sort_order: number | null; is_cover: boolean | null }[]) || [])
       .slice()
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
     const cover = media.find((m) => m.is_cover) || media[0];

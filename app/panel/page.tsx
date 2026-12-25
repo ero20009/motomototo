@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -148,7 +149,7 @@ export default function PanelPage() {
       .in("listing_id", unique)
       .order("sort_order", { ascending: true });
     const next: Record<string, string> = {};
-    (data || []).forEach((m: any) => {
+    (data || []).forEach((m) => {
       const key = String(m.listing_id);
       if (!next[key] || m.is_cover) next[key] = m.storage_key;
     });
@@ -204,7 +205,8 @@ export default function PanelPage() {
       if (cancelled) return;
 
       if (profRes.data) {
-        const p = profRes.data as any;
+        const p = profRes.data as { full_name?: string; phone?: string; address?: string } | null;
+        if (!p) return;
         if (p.full_name) setFullName(p.full_name);
         if (p.phone) setPhone(p.phone);
         if (p.address) setAddress(p.address);
@@ -255,7 +257,7 @@ export default function PanelPage() {
         } else {
           setViewsDbOk(true);
           const cnt: Record<string, number> = {};
-          (vrows || []).forEach((r: any) => {
+          (vrows || []).forEach((r) => {
             cnt[r.listing_id] = (cnt[r.listing_id] || 0) + 1;
           });
           setDbViews(cnt);
@@ -304,7 +306,7 @@ export default function PanelPage() {
           .from("listing_media")
           .select("storage_key")
           .eq("listing_id", l.id);
-        const keys = (mediaRows || []).map((m: any) => m.storage_key).filter(Boolean);
+        const keys = (mediaRows || []).map((m) => m.storage_key).filter(Boolean);
         if (keys.length > 0) {
           await supabase.storage.from("listing-images").remove(keys);
         }
@@ -483,7 +485,7 @@ export default function PanelPage() {
         <p>İlanlarınızı, favorilerinizi, mesajlarınızı ve istatistiklerinizi tek yerde görün.</p>
         <div className="msj-state-actions">
           <a href="/giris" className="vd-btn primary">Giriş yap</a>
-          <a href="/" className="vd-btn secondary">Ana sayfa</a>
+          <Link href="/" className="vd-btn secondary">Ana sayfa</Link>
         </div>
       </div>
     );
@@ -509,7 +511,7 @@ export default function PanelPage() {
     <main className="pn-page">
       <header className="pn-top">
         <div className="pn-top-inner">
-          <a href="/" className="msj-home"><ChevronLeft size={16} /> Ana sayfa</a>
+          <Link href="/" className="msj-home"><ChevronLeft size={16} /> Ana sayfa</Link>
           <div className="msj-title">
             <LayoutDashboard size={19} /> Kullanıcı Paneli
           </div>
@@ -618,7 +620,7 @@ export default function PanelPage() {
                 <div className="pn-empty">
                   <b>Henüz favori ilanınız yok.</b>
                   <p>Vitrindeki kartlarda kalp simgesine tıklayarak ilanları buraya ekleyin.</p>
-                  <a href="/#ilanlar" className="pn-btn primary">Vitrine göz at</a>
+                  <Link href="/#ilanlar" className="pn-btn primary">Vitrine göz at</Link>
                 </div>
               ) : (
                 <>
@@ -678,7 +680,7 @@ export default function PanelPage() {
                 <div className="pn-empty">
                   <b>Henüz bir konuşmanız yok.</b>
                   <p>Bir ilan sayfasından &quot;Mesaj gönder&quot; ile satıcıya yazabilirsiniz.</p>
-                  <a href="/#ilanlar" className="pn-btn primary">İlanlara göz at</a>
+                  <Link href="/#ilanlar" className="pn-btn primary">İlanlara göz at</Link>
                 </div>
               ) : (
                 <div className="pn-list">
@@ -725,14 +727,14 @@ export default function PanelPage() {
                   <h2>Kayıtlı aramalarım</h2>
                   <p>Ana sayfadaki gelişmiş aramada &quot;Aramayı kaydet&quot; ile yeni arama ekleyin.</p>
                 </div>
-                <a href="/#arama" className="pn-btn"><Search size={14} /> Yeni arama yap</a>
+                <Link href="/#arama" className="pn-btn"><Search size={14} /> Yeni arama yap</Link>
               </div>
 
               {saved.length === 0 ? (
                 <div className="pn-empty">
                   <b>Kayıtlı aramanız yok.</b>
                   <p>Filtreleri seçin, ardından arama panelindeki &quot;Aramayı kaydet&quot; düğmesine basın.</p>
-                  <a href="/#arama" className="pn-btn primary">Gelişmiş aramaya git</a>
+                  <Link href="/#arama" className="pn-btn primary">Gelişmiş aramaya git</Link>
                 </div>
               ) : (
                 <div className="pn-saved-list">

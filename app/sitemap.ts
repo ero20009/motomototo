@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order("created_at", { ascending: false })
     .limit(1000);
 
-  const listingRoutes: MetadataRoute.Sitemap = (listings || []).map((item: any) => ({
+  const listingRoutes: MetadataRoute.Sitemap = (listings || []).map((item) => ({
     url: `${baseUrl}/ilan/${item.id}`,
     ...(item.created_at ? { lastModified: new Date(item.created_at) } : {}),
     changeFrequency: "daily",

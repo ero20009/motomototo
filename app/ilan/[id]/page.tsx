@@ -69,18 +69,18 @@ const getListing = cache(async (id: string) => {
     .limit(6);
 
   if (!simErr && simRows && simRows.length > 0) {
-    const simIds = simRows.map((r: any) => r.id);
+    const simIds = simRows.map((r) => r.id);
     const covers: Record<string, string> = {};
     const { data: simMedia } = await supabase
       .from("listing_media")
       .select("listing_id, storage_key, is_cover, sort_order")
       .in("listing_id", simIds)
       .order("sort_order", { ascending: true });
-    (simMedia || []).forEach((m: any) => {
+    (simMedia || []).forEach((m) => {
       const key = String(m.listing_id);
       if (!covers[key] || m.is_cover) covers[key] = m.storage_key;
     });
-    similar = simRows.map((r: any) => {
+    similar = simRows.map((r) => {
       const key = covers[String(r.id)];
       return {
         id: String(r.id),

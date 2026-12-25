@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -217,7 +218,7 @@ function MessagesContent() {
         <p>Alıcı ve satıcılarla güvenle yazışmak için oturum açın.</p>
         <div className="msj-state-actions">
           <a href="/giris" className="vd-btn primary">Giriş yap</a>
-          <a href="/" className="vd-btn secondary">Ana sayfa</a>
+          <Link href="/" className="vd-btn secondary">Ana sayfa</Link>
         </div>
       </div>
     );
@@ -229,7 +230,7 @@ function MessagesContent() {
     <main className="msj-page">
       <header className="msj-top">
         <div className="msj-top-inner">
-          <a href="/" className="msj-home"><ChevronLeft size={16} /> Ana sayfa</a>
+          <Link href="/" className="msj-home"><ChevronLeft size={16} /> Ana sayfa</Link>
           <div className="msj-title">
             <MessageSquare size={19} /> Mesajlarım
           </div>
@@ -243,7 +244,7 @@ function MessagesContent() {
         <aside className="msj-list" aria-label="Konuşmalar">
           {conversations.length === 0 ? (
             <p className="msj-list-empty">
-              Henüz bir konuşmanız yok. Bir ilan sayfasından "Mesaj gönder" ile başlayın.
+              Henüz bir konuşmanız yok. Bir ilan sayfasından &quot;Mesaj gönder&quot; ile başlayın.
             </p>
           ) : (
             conversations.map((c) => {
@@ -283,7 +284,7 @@ function MessagesContent() {
                 ) : (
                   <strong>İlan sohbeti</strong>
                 )}
-                <a href="/#ilanlar" className="msj-back-link">İlanlara dön</a>
+                <Link href="/#ilanlar" className="msj-back-link">İlanlara dön</Link>
               </div>
 
               <div className="msj-messages">
@@ -329,7 +330,7 @@ function MessagesContent() {
             <div className="msj-chat-empty">
               <MessageSquare size={28} />
               <p>Yazışmayı görüntülemek için soldan bir konuşma seçin veya bir ilandan mesaj başlatın.</p>
-              <a href="/#ilanlar" className="vd-btn secondary"><ArrowLeft size={15} /> İlanlara göz at</a>
+                             <Link href="/#ilanlar" className="vd-btn secondary"><ArrowLeft size={15} /> İlanlara göz at</Link>
             </div>
           )}
         </section>

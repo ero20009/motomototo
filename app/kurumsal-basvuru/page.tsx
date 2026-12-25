@@ -85,8 +85,9 @@ export default function CorporateApplicationPage() {
 
       setSuccess(true);
       setTimeout(()=>router.push("/"), 3500);
-    } catch(err: any) {
-      setErrorMsg(err.message||"Başvuru sırasında beklenmeyen bir hata oluştu.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      setErrorMsg(message || "Başvuru sırasında beklenmeyen bir hata oluştu.");
     } finally { setLoading(false); }
   };
 
@@ -115,13 +116,13 @@ export default function CorporateApplicationPage() {
   return (
     <>
       <style>{pageStyles}</style>
-      <div className="topline"><div className="wrap topline-inner"><span>Motomototo · Kurumsal Başvuru</span><div><a href="/">Ana Sayfa</a></div></div></div>
+      <div className="topline"><div className="wrap topline-inner"><span>Motomototo · Kurumsal Başvuru</span><div><Link href="/">Ana Sayfa</Link></div></div></div>
 
       <header className="header">
         <div className="wrap nav">
           <Link className="logo" href="/" aria-label="Motomototo ana sayfa"><span className="logo-mark">M</span><span>MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span><small>ARAÇ PAZARYERİ</small></span></Link>
           <nav>
-            <a href="/#ilanlar">Araç bul</a>
+                         <Link href="/#ilanlar">Araç bul</Link>
             <a href="/kurumsal-basvuru" className="active">Kurumsal</a>
             <a href="/guvenli-alisveris">Güvenli alım satım</a>
           </nav>

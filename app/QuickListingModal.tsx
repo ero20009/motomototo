@@ -305,7 +305,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       onListingAdded(newListing);
       reset();
       setDone(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (inserted?.id) {
         await supabase.from("listing_media").delete().eq("listing_id", inserted.id);
         await supabase.from("listing_vehicle_info").delete().eq("listing_id", inserted.id);
@@ -314,7 +314,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       if (uploadedKeys.length > 0) {
         await supabase.storage.from("listing-images").remove(uploadedKeys);
       }
-      setError(err.message || "Beklenmeyen bir hata oluştu.");
+      const message = err instanceof Error ? err.message : String(err);
+      setError(message || "Beklenmeyen bir hata oluştu.");
     } finally {
       setLoading(false);
     }

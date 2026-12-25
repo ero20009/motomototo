@@ -108,7 +108,7 @@ export default function SafeShoppingPage() {
           <div className="gs-hero-inner">
             <div className="gs-eyebrow">Güvenli Alım Satım Kılavuzu</div>
             <h1>Güvenli <em>alım satım</em><br />için 6 altın kural</h1>
-            <p>Motomototo'da alıcı ve satıcı güvenliğini korumak için belirlenen temel işlem standartları.</p>
+            <p>Motomototo&apos;da alıcı ve satıcı güvenliğini korumak için belirlenen temel işlem standartları.</p>
             <div className="gs-hero-stats">
               <div className="gs-stat"><strong>%100</strong><span>Şeffaf ilan politikası</span></div>
               <div className="gs-stat"><strong>SSL</strong><span>Şifreli bağlantı</span></div>
@@ -132,7 +132,7 @@ export default function SafeShoppingPage() {
               <div className="gs-rule-num">02</div>
               <div className="gs-rule-icon"><BadgeCheck size={22} /></div>
               <h2>Onaylı Kurumsal Galeri Rozetini Tercih Edin</h2>
-              <p>Ticaret Bakanlığı Yetki Belgesi ve vergi levhası doğrulanmış <strong>"✓ Onaylı Galeri"</strong> rozetli kurumsal mağazaları tercih edin. Rozetsiz ilanlar için ek doğrulama yapın.</p>
+              <p>Ticaret Bakanlığı Yetki Belgesi ve vergi levhası doğrulanmış <strong>&quot;✓ Onaylı Galeri&quot;</strong> rozetli kurumsal mağazaları tercih edin. Rozetsiz ilanlar için ek doğrulama yapın.</p>
             </div>
 
             <div className="gs-rule-card">
