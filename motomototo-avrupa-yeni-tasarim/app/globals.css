@@ -3478,9 +3478,9 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
   .hero h1 { font-size: 28px; line-height: 1.18; }
 }
 
-/* ===== Hero: Copart tarzı geniş mavi banner ===== */
+/* ===== Hero: Copart tarzı geniş banner, sitenin kendi renkleriyle ===== */
 .hero {
-  background: linear-gradient(100deg, #063598 0%, #043BC7 38%, #122352 82%, #1D1E20 100%);
+  background: linear-gradient(135deg, #111827 0%, #3b1a10 60%, #7c2408 100%);
   padding: 122px 24px;
   text-align: center;
 }
@@ -3492,20 +3492,20 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
 }
 .hero .hero-content { color: #fff; }
 .hero h1 { color: #fff; font-size: 64px; line-height: 1.08; margin: 0 auto 20px; max-width: 1040px; }
-.hero h1 em { color: #FFB838 !important; }
-.hero .hero-content p { color: #DCE6FA; font-size: 19px; max-width: 640px; margin: 0 auto; }
+.hero h1 em { color: #FF8A4D !important; }
+.hero .hero-content p { color: #e5e7eb; font-size: 19px; max-width: 640px; margin: 0 auto; }
 .hero .hero-actions {
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
   gap: 14px; margin-top: 34px;
 }
 .hero .hero-cta {
   display: inline-flex; align-items: center; gap: 9px;
-  background: #FFB838; color: #14141A; font-size: 17px; font-weight: 700;
+  background: #DB3000; color: #fff; font-size: 17px; font-weight: 700;
   padding: 15px 32px; border-radius: 8px; text-decoration: none;
   box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
   transition: background .15s;
 }
-.hero .hero-cta:hover { background: #FFA61F; }
+.hero .hero-cta:hover { background: #AD2300; }
 .hero .hero-cta:focus-visible, .hero .hero-cta-ghost:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .hero .hero-cta-ghost {
   display: inline-flex; align-items: center; gap: 9px;
