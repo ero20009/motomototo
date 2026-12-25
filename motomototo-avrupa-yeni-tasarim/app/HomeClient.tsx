@@ -253,6 +253,10 @@ export default function HomeClient({
     }
     if (!window.location.hash) {
       setTimeout(() => scrollToId("arama"), 150);
+    } else {
+      // Hero arama formu /#ilanlar adresine gider: yüklemeden sonra hedefe kaydır.
+      const target = window.location.hash.slice(1);
+      setTimeout(() => scrollToId(target), 300);
     }
   }, []);
 
