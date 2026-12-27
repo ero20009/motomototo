@@ -87,6 +87,14 @@ type Props = {
   details?: ListingDetailsData | null;
 };
 
+const REPORT_REASONS = [
+  "İlanda belirtilen ürün/hizmet satılmış ya da kiralanmış",
+  "İlan kategorisi hatalı",
+  "İlan bilgileri hatalı veya yanlış",
+  "İlan birden fazla kere yayımlanmış",
+  "Diğer",
+];
+
 export default function ListingDetailClient({ listing, media, seller, similar, condition, details }: Props) {
   const { favs, toggle } = useFavorites();
   const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
@@ -100,6 +108,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [phoneLoading, setPhoneLoading] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
   const [reportDetail, setReportDetail] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
@@ -165,6 +174,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   }, [reportOpen]);
 
   const openReport = () => {
+    setReportReason("");
     setReportDetail("");
     setReportError(null);
     setReportSent(false);
@@ -174,8 +184,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
   const submitReport = async (e: FormEvent) => {
     e.preventDefault();
-    if (!reportDetail.trim()) {
-      setReportError("Lütfen şikayet açıklamasını yazın.");
+    if (!reportReason) {
+      setReportError("Lütfen şikayet nedeninizi belirtiniz.");
+      return;
+    }
+    if (reportReason === "Diğer" && !reportDetail.trim()) {
+      setReportError("Lütfen şikayet nedeninizi kısaca yazın.");
       return;
     }
     const reportKey = `mm_report_${listing.id}`;
@@ -197,8 +211,8 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
         {
           listing_id: listing.id,
           reporter_id: sess.session.user.id,
-          reason: "Açıklama",
-          details: reportDetail.trim(),
+          reason: reportReason,
+          details: reportDetail.trim() || null,
         },
       ]);
       if (error) {
@@ -670,7 +684,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             <div className="vd-report-head">
               <div>
                 <h2 id="vd-report-title">İlan ile İlgili Şikayetim Var</h2>
-                <p>Şikayetinizi kısaca yazın.</p>
+                <p>Lütfen şikayet nedeninizi belirtiniz.</p>
               </div>
               <button
                 type="button"
@@ -691,6 +705,27 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               </div>
             ) : (
               <form className="vd-report-form" onSubmit={submitReport}>
+                <div className="vd-report-opts" role="radiogroup" aria-label="Şikayet nedeni">
+                  {REPORT_REASONS.map((r) => (
+                    <label
+                      key={r}
+                      className={reportReason === r ? "vd-report-opt active" : "vd-report-opt"}
+                    >
+                      <input
+                        type="radio"
+                        name="report-reason"
+                        value={r}
+                        checked={reportReason === r}
+                        onChange={() => {
+                          setReportReason(r);
+                          setReportError(null);
+                        }}
+                      />
+                      <span>{r}</span>
+                    </label>
+                  ))}
+                </div>
+
                 <textarea
                   className="vd-report-text"
                   value={reportDetail}
@@ -698,11 +733,14 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                     setReportDetail(e.target.value);
                     setReportError(null);
                   }}
-                  placeholder="Şikayet açıklaması"
+                  placeholder={
+                    reportReason === "Diğer"
+                      ? "Şikayet nedeninizi kısaca yazın"
+                      : "Açıklama (isteğe bağlı)"
+                  }
                   aria-label="Şikayet açıklaması"
-                  rows={4}
+                  rows={3}
                   maxLength={1000}
-                  autoFocus
                 />
 
                 {reportError && (
