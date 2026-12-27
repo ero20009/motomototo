@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, Calendar, Car, MapPin, Search } from "lucide-react";
+import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { PROVINCES } from "@/lib/listings";
 import "./HeroBanner.css";
 
@@ -102,10 +103,22 @@ import Image from "next/image";
 export default function HeroBanner({
   brands = [],
   brand = "",
+  model = "",
 }: {
   brands?: string[];
   brand?: string;
+  model?: string;
 }) {
+  const [selectedBrand, setSelectedBrand] = useState(brand);
+  const [selectedModel, setSelectedModel] = useState(model);
+
+  const modelOptions = useMemo(() => {
+    if (!selectedBrand) return [];
+    return Array.from(new Set(MODELS_BY_BRAND[selectedBrand] ?? [])).sort(
+      (a, b) => a.localeCompare(b, "tr")
+    );
+  }, [selectedBrand]);
+
   return (
     <section className="motomoto-hero" aria-labelledby="hero-baslik">
       <Image
@@ -168,11 +181,44 @@ export default function HeroBanner({
             </span>
             <div className="moto-field-body">
               <label htmlFor="hb-brand">Marka</label>
-              <select key={brand} id="hb-brand" name="brand" defaultValue={brand}>
+              <select
+                id="hb-brand"
+                name="brand"
+                value={selectedBrand}
+                onChange={(e) => {
+                  setSelectedBrand(e.target.value);
+                  setSelectedModel("");
+                }}
+              >
                 <option value="">Tüm markalar</option>
                 {brands.map((brand) => (
                   <option key={brand} value={brand}>
                     {brand}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="moto-field">
+            <span className="moto-field-icon" aria-hidden="true">
+              <Car size={21} />
+            </span>
+            <div className="moto-field-body">
+              <label htmlFor="hb-model">Model</label>
+              <select
+                id="hb-model"
+                name="model"
+                value={selectedModel}
+                disabled={!selectedBrand}
+                onChange={(e) => setSelectedModel(e.target.value)}
+              >
+                <option value="">
+                  {selectedBrand ? "Tüm modeller" : "Önce marka seçin"}
+                </option>
+                {modelOptions.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
                   </option>
                 ))}
               </select>

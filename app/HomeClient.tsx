@@ -39,6 +39,7 @@ import {
   CATEGORY_OPTIONS,
   FUEL_OPTIONS,
   GEAR_OPTIONS,
+  PROVINCES,
   formatDate,
   formatPrice,
   parseCity,
@@ -173,6 +174,7 @@ export default function HomeClient({
   const provinceOptions = useMemo(
     () =>
       uniqueSorted([
+        ...PROVINCES,
         province,
         ...liveListings.map((i) => parseCity(i.city).province),
       ]),
@@ -379,7 +381,12 @@ export default function HomeClient({
 
       <main>
         {/* ── Hero ── */}
-        <HeroBanner brands={brandOptions} brand={brand} />
+        <HeroBanner
+          key={`${brand}|${model}`}
+          brands={brandOptions}
+          brand={brand}
+          model={model}
+        />
 
         {/* ── Gelişmiş Arama Paneli ── */}
         <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">

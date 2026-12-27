@@ -103,7 +103,7 @@
 .motomoto-search {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr 1.4fr 170px;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1.2fr 155px;
   align-items: stretch;
   width: 100%;
   max-width: 1240px;
