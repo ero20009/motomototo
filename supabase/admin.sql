@@ -148,3 +148,6 @@ grant select on public.listing_media to authenticated;
 grant select on public.listing_vehicle_info to authenticated;
 grant select, update on public.listing_reports to authenticated;
 grant usage, select on sequence public.listing_reports_id_seq to authenticated;
+
+-- 11) PostgREST şema önbelleğini yenile (yeni fonksiyonlar hemen görünsün)
+notify pgrst, 'reload schema';
