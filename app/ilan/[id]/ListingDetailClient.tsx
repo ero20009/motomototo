@@ -190,10 +190,15 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     setReportError(null);
     try {
       const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session) {
+        setReportError("Şikayet göndermek için giriş yapmalısınız.");
+        setReportBusy(false);
+        return;
+      }
       const { error } = await supabase.from("listing_reports").insert([
         {
           listing_id: listing.id,
-          reporter_id: sess.session?.user.id ?? null,
+          reporter_id: sess.session.user.id,
           reason: reportReason,
           details: reportDetail.trim() || null,
         },

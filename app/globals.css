@@ -3635,6 +3635,23 @@ h1 em, h2 em, h3 em, .hb-title em { font-style: normal !important; color: inheri
   .vit-grid { grid-template-columns: 1fr; gap: 14px; }
 }
 
+/* Ana sayfa: daha fazla ilan düğmesi */
+.vit-more { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; }
+.vit-more p { margin: 0; font-size: 13px; color: #b91c1c; }
+.vit-more button {
+  min-width: 220px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: 1.5px solid #d9e0e8;
+  background: #fff;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 800;
+  transition: border-color .15s, background .15s;
+}
+.vit-more button:hover:not(:disabled) { border-color: var(--blue); background: #FFF3ED; }
+.vit-more button:disabled { opacity: .6; cursor: not-allowed; }
+
 /* ===== Alt bölüm: 3 özellik kutusu, sıkı boşluklar ===== */
 .trust-row { grid-template-columns: repeat(3, 1fr); padding: 28px 0 34px; gap: 24px; }
 .listings.vit-section { padding-bottom: 36px; }

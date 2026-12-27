@@ -137,7 +137,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const unit = isHours ? "saat" : "km";
   const currencySign = listing.currency === "EUR" ? "€" : "₺";
   const title = `${listing.year} ${listing.brand} ${listing.model} - ${listing.city}`;
-  const description = `${listing.year} model ${listing.brand} ${listing.model}, ${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}, ${listing.fuel_type}, ${listing.transmission}. ${listing.city}'da ${Number(listing.price).toLocaleString("tr-TR")} ${currencySign}.`;
+  const description = `${listing.year} model ${listing.brand} ${listing.model}, ${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}, ${listing.fuel_type}, ${listing.transmission}. Konum: ${listing.city}. Fiyat: ${Number(listing.price).toLocaleString("tr-TR")} ${currencySign}.`;
   // Sosyal paylaşım için ilan fotoğrafından üretilen 1200x630 JPG görsel.
   // WebP fotoğrafları bazı platformlarda görünmediği için bu rota JPEG döndürür.
   const image = `/ilan/${listing.id}/image`;

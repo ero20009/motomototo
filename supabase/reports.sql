@@ -15,13 +15,15 @@ create index if not exists listing_reports_listing_idx
 
 alter table public.listing_reports enable row level security;
 
--- Ziyaretçi şikayet ekleyebilsin (okuma yalnızca yönetici / service role tarafında)
-grant usage on schema public to anon, authenticated;
-grant insert on public.listing_reports to anon, authenticated;
-grant usage, select on sequence public.listing_reports_id_seq to anon, authenticated;
+-- Şikayet: yalnızca giriş yapmış kullanıcı kendi adına ekleyebilir
+-- (okuma yalnızca yönetici / service role tarafında)
+grant usage on schema public to authenticated;
+grant insert on public.listing_reports to authenticated;
+grant usage, select on sequence public.listing_reports_id_seq to authenticated;
 
 drop policy if exists "herkes sikayet ekleyebilir" on public.listing_reports;
-create policy "herkes sikayet ekleyebilir"
+drop policy if exists "listing_reports_insert_own" on public.listing_reports;
+create policy "listing_reports_insert_own"
   on public.listing_reports
   for insert
-  with check (true);
+  with check (auth.uid() is not null and reporter_id = auth.uid());

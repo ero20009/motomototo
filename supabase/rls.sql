@@ -93,10 +93,12 @@ drop policy if exists "listing_views_insert_all" on public.listing_views;
 create policy "listing_views_insert_all" on public.listing_views
   for insert with check (true);
 
--- listing_reports: herkes ekleyebilir (spam koruması uygulama/trigger ile yapılmalı)
+-- listing_reports: yalnızca giriş yapmış kullanıcı kendi adına şikayet ekleyebilir
 drop policy if exists "listing_reports_insert_all" on public.listing_reports;
-create policy "listing_reports_insert_all" on public.listing_reports
-  for insert with check (true);
+drop policy if exists "listing_reports_insert_own" on public.listing_reports;
+create policy "listing_reports_insert_own" on public.listing_reports
+  for insert with check (auth.uid() is not null and reporter_id = auth.uid());
+revoke insert on public.listing_reports from anon;
 
 -- Ayrıcalıklı alan koruması: is_featured, boost_score, status, organization_id
 -- yalnızca servis rolü veya sahip tarafından değiştirilemez (status hariç, sahip taslak->aktif yapabilir)
@@ -104,6 +106,20 @@ create or replace function public.protect_listing_privileged_fields()
 returns trigger as $$
 begin
   if current_user <> 'service_role' then
+    if tg_op = 'INSERT' then
+      new.is_featured := false;
+      new.boost_score := 0;
+      new.status := 'draft';
+      if new.organization_id is not null and not exists (
+        select 1 from public.organization_members m
+        where m.organization_id = new.organization_id
+          and m.user_id = auth.uid()
+      ) then
+        new.organization_id := null;
+      end if;
+      return new;
+    end if;
+
     if new.is_featured is distinct from old.is_featured then
       new.is_featured := old.is_featured;
     end if;
@@ -126,13 +142,30 @@ $$ language plpgsql;
 
 drop trigger if exists protect_listing_privileged_fields on public.listings;
 create trigger protect_listing_privileged_fields
-  before update on public.listings
+  before insert or update on public.listings
   for each row execute function public.protect_listing_privileged_fields();
 
 -- Tekrar eden görüntüleme/şikayet kayıtlarını sınırla (spam koruması)
+alter table public.listing_views add column if not exists client_key text;
+
 create or replace function public.limit_listing_views()
 returns trigger as $$
+declare
+  v_headers jsonb;
+  v_ip text;
 begin
+  begin
+    v_headers := coalesce(current_setting('request.headers', true)::jsonb, '{}'::jsonb);
+    v_ip := coalesce(v_headers ->> 'x-forwarded-for', v_headers ->> 'cf-connecting-ip', '');
+  exception when others then
+    v_ip := '';
+  end;
+
+  v_ip := trim(split_part(coalesce(v_ip, ''), ',', 1));
+  if length(v_ip) > 0 then
+    new.client_key := md5(v_ip || '|' || new.listing_id::text);
+  end if;
+
   if (select count(*) from public.listing_views
       where listing_id = new.listing_id
         and created_at > now() - interval '1 hour') > 1000 then
@@ -171,5 +204,8 @@ do $$ begin
   end if;
   if not exists (select 1 from pg_indexes where indexname = 'uniq_listing_report_user') then
     create unique index uniq_listing_report_user on public.listing_reports (listing_id, reporter_id) where reporter_id is not null;
+  end if;
+  if not exists (select 1 from pg_indexes where indexname = 'uniq_listing_view_client') then
+    create unique index uniq_listing_view_client on public.listing_views (listing_id, client_key) where client_key is not null;
   end if;
 end $$;

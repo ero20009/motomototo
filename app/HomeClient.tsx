@@ -33,6 +33,7 @@ import CountUp from "./components/CountUp";
 import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
+import { fetchHomeListings, HOME_PAGE_SIZE } from "@/lib/homeListings";
 import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { DISTRICTS_BY_PROVINCE } from "@/lib/districts";
 import {
@@ -119,10 +120,33 @@ export default function HomeClient({
   }, []);
 
   const [liveListings, setLiveListings] = useState<ListingCard[]>(initialListings);
+  const [hasMore, setHasMore] = useState(initialListings.length >= HOME_PAGE_SIZE);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  const nextOffset = useRef(initialListings.length);
 
   const handleListingAdded = useCallback((newListing: ListingCard) => {
     setLiveListings((prev) => [newListing, ...prev]);
   }, []);
+
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    try {
+      const from = nextOffset.current;
+      const next = await fetchHomeListings(from, from + HOME_PAGE_SIZE - 1);
+      nextOffset.current = from + next.length;
+      setLiveListings((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...next.filter((n) => !seen.has(n.id))];
+      });
+      setHasMore(next.length === HOME_PAGE_SIZE);
+    } catch {
+      setLoadMoreError("İlanlar şu an yüklenemedi. Lütfen tekrar deneyin.");
+    }
+    setLoadingMore(false);
+  };
 
   useEffect(() => {
     if (!loggedIn) return;
@@ -730,6 +754,7 @@ export default function HomeClient({
               </div>
             )
           ) : (
+            <>
             <div className="vit-grid">
               {list.map((i) => {
                 const saved = favs.includes(i.id);
@@ -811,6 +836,17 @@ export default function HomeClient({
                 );
               })}
             </div>
+            {(hasMore || loadMoreError) && (
+              <div className="vit-more">
+                {loadMoreError && <p role="alert">{loadMoreError}</p>}
+                {hasMore && (
+                  <button type="button" onClick={loadMore} disabled={loadingMore}>
+                    {loadingMore ? "Yükleniyor…" : "Daha fazla ilan göster"}
+                  </button>
+                )}
+              </div>
+            )}
+            </>
           )}
         </section>
 
