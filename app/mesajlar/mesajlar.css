@@ -151,6 +151,26 @@
 }
 .msj-chat-empty p { max-width: 330px; margin: 0; line-height: 1.6; }
 .msj-chat-empty .vd-btn { width: auto; }
+
+.vd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  border: 0;
+  text-align: center;
+  transition: background .15s, border-color .15s;
+  text-decoration: none;
+}
+.vd-btn.primary { background: #DB3000; color: #fff; box-shadow: 0 8px 20px #DB300030; }
+.vd-btn.primary:hover { background: #AD2300; }
+.vd-btn.secondary { background: #fff; border: 1.5px solid #cfdae6; color: #0e2138; }
+.vd-btn.secondary:hover { background: #FFF3ED; border-color: #aebfd2; }
 @media (max-width: 760px) {.msj-shell { grid-template-columns: 1fr; min-height: 0; }
 .msj-list { border-right: 0; border-bottom: 1px solid var(--line); max-height: 200px; }
 .msj-messages { max-height: 360px; }
