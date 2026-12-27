@@ -309,10 +309,21 @@ export default function AdminPage() {
       }
       setUserId(user.id);
       setEmail(user.email || "");
-      const { data: adminFlag, error: profErr } = await supabase.schema("public").rpc("is_admin");
+      // Önce profiles tablosundan doğrudan oku (RPC'den bağımsız)
+      const { data: prof, error: profErr } = await supabase
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", user.id)
+        .maybeSingle();
       if (cancelled) return;
-      if (profErr) setAdminError(profErr.message + " (public)");
-      const admin = Boolean(adminFlag);
+      let admin = Boolean((prof as { is_admin?: boolean } | null)?.is_admin);
+      if (profErr) setAdminError(profErr.message);
+      if (!prof) {
+        // Yedek: RPC
+        const { data: adminFlag, error: rpcErr } = await supabase.schema("public").rpc("is_admin");
+        if (rpcErr) setAdminError(rpcErr.message + " (rpc)");
+        admin = Boolean(adminFlag);
+      }
       setIsAdmin(admin);
       if (admin) {
         await Promise.all([loadCounts(), loadLogs(), loadViews(), loadOrganizations()]);

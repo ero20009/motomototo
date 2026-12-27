@@ -208,10 +208,13 @@ export default function PanelPage() {
           .from("conversations")
           .select("*")
           .order("last_message_at", { ascending: false, nullsFirst: false }),
-        supabase.rpc("is_admin"),
+        supabase.schema("public").rpc("is_admin"),
       ]);
       if (cancelled) return;
-      setIsAdmin(Boolean(adminRes.data));
+      setIsAdmin(
+        Boolean((profRes.data as { is_admin?: boolean } | null)?.is_admin) ||
+          Boolean(adminRes.data)
+      );
 
       if (profRes.data) {
         const p = profRes.data as { full_name?: string; phone?: string; address?: string } | null;
