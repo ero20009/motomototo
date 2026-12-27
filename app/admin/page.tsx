@@ -7,17 +7,17 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
   BarChart3,
+  Building2,
   Car,
   Check,
   ChevronLeft,
   Flag,
   LayoutDashboard,
   MessageSquare,
-  Settings,
+  ScrollText,
   ShieldCheck,
   Star,
   Users,
-  ScrollText,
 } from "lucide-react";
 import { formatPrice, parseCity } from "@/lib/listings";
 import "../panel/panel.css";
@@ -28,9 +28,9 @@ type Tab =
   | "kullanicilar"
   | "sikayetler"
   | "vitrin"
+  | "magaza"
   | "mesajlar"
   | "istatistikler"
-  | "ayarlar"
   | "kayitlar";
 
 type ListingRow = {
@@ -65,6 +65,7 @@ type ReportRow = {
   status: string;
   created_at: string;
   resolved_at: string | null;
+  resolved_by?: string | null;
 };
 
 type ProfileRow = {
@@ -105,6 +106,37 @@ type AdminLogRow = {
   created_at: string;
 };
 
+type OrgRow = {
+  id: string;
+  name: string | null;
+  slug: string | null;
+  city: string | null;
+  country_code: string | null;
+  tax_number: string | null;
+  tax_office: string | null;
+  trade_license_no: string | null;
+  verification_status: string | null;
+  tax_doc_path?: string | null;
+  license_doc_path?: string | null;
+  created_at: string | null;
+};
+
+type Counts = {
+  total: number;
+  active: number;
+  draft: number;
+  rejected: number;
+  sold: number;
+  passive: number;
+  featured: number;
+  users: number;
+  pendingReports: number;
+  conversations: number;
+  organizations: number;
+};
+
+const PAGE_SIZE = 50;
+
 function listingTitle(l: { year: number; brand: string; model: string }) {
   return `${l.year} ${l.brand} ${l.model}`;
 }
@@ -129,35 +161,57 @@ export default function AdminPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("ozet");
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const [listings, setListings] = useState<ListingRow[]>([]);
-  const [reports, setReports] = useState<ReportRow[]>([]);
-  const [profiles, setProfiles] = useState<ProfileRow[]>([]);
-  const [conversations, setConversations] = useState<ConversationRow[]>([]);
-  const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [logs, setLogs] = useState<AdminLogRow[]>([]);
-  const [covers, setCovers] = useState<Record<string, string>>({});
-  const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
-  const [editListing, setEditListing] = useState<ListingRow | null>(null);
-  const [editMedia, setEditMedia] = useState<MediaRow[]>([]);
-  const [editForm, setEditForm] = useState({ brand: "", model: "", year: "", price: "", currency: "TL", city: "", description: "", status: "draft" });
-  const [editBusy, setEditBusy] = useState(false);
-  const [settings, setSettings] = useState<Record<string, string>>({
-    site_notice: "",
-    contact_email: "",
-    contact_phone: "",
+  const [counts, setCounts] = useState<Counts>({
+    total: 0, active: 0, draft: 0, rejected: 0, sold: 0, passive: 0,
+    featured: 0, users: 0, pendingReports: 0, conversations: 0, organizations: 0,
   });
 
+  const [listings, setListings] = useState<ListingRow[]>([]);
+  const [listingTotal, setListingTotal] = useState(0);
+  const [listingPage, setListingPage] = useState(0);
   const [listingQuery, setListingQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("all");
   const [listingCity, setListingCity] = useState("");
   const [listingBrand, setListingBrand] = useState("");
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
-  const [banDays, setBanDays] = useState<Record<string, string>>({});
+
+  const [profiles, setProfiles] = useState<ProfileRow[]>([]);
+  const [userTotal, setUserTotal] = useState(0);
+  const [userPage, setUserPage] = useState(0);
   const [userQuery, setUserQuery] = useState("");
+  const [banDays, setBanDays] = useState<Record<string, string>>({});
+
+  const [reports, setReports] = useState<ReportRow[]>([]);
+  const [reportTotal, setReportTotal] = useState(0);
+  const [reportPage, setReportPage] = useState(0);
+
+  const [conversations, setConversations] = useState<ConversationRow[]>([]);
+  const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [reportedListingIds, setReportedListingIds] = useState<string[]>([]);
+
+  const [organizations, setOrganizations] = useState<OrgRow[]>([]);
+  const [logs, setLogs] = useState<AdminLogRow[]>([]);
+  const [covers, setCovers] = useState<Record<string, string>>({});
+  const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
+
+  const [editListing, setEditListing] = useState<ListingRow | null>(null);
+  const [editMedia, setEditMedia] = useState<MediaRow[]>([]);
+  const [editForm, setEditForm] = useState({ brand: "", model: "", year: "", price: "", currency: "TL", city: "", description: "", status: "draft" });
+  const [editBusy, setEditBusy] = useState(false);
+
   const [busyId, setBusyId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const coverUrl = useCallback(
+    (id: string) =>
+      covers[id]
+        ? supabase.storage.from("listing-images").getPublicUrl(covers[id]).data.publicUrl
+        : "/placeholder-car.svg",
+    [covers]
+  );
 
   const loadCovers = useCallback(async (ids: string[]) => {
     const unique = Array.from(new Set(ids.filter(Boolean)));
@@ -173,18 +227,8 @@ export default function AdminPage() {
       const key = String(m.listing_id);
       if (!next[key]) next[key] = m.storage_key;
     });
-    if (Object.keys(next).length > 0) {
-      setCovers((prev) => ({ ...prev, ...next }));
-    }
+    if (Object.keys(next).length > 0) setCovers((prev) => ({ ...prev, ...next }));
   }, []);
-
-  const coverUrl = useCallback(
-    (id: string) =>
-      covers[id]
-        ? supabase.storage.from("listing-images").getPublicUrl(covers[id]).data.publicUrl
-        : "/placeholder-car.svg",
-    [covers]
-  );
 
   const logAction = useCallback(
     async (action: string, targetType: string, targetId: string, details?: Record<string, unknown>) => {
@@ -200,40 +244,58 @@ export default function AdminPage() {
     [userId]
   );
 
-  const loadAll = useCallback(async () => {
-    const [lRes, rRes, pRes, cRes, mRes, logRes, sRes, vRes] = await Promise.all([
-      supabase.from("listings").select("*").order("created_at", { ascending: false }).limit(500),
-      supabase.from("listing_reports").select("*").order("created_at", { ascending: false }).limit(500),
-      supabase.from("profiles").select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, created_at").order("created_at", { ascending: false }).limit(500),
-      supabase.from("conversations").select("id, listing_id, buyer_id, seller_id, last_message_at").order("last_message_at", { ascending: false }).limit(100),
-      supabase.from("messages").select("id, conversation_id, sender_id, content, created_at").order("created_at", { ascending: false }).limit(200),
-      supabase.from("admin_logs").select("*").order("created_at", { ascending: false }).limit(100),
-      supabase.from("site_settings").select("key, value"),
-      supabase.from("listing_views").select("listing_id"),
+  const loadCounts = useCallback(async () => {
+    const head = { count: "exact" as const, head: true };
+    const [t, a, d, rj, s, p, f, u, rp, c, o] = await Promise.all([
+      supabase.from("listings").select("id", head),
+      supabase.from("listings").select("id", head).eq("status", "active"),
+      supabase.from("listings").select("id", head).eq("status", "draft"),
+      supabase.from("listings").select("id", head).eq("status", "rejected"),
+      supabase.from("listings").select("id", head).eq("status", "sold"),
+      supabase.from("listings").select("id", head).eq("status", "passive"),
+      supabase.from("listings").select("id", head).eq("is_featured", true),
+      supabase.from("profiles").select("id", head),
+      supabase.from("listing_reports").select("id", head).neq("status", "resolved"),
+      supabase.from("conversations").select("id", head),
+      supabase.from("organizations").select("id", head),
     ]);
-    const ls = (lRes.data as ListingRow[]) || [];
-    setListings(ls);
-    setReports((rRes.data as ReportRow[]) || []);
-    setProfiles((pRes.data as ProfileRow[]) || []);
-    setConversations((cRes.data as ConversationRow[]) || []);
-    setMessages((mRes.data as MessageRow[]) || []);
-    setLogs((logRes.data as AdminLogRow[]) || []);
-    const sRows = (sRes.data as { key: string; value: unknown }[]) || [];
-    if (sRows.length > 0) {
-      const next: Record<string, string> = { site_notice: "", contact_email: "", contact_phone: "" };
-      sRows.forEach((r) => {
-        const v = r.value;
-        next[r.key] = typeof v === "string" ? v : (v && typeof v === "object" && "text" in (v as Record<string, unknown>) ? String((v as Record<string, unknown>).text) : JSON.stringify(v));
-      });
-      setSettings((prev) => ({ ...prev, ...next }));
-    }
+    setCounts({
+      total: t.count || 0,
+      active: a.count || 0,
+      draft: d.count || 0,
+      rejected: rj.count || 0,
+      sold: s.count || 0,
+      passive: p.count || 0,
+      featured: f.count || 0,
+      users: u.count || 0,
+      pendingReports: rp.count || 0,
+      conversations: c.count || 0,
+      organizations: o.count || 0,
+    });
+  }, []);
+
+  const loadLogs = useCallback(async () => {
+    const { data } = await supabase.from("admin_logs").select("*").order("created_at", { ascending: false }).limit(100);
+    setLogs((data as AdminLogRow[]) || []);
+  }, []);
+
+  const loadViews = useCallback(async () => {
+    const { data } = await supabase.rpc("admin_listing_view_counts");
     const vc: Record<string, number> = {};
-    ((vRes.data as { listing_id: string }[]) || []).forEach((r) => {
-      vc[r.listing_id] = (vc[r.listing_id] || 0) + 1;
+    ((data as { listing_id: string; views: number }[]) || []).forEach((r) => {
+      vc[r.listing_id] = Number(r.views) || 0;
     });
     setViewCounts(vc);
-    loadCovers(ls.map((l) => l.id));
-  }, [loadCovers]);
+  }, []);
+
+  const loadOrganizations = useCallback(async () => {
+    const { data } = await supabase
+      .from("organizations")
+      .select("id, name, slug, city, country_code, tax_number, tax_office, trade_license_no, verification_status, tax_doc_path, license_doc_path, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    setOrganizations((data as OrgRow[]) || []);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -253,7 +315,7 @@ export default function AdminPage() {
       const admin = Boolean(adminFlag);
       setIsAdmin(admin);
       if (admin) {
-        await loadAll();
+        await Promise.all([loadCounts(), loadLogs(), loadViews(), loadOrganizations()]);
       }
       setLoading(false);
     }
@@ -261,57 +323,133 @@ export default function AdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadAll]);
+  }, [loadCounts, loadLogs, loadViews, loadOrganizations]);
 
-  const listingCounts = useMemo(() => {
-    const total = listings.length;
-    const active = listings.filter((l) => l.status === "active").length;
-    const draft = listings.filter((l) => l.status === "draft").length;
-    const sold = listings.filter((l) => l.status === "sold").length;
-    const passive = listings.filter((l) => l.status === "passive").length;
-    const rejected = listings.filter((l) => l.status === "rejected").length;
-    const featured = listings.filter((l) => l.is_featured).length;
-    return { total, active, draft, sold, passive, rejected, featured };
-  }, [listings]);
+  // İlan listesi: filtreler ve sayfalama veritabanında
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    async function load() {
+      let q = supabase
+        .from("listings")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(listingPage * PAGE_SIZE, listingPage * PAGE_SIZE + PAGE_SIZE - 1);
+      if (listingStatus !== "all") q = q.eq("status", listingStatus);
+      if (listingBrand.trim()) q = q.ilike("brand", `%${listingBrand.trim()}%`);
+      if (listingCity.trim()) q = q.ilike("city", `%${listingCity.trim()}%`);
+      if (listingQuery.trim()) {
+        const term = listingQuery.trim();
+        q = q.or(`brand.ilike.%${term}%,model.ilike.%${term}%,city.ilike.%${term}%`);
+      }
+      const min = priceMin.trim() === "" ? null : Number(priceMin);
+      const max = priceMax.trim() === "" ? null : Number(priceMax);
+      if (min !== null && !Number.isNaN(min)) q = q.gte("price", min);
+      if (max !== null && !Number.isNaN(max)) q = q.lte("price", max);
+      const { data, count } = await q;
+      if (cancelled) return;
+      const rows = (data as ListingRow[]) || [];
+      setListings(rows);
+      setListingTotal(count || 0);
+      loadCovers(rows.map((l) => l.id));
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, listingPage, listingStatus, listingBrand, listingCity, listingQuery, priceMin, priceMax, refreshKey, loadCovers]);
 
-  const pendingReports = useMemo(
-    () => reports.filter((r) => r.status !== "resolved").length,
-    [reports]
-  );
+  // Üye listesi: arama ve sayfalama veritabanında
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    async function load() {
+      let q = supabase
+        .from("profiles")
+        .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
+      if (userQuery.trim()) {
+        const term = userQuery.trim();
+        q = q.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
+      }
+      const { data, count } = await q;
+      if (cancelled) return;
+      setProfiles((data as ProfileRow[]) || []);
+      setUserTotal(count || 0);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, userPage, userQuery, refreshKey]);
 
-  const filteredListings = useMemo(() => {
-    const q = listingQuery.trim().toLowerCase();
-    const cityQ = listingCity.trim().toLowerCase();
-    const brandQ = listingBrand.trim().toLowerCase();
-    const min = priceMin.trim() === "" ? null : Number(priceMin);
-    const max = priceMax.trim() === "" ? null : Number(priceMax);
-    return listings.filter((l) => {
-      if (listingStatus !== "all" && (l.status || "draft") !== listingStatus) return false;
-      if (brandQ && !l.brand.toLowerCase().includes(brandQ)) return false;
-      if (cityQ && !(l.city || "").toLowerCase().includes(cityQ)) return false;
-      if (min !== null && !Number.isNaN(min) && l.price < min) return false;
-      if (max !== null && !Number.isNaN(max) && l.price > max) return false;
-      if (!q) return true;
-      return (
-        l.brand.toLowerCase().includes(q) ||
-        l.model.toLowerCase().includes(q) ||
-        String(l.year).includes(q) ||
-        (l.city || "").toLowerCase().includes(q)
-      );
-    });
-  }, [listings, listingQuery, listingStatus, listingCity, listingBrand, priceMin, priceMax]);
+  // Şikayet listesi: sayfalama veritabanında
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    async function load() {
+      const { data, count } = await supabase
+        .from("listing_reports")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(reportPage * PAGE_SIZE, reportPage * PAGE_SIZE + PAGE_SIZE - 1);
+      if (cancelled) return;
+      setReports((data as ReportRow[]) || []);
+      setReportTotal(count || 0);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, reportPage, refreshKey]);
 
-  const filteredProfiles = useMemo(() => {
-    const q = userQuery.trim().toLowerCase();
-    if (!q) return profiles;
-    return profiles.filter((p) => {
-      return (
-        (p.full_name || "").toLowerCase().includes(q) ||
-        (p.phone || "").toLowerCase().includes(q) ||
-        p.id.toLowerCase().includes(q)
-      );
-    });
-  }, [profiles, userQuery]);
+  // Mesaj denetimi: yalnızca şikayet edilen ilanların konuşmaları (KVKK)
+  useEffect(() => {
+    if (!isAdmin || tab !== "mesajlar") return;
+    let cancelled = false;
+    async function load() {
+      const { data: rep } = await supabase
+        .from("listing_reports")
+        .select("listing_id")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      const ids = Array.from(new Set(((rep as { listing_id: string }[]) || []).map((r) => r.listing_id).filter(Boolean)));
+      if (cancelled) return;
+      setReportedListingIds(ids);
+      if (ids.length === 0) {
+        setConversations([]);
+        setMessages([]);
+        return;
+      }
+      const { data: conv } = await supabase
+        .from("conversations")
+        .select("id, listing_id, buyer_id, seller_id, last_message_at")
+        .in("listing_id", ids)
+        .order("last_message_at", { ascending: false })
+        .limit(100);
+      if (cancelled) return;
+      const convs = (conv as ConversationRow[]) || [];
+      setConversations(convs);
+      const convIds = convs.map((c) => c.id);
+      if (convIds.length === 0) {
+        setMessages([]);
+        return;
+      }
+      const { data: msgs } = await supabase
+        .from("messages")
+        .select("id, conversation_id, sender_id, content, created_at")
+        .in("conversation_id", convIds)
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (cancelled) return;
+      setMessages((msgs as MessageRow[]) || []);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, tab, refreshKey]);
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -356,7 +494,7 @@ export default function AdminPage() {
         setListings((prev) => prev.map((l) => (l.id === id ? { ...l, status: next } : l)));
         setMsg({ type: "ok", text: "İlan durumu güncellendi." });
         await logAction("listing_status", "listing", id, { status: next });
-        setLogs((prev) => [{ id: Date.now(), admin_id: userId, action: "listing_status", target_type: "listing", target_id: id, details: { status: next }, created_at: new Date().toISOString() }, ...prev].slice(0, 100));
+        setRefreshKey((k) => k + 1);
       }
       setBusyId(null);
     },
@@ -375,7 +513,7 @@ export default function AdminPage() {
         setListings((prev) => prev.map((l) => (l.id === id ? { ...l, is_featured: value } : l)));
         setMsg({ type: "ok", text: value ? "İlan vitrine alındı." : "İlan vitrinden çıkarıldı." });
         await logAction("listing_featured", "listing", id, { is_featured: value });
-        setLogs((prev) => [{ id: Date.now(), admin_id: userId, action: "listing_featured", target_type: "listing", target_id: id, details: { is_featured: value }, created_at: new Date().toISOString() }, ...prev].slice(0, 100));
+        setRefreshKey((k) => k + 1);
       }
       setBusyId(null);
     },
@@ -401,7 +539,7 @@ export default function AdminPage() {
         );
         setMsg({ type: "ok", text: "Şikayet sonuçlandırıldı." });
         await logAction("report_resolved", "report", String(id), {});
-        setLogs((prev) => [{ id: Date.now(), admin_id: userId, action: "report_resolved", target_type: "report", target_id: String(id), details: {}, created_at: new Date().toISOString() }, ...prev].slice(0, 100));
+        setRefreshKey((k) => k + 1);
       }
       setBusyId(null);
     },
@@ -425,7 +563,7 @@ export default function AdminPage() {
         setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, ...payload } : p)));
         setMsg({ type: "ok", text: banned ? "Kullanıcı engellendi." : "Kullanıcı engeli kaldırıldı." });
         await logAction(banned ? "user_ban" : "user_unban", "profile", profileId, payload);
-        setLogs((prev) => [{ id: Date.now(), admin_id: userId, action: banned ? "user_ban" : "user_unban", target_type: "profile", target_id: profileId, details: payload, created_at: new Date().toISOString() }, ...prev].slice(0, 100));
+        setRefreshKey((k) => k + 1);
       }
       setBusyId(null);
     },
@@ -444,6 +582,25 @@ export default function AdminPage() {
         setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_suspicious: value } : p)));
         setMsg({ type: "ok", text: value ? "Kullanıcı şüpheli olarak işaretlendi." : "Şüpheli işareti kaldırıldı." });
         await logAction(value ? "user_suspicious" : "user_suspicious_clear", "profile", profileId, { is_suspicious: value });
+      }
+      setBusyId(null);
+    },
+    [userId, busyId, logAction]
+  );
+
+  const handleOrgStatus = useCallback(
+    async (orgId: string, status: "approved" | "rejected" | "pending") => {
+      if (!userId || busyId) return;
+      setBusyId(orgId);
+      setMsg(null);
+      const { error } = await supabase.from("organizations").update({ verification_status: status }).eq("id", orgId);
+      if (error) {
+        setMsg({ type: "err", text: "Mağaza güncellenemedi: " + error.message });
+      } else {
+        setOrganizations((prev) => prev.map((o) => (o.id === orgId ? { ...o, verification_status: status } : o)));
+        setMsg({ type: "ok", text: status === "approved" ? "Mağaza onaylandı." : status === "rejected" ? "Mağaza reddedildi." : "Mağaza beklemeye alındı." });
+        await logAction("organization_status", "organization", orgId, { verification_status: status });
+        setRefreshKey((k) => k + 1);
       }
       setBusyId(null);
     },
@@ -492,31 +649,11 @@ export default function AdminPage() {
       setListings((prev) => prev.map((l) => (l.id === editListing.id ? { ...l, ...payload } : l)));
       setMsg({ type: "ok", text: "İlan güncellendi." });
       await logAction("listing_update", "listing", editListing.id, payload);
-      setLogs((prev) => [{ id: Date.now(), admin_id: userId || "", action: "listing_update", target_type: "listing", target_id: editListing.id, details: payload, created_at: new Date().toISOString() }, ...prev].slice(0, 100));
+      setRefreshKey((k) => k + 1);
       setEditListing(null);
     }
     setEditBusy(false);
-  }, [editListing, editBusy, editForm, logAction, userId]);
-
-  const handleSaveSettings = useCallback(async () => {
-    if (!userId || busyId) return;
-    setBusyId("settings");
-    setMsg(null);
-    const rows = Object.entries(settings).map(([key, value]) => ({
-      key,
-      value: { text: value },
-      updated_at: new Date().toISOString(),
-      updated_by: userId,
-    }));
-    const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
-    if (error) {
-      setMsg({ type: "err", text: "Ayarlar kaydedilemedi: " + error.message });
-    } else {
-      setMsg({ type: "ok", text: "Ayarlar kaydedildi." });
-      await logAction("settings_update", "site_settings", "all", {});
-    }
-    setBusyId(null);
-  }, [userId, busyId, settings, logAction]);
+  }, [editListing, editBusy, editForm, logAction]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -559,15 +696,19 @@ export default function AdminPage() {
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: "ozet", label: "Genel bakış", icon: <LayoutDashboard size={16} /> },
-    { id: "ilanlar", label: "İlan yönetimi", icon: <Car size={16} />, badge: listings.length },
-    { id: "kullanicilar", label: "Üye yönetimi", icon: <Users size={16} />, badge: profiles.length },
-    { id: "sikayetler", label: "Şikayetler", icon: <Flag size={16} />, badge: pendingReports },
-    { id: "vitrin", label: "Vitrin yönetimi", icon: <Star size={16} />, badge: listingCounts.featured },
-    { id: "mesajlar", label: "Mesaj denetimi", icon: <MessageSquare size={16} />, badge: conversations.length },
+    { id: "ilanlar", label: "İlan yönetimi", icon: <Car size={16} />, badge: counts.total },
+    { id: "kullanicilar", label: "Üye yönetimi", icon: <Users size={16} />, badge: counts.users },
+    { id: "sikayetler", label: "Şikâyetler", icon: <Flag size={16} />, badge: counts.pendingReports },
+    { id: "vitrin", label: "Vitrin yönetimi", icon: <Star size={16} />, badge: counts.featured },
+    { id: "magaza", label: "Mağaza onayı", icon: <Building2 size={16} />, badge: organizations.filter((o) => o.verification_status !== "approved").length },
+    { id: "mesajlar", label: "Mesaj denetimi", icon: <MessageSquare size={16} /> },
     { id: "istatistikler", label: "İstatistikler", icon: <BarChart3 size={16} /> },
-    { id: "ayarlar", label: "Site ayarları", icon: <Settings size={16} /> },
     { id: "kayitlar", label: "Yönetici kayıtları", icon: <ScrollText size={16} />, badge: logs.length },
   ];
+
+  const listingPages = Math.max(1, Math.ceil(listingTotal / PAGE_SIZE));
+  const userPages = Math.max(1, Math.ceil(userTotal / PAGE_SIZE));
+  const reportPages = Math.max(1, Math.ceil(reportTotal / PAGE_SIZE));
 
   return (
     <main className="pn-page">
@@ -612,17 +753,17 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="pn-stats-grid">
-                <div className="pn-stat"><b>{listingCounts.total}</b><span>Toplam ilan</span></div>
-                <div className="pn-stat"><b>{listingCounts.active}</b><span>Yayındaki ilan</span></div>
-                <div className="pn-stat"><b>{listingCounts.draft}</b><span>Bekleyen ilan</span></div>
-                <div className="pn-stat"><b>{listingCounts.rejected}</b><span>Reddedilen ilan</span></div>
-                <div className="pn-stat"><b>{profiles.length}</b><span>Kullanıcı</span></div>
-                <div className="pn-stat"><b>{pendingReports}</b><span>Açık şikayet</span></div>
-                <div className="pn-stat"><b>{listingCounts.featured}</b><span>Vitrindeki ilan</span></div>
-                <div className="pn-stat"><b>{conversations.length}</b><span>Sohbet</span></div>
+                <div className="pn-stat"><b>{counts.total}</b><span>Toplam ilan</span></div>
+                <div className="pn-stat"><b>{counts.active}</b><span>Yayındaki ilan</span></div>
+                <div className="pn-stat"><b>{counts.draft}</b><span>Bekleyen ilan</span></div>
+                <div className="pn-stat"><b>{counts.rejected}</b><span>Reddedilen ilan</span></div>
+                <div className="pn-stat"><b>{counts.users}</b><span>Kullanıcı</span></div>
+                <div className="pn-stat"><b>{counts.pendingReports}</b><span>Açık şikayet</span></div>
+                <div className="pn-stat"><b>{counts.featured}</b><span>Vitrindeki ilan</span></div>
+                <div className="pn-stat"><b>{counts.organizations}</b><span>Mağaza</span></div>
               </div>
               <p className="pn-note">
-                Güvenlik notu: Yönetici yetkisi Supabase RLS ile kontrol edilir. Bu sayfayı gizlemek tek başına yeterli değildir.
+                Güvenlik notu: Yönetici yetkisi Supabase RLS ile sunucu tarafında kontrol edilir. Bu sayfayı gizlemek tek başına yeterli değildir.
               </p>
             </div>
           )}
@@ -632,15 +773,15 @@ export default function AdminPage() {
               <div className="pn-head">
                 <div>
                   <h2>İlan yönetimi</h2>
-                  <p>{filteredListings.length} ilan listeleniyor.</p>
+                  <p>{listingTotal} ilan · sayfa {listingPage + 1} / {listingPages}</p>
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <input type="search" placeholder="Marka, model, yıl" value={listingQuery} onChange={(e) => setListingQuery(e.target.value)} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }} />
-                  <input type="search" placeholder="Marka" value={listingBrand} onChange={(e) => setListingBrand(e.target.value)} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 120 }} />
-                  <input type="search" placeholder="Şehir" value={listingCity} onChange={(e) => setListingCity(e.target.value)} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 120 }} />
-                  <input type="number" placeholder="Min fiyat" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 100 }} />
-                  <input type="number" placeholder="Max fiyat" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 100 }} />
-                  <select value={listingStatus} onChange={(e) => setListingStatus(e.target.value)} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }}>
+                  <input type="search" placeholder="Marka, model, şehir" value={listingQuery} onChange={(e) => { setListingQuery(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }} />
+                  <input type="search" placeholder="Marka" value={listingBrand} onChange={(e) => { setListingBrand(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 110 }} />
+                  <input type="search" placeholder="Şehir" value={listingCity} onChange={(e) => { setListingCity(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 110 }} />
+                  <input type="number" placeholder="Min fiyat" value={priceMin} onChange={(e) => { setPriceMin(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 95 }} />
+                  <input type="number" placeholder="Max fiyat" value={priceMax} onChange={(e) => { setPriceMax(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 95 }} />
+                  <select value={listingStatus} onChange={(e) => { setListingStatus(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }}>
                     <option value="all">Tüm durumlar</option>
                     <option value="draft">Taslak</option>
                     <option value="active">Yayında</option>
@@ -651,11 +792,11 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {filteredListings.length === 0 ? (
+              {listings.length === 0 ? (
                 <div className="pn-empty"><b>İlan bulunamadı.</b></div>
               ) : (
                 <div className="pn-list">
-                  {filteredListings.map((l) => (
+                  {listings.map((l) => (
                     <article key={l.id} className="pn-row">
                       <a href={`/ilan/${l.id}`} className="pn-thumb" aria-label={listingTitle(l)}>
                         <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={96} height={68} loading="lazy" />
@@ -685,6 +826,13 @@ export default function AdminPage() {
                   ))}
                 </div>
               )}
+              {listingPages > 1 && (
+                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
+                  <button type="button" className="pn-btn secondary" disabled={listingPage === 0} onClick={() => setListingPage((p) => Math.max(0, p - 1))}>Önceki</button>
+                  <span style={{ alignSelf: "center", fontSize: 13 }}>{listingPage + 1} / {listingPages}</span>
+                  <button type="button" className="pn-btn secondary" disabled={listingPage + 1 >= listingPages} onClick={() => setListingPage((p) => p + 1)}>Sonraki</button>
+                </div>
+              )}
             </div>
           )}
 
@@ -693,17 +841,16 @@ export default function AdminPage() {
               <div className="pn-head">
                 <div>
                   <h2>Üye yönetimi</h2>
-                  <p>{filteredProfiles.length} kullanıcı.</p>
+                  <p>{userTotal} kullanıcı · sayfa {userPage + 1} / {userPages}</p>
                 </div>
-                <input type="search" placeholder="Ad, telefon, ID" value={userQuery} onChange={(e) => setUserQuery(e.target.value)} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }} />
+                <input type="search" placeholder="Ad, telefon" value={userQuery} onChange={(e) => { setUserQuery(e.target.value); setUserPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }} />
               </div>
               <p className="pn-note">Yönetici yetkisi yalnızca Supabase SQL ile verilir. Bu ekranda yönetici yetkisi değiştirilmez.</p>
-              {filteredProfiles.length === 0 ? (
+              {profiles.length === 0 ? (
                 <div className="pn-empty"><b>Kullanıcı bulunamadı.</b></div>
               ) : (
                 <div className="pn-list">
-                  {filteredProfiles.map((p) => {
-                    const userListings = listings.filter((l) => l.user_id === p.id);
+                  {profiles.map((p) => {
                     const banned = Boolean(p.is_banned);
                     return (
                       <article key={p.id} className="pn-row" style={{ alignItems: "flex-start" }}>
@@ -712,18 +859,10 @@ export default function AdminPage() {
                           <div className="pn-row-meta">
                             <span>ID: {shortId(p.id)}</span>
                             {p.phone && <span>{p.phone}</span>}
-                            <span>{userListings.length} ilan</span>
                             {p.is_admin && <span>Yönetici</span>}
                             {banned && <span>Engelli{p.banned_until ? ` (${new Date(p.banned_until).toLocaleDateString("tr-TR")} tarihine kadar)` : ""}</span>}
                             {p.is_suspicious && <span>Şüpheli</span>}
                           </div>
-                          {userListings.length > 0 && (
-                            <div className="pn-row-meta" style={{ flexWrap: "wrap" }}>
-                              {userListings.slice(0, 4).map((l) => (
-                                <a key={l.id} href={`/ilan/${l.id}`} className="pn-link">{listingTitle(l)}</a>
-                              ))}
-                            </div>
-                          )}
                         </div>
                         <div className="pn-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
                           <span className={`pn-pill${banned ? " off" : ""}`}>{banned ? "Engelli" : (p.is_admin ? "Yönetici" : "Kullanıcı")}</span>
@@ -755,6 +894,13 @@ export default function AdminPage() {
                   })}
                 </div>
               )}
+              {userPages > 1 && (
+                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
+                  <button type="button" className="pn-btn secondary" disabled={userPage === 0} onClick={() => setUserPage((p) => Math.max(0, p - 1))}>Önceki</button>
+                  <span style={{ alignSelf: "center", fontSize: 13 }}>{userPage + 1} / {userPages}</span>
+                  <button type="button" className="pn-btn secondary" disabled={userPage + 1 >= userPages} onClick={() => setUserPage((p) => p + 1)}>Sonraki</button>
+                </div>
+              )}
             </div>
           )}
 
@@ -762,42 +908,46 @@ export default function AdminPage() {
             <div className="pn-card">
               <div className="pn-head">
                 <div>
-                  <h2>Şikayet yönetimi</h2>
-                  <p>{reports.length} şikayet · {pendingReports} açık.</p>
+                  <h2>Şikâyet yönetimi</h2>
+                  <p>{reportTotal} şikayet · {counts.pendingReports} açık · sayfa {reportPage + 1} / {reportPages}</p>
                 </div>
               </div>
               {reports.length === 0 ? (
                 <div className="pn-empty"><b>Şikayet yok.</b></div>
               ) : (
                 <div className="pn-list">
-                  {reports.map((r) => {
-                    const l = listings.find((x) => x.id === r.listing_id);
-                    return (
-                      <article key={r.id} className="pn-row">
-                        <div className="pn-row-info">
-                          <div className="pn-row-title">{l ? listingTitle(l) : "İlan"} · {r.reason}</div>
-                          <div className="pn-row-meta">
-                            <span>{new Date(r.created_at).toLocaleString("tr-TR")}</span>
-                            <span>{r.reporter_id ? `Bildiren: ${shortId(r.reporter_id)}` : "Anonim"}</span>
-                            <span>{r.status === "resolved" ? "Sonuçlandı" : "Açık"}</span>
-                          </div>
-                          {r.details && <div className="pn-row-meta"><span>Detay: {r.details}</span></div>}
-                          {r.resolved_at && <div className="pn-row-meta"><span>Sonuçlanma: {new Date(r.resolved_at).toLocaleString("tr-TR")}</span></div>}
-                          {logs.filter((lg) => lg.target_type === "report" && lg.target_id === String(r.id)).slice(0, 3).map((lg) => (
-                            <div key={lg.id} className="pn-row-meta"><span>İşlem: {lg.action} · {new Date(lg.created_at).toLocaleString("tr-TR")}</span></div>
-                          ))}
+                  {reports.map((r) => (
+                    <article key={r.id} className="pn-row">
+                      <div className="pn-row-info">
+                        <div className="pn-row-title">İlan {shortId(r.listing_id)} · {r.reason}</div>
+                        <div className="pn-row-meta">
+                          <span>{new Date(r.created_at).toLocaleString("tr-TR")}</span>
+                          <span>{r.reporter_id ? `Bildiren: ${shortId(r.reporter_id)}` : "Anonim"}</span>
+                          <span>{r.status === "resolved" ? "Sonuçlandı" : "Açık"}</span>
                         </div>
-                        <div className="pn-row-right">
-                          {r.status !== "resolved" && (
-                            <button type="button" className="pn-btn primary" disabled={busyId === String(r.id)} onClick={() => handleResolveReport(r.id)}>
-                              <Check size={14} /> Sonuçlandır
-                            </button>
-                          )}
-                          {l && <a href={`/ilan/${l.id}`} className="pn-link">İlanı aç →</a>}
-                        </div>
-                      </article>
-                    );
-                  })}
+                        {r.details && <div className="pn-row-meta"><span>Detay: {r.details}</span></div>}
+                        {r.resolved_at && <div className="pn-row-meta"><span>Sonuçlanma: {new Date(r.resolved_at).toLocaleString("tr-TR")}{r.resolved_by ? ` · ${shortId(r.resolved_by)}` : ""}</span></div>}
+                        {logs.filter((lg) => lg.target_type === "report" && lg.target_id === String(r.id)).slice(0, 3).map((lg) => (
+                          <div key={lg.id} className="pn-row-meta"><span>İşlem: {lg.action} · {new Date(lg.created_at).toLocaleString("tr-TR")}</span></div>
+                        ))}
+                      </div>
+                      <div className="pn-row-right">
+                        {r.status !== "resolved" && (
+                          <button type="button" className="pn-btn primary" disabled={busyId === String(r.id)} onClick={() => handleResolveReport(r.id)}>
+                            <Check size={14} /> Sonuçlandır
+                          </button>
+                        )}
+                        <a href={`/ilan/${r.listing_id}`} className="pn-link">İlanı aç →</a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+              {reportPages > 1 && (
+                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
+                  <button type="button" className="pn-btn secondary" disabled={reportPage === 0} onClick={() => setReportPage((p) => Math.max(0, p - 1))}>Önceki</button>
+                  <span style={{ alignSelf: "center", fontSize: 13 }}>{reportPage + 1} / {reportPages}</span>
+                  <button type="button" className="pn-btn secondary" disabled={reportPage + 1 >= reportPages} onClick={() => setReportPage((p) => p + 1)}>Sonraki</button>
                 </div>
               )}
             </div>
@@ -808,11 +958,11 @@ export default function AdminPage() {
               <div className="pn-head">
                 <div>
                   <h2>Vitrin yönetimi</h2>
-                  <p>{listingCounts.featured} ilan vitrinde.</p>
+                  <p>{counts.featured} ilan vitrinde.</p>
                 </div>
               </div>
               {listings.filter((l) => l.is_featured).length === 0 ? (
-                <div className="pn-empty"><b>Vitrinde ilan yok.</b><p>İlan yönetimi bölümünden vitrine alın.</p></div>
+                <div className="pn-empty"><b>Bu sayfada vitrinde ilan yok.</b><p>İlan yönetimi bölümünden vitrine alın.</p></div>
               ) : (
                 <div className="pn-list">
                   {listings.filter((l) => l.is_featured).map((l) => (
@@ -838,26 +988,75 @@ export default function AdminPage() {
             </div>
           )}
 
+          {tab === "magaza" && (
+            <div className="pn-card">
+              <div className="pn-head">
+                <div>
+                  <h2>Mağaza onayı</h2>
+                  <p>{organizations.length} mağaza başvurusu.</p>
+                </div>
+              </div>
+              {organizations.length === 0 ? (
+                <div className="pn-empty"><b>Mağaza başvurusu yok.</b></div>
+              ) : (
+                <div className="pn-list">
+                  {organizations.map((o) => (
+                    <article key={o.id} className="pn-row" style={{ alignItems: "flex-start" }}>
+                      <div className="pn-row-info">
+                        <div className="pn-row-title">{o.name || "İsimsiz mağaza"}</div>
+                        <div className="pn-row-meta">
+                          <span>{o.city || "Şehir yok"}{o.country_code ? ` · ${o.country_code}` : ""}</span>
+                          {o.tax_number && <span>Vergi No: {o.tax_number}</span>}
+                          {o.tax_office && <span>Vergi Dairesi: {o.tax_office}</span>}
+                          {o.trade_license_no && <span>Yetki Belgesi: {o.trade_license_no}</span>}
+                          <span>{o.verification_status === "approved" ? "Onaylı" : o.verification_status === "rejected" ? "Reddedildi" : "Bekliyor"}</span>
+                        </div>
+                        {(o.tax_doc_path || o.license_doc_path) && (
+                          <div className="pn-row-meta">
+                            {o.tax_doc_path && <span>Vergi levhası yüklü</span>}
+                            {o.license_doc_path && <span>Yetki belgesi yüklü</span>}
+                          </div>
+                        )}
+                      </div>
+                      <div className="pn-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        <span className={`pn-pill${o.verification_status === "approved" ? "" : " off"}`}>
+                          {o.verification_status === "approved" ? "Onaylı" : o.verification_status === "rejected" ? "Reddedildi" : "Bekliyor"}
+                        </span>
+                        {o.verification_status !== "approved" && (
+                          <button type="button" className="pn-btn primary" disabled={busyId === o.id} onClick={() => handleOrgStatus(o.id, "approved")}>Onayla</button>
+                        )}
+                        {o.verification_status !== "rejected" && (
+                          <button type="button" className="pn-btn danger" disabled={busyId === o.id} onClick={() => handleOrgStatus(o.id, "rejected")}>Reddet</button>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {tab === "mesajlar" && (
             <div className="pn-card">
               <div className="pn-head">
                 <div>
                   <h2>Mesaj denetimi</h2>
-                  <p>Son sohbetler ve mesajlar (salt okunur).</p>
+                  <p>Yalnızca şikâyet edilen ilanların konuşmaları (salt okunur).</p>
                 </div>
               </div>
-              <p className="pn-note">Bu bölüm denetim içindir. Mesaj içeriği kişisel veri sayılır; yalnızca gerekli durumlarda kullanın.</p>
-              {conversations.length === 0 ? (
-                <div className="pn-empty"><b>Sohbet yok.</b></div>
+              <p className="pn-note">KVKK gereği özel mesajlar yalnızca şikâyet incelemesi için açılır. Bu durum KVKK aydınlatma metninde belirtilmelidir.</p>
+              {reportedListingIds.length === 0 ? (
+                <div className="pn-empty"><b>Şikâyet edilen ilan yok.</b><p>Mesaj denetimi için şikâyet bulunmalıdır.</p></div>
+              ) : conversations.length === 0 ? (
+                <div className="pn-empty"><b>Şikâyet edilen ilanlarda sohbet yok.</b></div>
               ) : (
                 <div className="pn-list">
                   {conversations.map((c) => {
-                    const l = listings.find((x) => x.id === c.listing_id);
-                    const convMsgs = messages.filter((m) => m.conversation_id === c.id).slice(0, 3);
+                    const convMsgs = messages.filter((m) => m.conversation_id === c.id).slice(0, 5);
                     return (
                       <article key={c.id} className="pn-row" style={{ alignItems: "flex-start" }}>
                         <div className="pn-row-info">
-                          <div className="pn-row-title">{l ? listingTitle(l) : `İlan ${shortId(c.listing_id)}`}</div>
+                          <div className="pn-row-title">İlan {shortId(c.listing_id)}</div>
                           <div className="pn-row-meta">
                             <span>Alıcı: {shortId(c.buyer_id)}</span>
                             <span>Satıcı: {shortId(c.seller_id)}</span>
@@ -888,14 +1087,14 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="pn-stats-grid">
-                <div className="pn-stat"><b>{stats.dailyListings}</b><span>Son 24 saat ilan</span></div>
-                <div className="pn-stat"><b>{stats.monthlyListings}</b><span>Son 30 gün ilan</span></div>
-                <div className="pn-stat"><b>{stats.newUsers}</b><span>Son 30 gün üye</span></div>
-                <div className="pn-stat"><b>{listingCounts.active}</b><span>Yayında</span></div>
+                <div className="pn-stat"><b>{stats.dailyListings}</b><span>Son 24 saat ilan (bu sayfa)</span></div>
+                <div className="pn-stat"><b>{stats.monthlyListings}</b><span>Son 30 gün ilan (bu sayfa)</span></div>
+                <div className="pn-stat"><b>{stats.newUsers}</b><span>Son 30 gün üye (bu sayfa)</span></div>
+                <div className="pn-stat"><b>{counts.active}</b><span>Yayında</span></div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginTop: 16 }}>
                 <div>
-                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Şehir dağılımı</h3>
+                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Şehir dağılımı (bu sayfa)</h3>
                   <div className="pn-list">
                     {stats.topCities.map(([name, count]) => (
                       <div key={name} className="pn-row-meta" style={{ justifyContent: "space-between" }}><span>{name}</span><strong>{count}</strong></div>
@@ -903,15 +1102,13 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div>
-                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Marka dağılımı</h3>
+                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Marka dağılımı (bu sayfa)</h3>
                   <div className="pn-list">
                     {stats.topBrands.map(([name, count]) => (
                       <div key={name} className="pn-row-meta" style={{ justifyContent: "space-between" }}><span>{name}</span><strong>{count}</strong></div>
                     ))}
                   </div>
                 </div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginTop: 16 }}>
                 <div>
                   <h3 style={{ fontSize: 14, marginBottom: 8 }}>En çok görüntülenen araçlar</h3>
                   {stats.topViewed.length === 0 ? (
@@ -929,7 +1126,7 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <h3 style={{ fontSize: 14, marginBottom: 8 }}>Vitrin performansı</h3>
-                  <p className="pn-note">Vitrindeki {listingCounts.featured} ilan · toplam {stats.featuredViews} görüntülenme</p>
+                  <p className="pn-note">Vitrindeki {counts.featured} ilan · bu sayfada {stats.featuredViews} görüntülenme</p>
                   <div className="pn-list">
                     {stats.featuredTop.map(({ listing, views }) => (
                       <div key={listing.id} className="pn-row-meta" style={{ justifyContent: "space-between" }}>
@@ -940,35 +1137,6 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-
-          {tab === "ayarlar" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Site ayarları</h2>
-                  <p>Temel site bilgileri.</p>
-                </div>
-              </div>
-              <div className="pn-form" style={{ display: "grid", gap: 12, maxWidth: 640 }}>
-                <label className="pn-field">
-                  <span>Duyuru / bakım notu</span>
-                  <textarea value={settings.site_notice} onChange={(e) => setSettings((p) => ({ ...p, site_notice: e.target.value }))} rows={3} style={{ padding: 10, border: "1px solid #d9e0e8", borderRadius: 8 }} />
-                </label>
-                <label className="pn-field">
-                  <span>İletişim e-postası</span>
-                  <input type="email" value={settings.contact_email} onChange={(e) => setSettings((p) => ({ ...p, contact_email: e.target.value }))} style={{ height: 40, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8 }} />
-                </label>
-                <label className="pn-field">
-                  <span>İletişim telefonu</span>
-                  <input type="text" value={settings.contact_phone} onChange={(e) => setSettings((p) => ({ ...p, contact_phone: e.target.value }))} style={{ height: 40, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8 }} />
-                </label>
-                <div>
-                  <button type="button" className="pn-btn primary" disabled={busyId === "settings"} onClick={handleSaveSettings}>Ayarları kaydet</button>
-                </div>
-              </div>
-              <p className="pn-note">Ayarlar `site_settings` tablosuna yazılır. Bu alanları sitede göstermek için ayrı okuma kodu gerekir.</p>
             </div>
           )}
 

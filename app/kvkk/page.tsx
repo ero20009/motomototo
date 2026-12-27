@@ -96,7 +96,14 @@ export default function KvkkPage() {
           </section>
 
           <section style={s.card}>
-            <h2 style={s.h2}>4. Haklarınız ve Başvuru</h2>
+            <h2 style={s.h2}>4. Mesaj Denetimi ve Veri Erişimi</h2>
+            <p style={s.p}>
+              Platformdaki alıcı-satıcı mesajları yalnızca bir şikâyet incelemesi kapsamında ve yalnızca gerekli ölçüde yöneticiler tarafından okunabilir. Genel mesaj görüntüleme yapılmaz; tüm erişim kayıtlara işlenir.
+            </p>
+          </section>
+
+          <section style={s.card}>
+            <h2 style={s.h2}>5. Haklarınız ve Başvuru</h2>
             <p style={s.p}>
               KVKK&rsquo;nın 11. maddesi uyarınca verilerinizin silinmesini, düzeltilmesini veya bilgi talep etmeyi istediğiniz her an hesap ayarlarınızdan veya{" "}
               <a href="mailto:destek@motomototo.com.tr" style={{ color: "#DB3000", fontWeight: 700 }}>destek@motomototo.com.tr</a>{" "}

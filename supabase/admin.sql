@@ -31,20 +31,11 @@ $$;
 revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to authenticated, anon;
 
--- 3) Yöneticiler profilleri okuyabilsin ve ban alanlarını güncelleyebilsin
-drop policy if exists "profiles_select_admin" on public.profiles;
-create policy "profiles_select_admin" on public.profiles
-  for select using (public.is_admin());
-
-drop policy if exists "profiles_update_admin" on public.profiles;
-create policy "profiles_update_admin" on public.profiles
-  for update using (public.is_admin()) with check (public.is_admin());
-
--- 4) Yönetici bayrağını kullanıcı değiştiremesin
+-- 3) Yönetici bayrağını kullanıcı değiştiremesin
 create or replace function public.protect_profile_admin()
 returns trigger as $$
 begin
-  if current_user <> 'service_role' then
+  if current_user in ('anon', 'authenticated') then
     if tg_op = 'INSERT' then
       new.is_admin := false;
       new.is_banned := false;
@@ -71,12 +62,21 @@ begin
   end if;
   return new;
 end;
-$$ language plpgsql security definer set search_path = public;
+$$ language plpgsql;
 
 drop trigger if exists protect_profile_admin on public.profiles;
 create trigger protect_profile_admin
   before insert or update on public.profiles
   for each row execute function public.protect_profile_admin();
+
+-- 4) İlan medyası ve araç bilgileri yönetici okuyabilsin
+drop policy if exists "listing_media_select_admin" on public.listing_media;
+create policy "listing_media_select_admin" on public.listing_media
+  for select using (public.is_admin());
+
+drop policy if exists "listing_vehicle_info_select_admin" on public.listing_vehicle_info;
+create policy "listing_vehicle_info_select_admin" on public.listing_vehicle_info
+  for select using (public.is_admin());
 
 -- 5) İlanları yönetici okuyabilsin (taslaklar dahil)
 drop policy if exists "listings_select_admin" on public.listings;
@@ -88,16 +88,7 @@ drop policy if exists "listings_update_admin" on public.listings;
 create policy "listings_update_admin" on public.listings
   for update using (public.is_admin()) with check (public.is_admin());
 
--- 7) İlan medyası ve araç bilgileri yönetici okuyabilsin
-drop policy if exists "listing_media_select_admin" on public.listing_media;
-create policy "listing_media_select_admin" on public.listing_media
-  for select using (public.is_admin());
-
-drop policy if exists "listing_vehicle_info_select_admin" on public.listing_vehicle_info;
-create policy "listing_vehicle_info_select_admin" on public.listing_vehicle_info
-  for select using (public.is_admin());
-
--- 8) Şikayetler: yönetici okuyabilsin ve sonuçlandırabilsin
+-- 7) Şikayetler: yönetici okuyabilsin ve sonuçlandırabilsin
 alter table public.listing_reports
   add column if not exists status text not null default 'pending';
 
@@ -115,21 +106,7 @@ drop policy if exists "listing_reports_update_admin" on public.listing_reports;
 create policy "listing_reports_update_admin" on public.listing_reports
   for update using (public.is_admin()) with check (public.is_admin());
 
--- 8b) Görüntülenme kayıtları: yönetici okuyabilsin
-drop policy if exists "listing_views_select_admin" on public.listing_views;
-create policy "listing_views_select_admin" on public.listing_views
-  for select using (public.is_admin());
-
--- 9) Mesaj denetimi: yönetici konuşma ve mesajları okuyabilsin
-drop policy if exists "conversations_select_admin" on public.conversations;
-create policy "conversations_select_admin" on public.conversations
-  for select using (public.is_admin());
-
-drop policy if exists "messages_select_admin" on public.messages;
-create policy "messages_select_admin" on public.messages
-  for select using (public.is_admin());
-
--- 10) İlan ayrıcalıklı alan koruması: yönetici status/vitrin değiştirebilsin
+-- 8) İlan ayrıcalıklı alan koruması: yönetici is_featured ve status değiştirebilsin
 create or replace function public.protect_listing_privileged_fields()
 returns trigger as $$
 begin
@@ -182,6 +159,37 @@ create trigger protect_listing_privileged_fields
   before insert or update on public.listings
   for each row execute function public.protect_listing_privileged_fields();
 
+-- 9) Mesaj denetimi: yönetici konuşma ve mesajları okuyabilsin (KVKK aydınlatması gerekir)
+drop policy if exists "messages_select_admin" on public.messages;
+create policy "messages_select_admin" on public.messages
+  for select using (public.is_admin());
+
+-- 10) Görüntülenme kayıtları: yönetici okuyabilsin
+drop policy if exists "listing_views_select_admin" on public.listing_views;
+create policy "listing_views_select_admin" on public.listing_views
+  for select using (public.is_admin());
+
+-- 10b) Görüntülenme sayıları (sayfalama sınırı olmadan)
+create or replace function public.admin_listing_view_counts()
+returns table(listing_id uuid, views bigint)
+language sql security definer set search_path = public stable as $$
+  select lv.listing_id, count(*)::bigint as views
+  from public.listing_views lv
+  where public.is_admin()
+  group by lv.listing_id;
+$$;
+revoke all on function public.admin_listing_view_counts() from public;
+grant execute on function public.admin_listing_view_counts() to authenticated;
+
+-- 10c) Mağaza onayı: yönetici organizasyonları okuyabilsin ve onaylayabilsin
+drop policy if exists "organizations_select_admin" on public.organizations;
+create policy "organizations_select_admin" on public.organizations
+  for select using (public.is_admin());
+
+drop policy if exists "organizations_update_admin" on public.organizations;
+create policy "organizations_update_admin" on public.organizations
+  for update using (public.is_admin()) with check (public.is_admin());
+
 -- 11) Yönetici işlem kayıtları
 create table if not exists public.admin_logs (
   id bigint generated always as identity primary key,
@@ -203,29 +211,31 @@ drop policy if exists "admin_logs_insert_admin" on public.admin_logs;
 create policy "admin_logs_insert_admin" on public.admin_logs
   for insert with check (public.is_admin() and admin_id = auth.uid());
 
--- 12) Site ayarları
-create table if not exists public.site_settings (
-  key text primary key,
-  value jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now(),
-  updated_by uuid references public.profiles(id)
-);
+-- 12) Yönetici yetki enforcement trigger'ları
+--    Kullanıcı engellendi ise listing/güncelleme engeller; rejected status korunur
+create or replace function public.enforce_moderation()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() then return new; end if;
+  if exists (select 1 from profiles where id = auth.uid() and is_banned
+             and (banned_until is null or banned_until > now())) then
+    raise exception 'Hesabınız engellenmiştir';
+  end if;
+  if tg_table_name = 'listings' and tg_op = 'UPDATE' then
+    if old.status = 'rejected' then new.status := old.status; end if;
+  end if;
+  return new;
+end $$;
 
-alter table public.site_settings enable row level security;
+drop trigger if exists enforce_moderation on public.listings;
+create trigger enforce_moderation before insert or update on public.listings
+  for each row execute function public.enforce_moderation();
 
-drop policy if exists "site_settings_select_admin" on public.site_settings;
-create policy "site_settings_select_admin" on public.site_settings
-  for select using (public.is_admin());
+drop trigger if exists enforce_moderation on public.messages;
+create trigger enforce_moderation before insert on public.messages
+  for each row execute function public.enforce_moderation();
 
-drop policy if exists "site_settings_upsert_admin" on public.site_settings;
-create policy "site_settings_upsert_admin" on public.site_settings
-  for insert with check (public.is_admin());
-
-drop policy if exists "site_settings_update_admin" on public.site_settings;
-create policy "site_settings_update_admin" on public.site_settings
-  for update using (public.is_admin()) with check (public.is_admin());
-
--- 13) Grant'lar
+-- 12) Grant'lar
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, update on public.listings to authenticated;
@@ -236,10 +246,13 @@ grant usage, select on sequence public.listing_reports_id_seq to authenticated;
 grant select on public.conversations to authenticated;
 grant select on public.messages to authenticated;
 grant select on public.listing_views to authenticated;
+grant usage, select on sequence public.listing_views_id_seq to authenticated;
 grant select, insert on public.admin_logs to authenticated;
 grant usage, select on sequence public.admin_logs_id_seq to authenticated;
-grant select, insert, update on public.site_settings to authenticated;
+grant select on public.site_settings to authenticated;
+grant select, update on public.organizations to authenticated;
 grant execute on function public.is_admin() to authenticated, anon;
+grant execute on function public.enforce_moderation() to authenticated, anon;
 
--- 14) PostgREST şema önbelleğini yenile (yeni fonksiyonlar hemen görünsün)
+-- 13) PostgREST şema önbelleğini yenile (yeni fonksiyonlar hemen görünsün)
 notify pgrst, 'reload schema';
