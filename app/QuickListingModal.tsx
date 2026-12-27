@@ -17,6 +17,7 @@ import {
 import { BRAND_OPTIONS, PROVINCES, composeCity, type ListingCard } from "@/lib/listings";
 import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { DISTRICTS_BY_PROVINCE } from "@/lib/districts";
+import { describeError } from "@/lib/errorMessage";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
 import {
   BARTER_OPTIONS,
@@ -348,7 +349,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       if (uploadedKeys.length > 0) {
         await supabase.storage.from("listing-images").remove(uploadedKeys);
       }
-      const message = err instanceof Error ? err.message : String(err);
+      const message = describeError(err);
       setError(message || "Beklenmeyen bir hata oluştu.");
     } finally {
       setLoading(false);
