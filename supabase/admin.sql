@@ -261,10 +261,11 @@ alter table public.organizations
 create or replace function public.protect_organization_verification()
 returns trigger as $$
 begin
-  if current_user in ('anon', 'authenticated') and not public.is_admin() then
-    if tg_op = 'INSERT' then
-      new.verification_status := 'pending';
-    elsif tg_op = 'UPDATE' then
+  if tg_op = 'INSERT' then
+    -- Yeni mağazalar her zaman 'pending' olarak başlar
+    new.verification_status := 'pending';
+  elsif tg_op = 'UPDATE' then
+    if current_user in ('anon', 'authenticated') and not public.is_admin() then
       if new.verification_status is distinct from old.verification_status then
         new.verification_status := old.verification_status;
       end if;
