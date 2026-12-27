@@ -104,20 +104,29 @@ export default function HeroBanner({
   brands = [],
   brand = "",
   model = "",
+  listingModels = [],
 }: {
   brands?: string[];
   brand?: string;
   model?: string;
+  listingModels?: { brand: string; model: string }[];
 }) {
   const [selectedBrand, setSelectedBrand] = useState(brand);
   const [selectedModel, setSelectedModel] = useState(model);
 
   const modelOptions = useMemo(() => {
     if (!selectedBrand) return [];
-    return Array.from(new Set(MODELS_BY_BRAND[selectedBrand] ?? [])).sort(
-      (a, b) => a.localeCompare(b, "tr")
-    );
-  }, [selectedBrand]);
+    return Array.from(
+      new Set([
+        ...(MODELS_BY_BRAND[selectedBrand] ?? []),
+        ...listingModels
+          .filter((i) => i.brand === selectedBrand)
+          .map((i) => i.model),
+      ])
+    )
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "tr"));
+  }, [selectedBrand, listingModels]);
 
   return (
     <section className="motomoto-hero" aria-labelledby="hero-baslik">

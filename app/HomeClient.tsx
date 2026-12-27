@@ -386,6 +386,10 @@ export default function HomeClient({
           brands={brandOptions}
           brand={brand}
           model={model}
+          listingModels={liveListings.map((i) => ({
+            brand: i.brand,
+            model: i.model,
+          }))}
         />
 
         {/* ── Gelişmiş Arama Paneli ── */}
