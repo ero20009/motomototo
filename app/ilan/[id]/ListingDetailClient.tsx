@@ -87,14 +87,6 @@ type Props = {
   details?: ListingDetailsData | null;
 };
 
-const REPORT_REASONS = [
-  "İlanda belirtilen ürün/hizmet satılmış ya da kiralanmış",
-  "İlan kategorisi hatalı",
-  "İlan bilgileri hatalı veya yanlış",
-  "İlan birden fazla kere yayımlanmış",
-  "Diğer",
-];
-
 export default function ListingDetailClient({ listing, media, seller, similar, condition, details }: Props) {
   const { favs, toggle } = useFavorites();
   const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
@@ -108,7 +100,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [phoneLoading, setPhoneLoading] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
-  const [reportReason, setReportReason] = useState("");
   const [reportDetail, setReportDetail] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
@@ -174,7 +165,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   }, [reportOpen]);
 
   const openReport = () => {
-    setReportReason("");
     setReportDetail("");
     setReportError(null);
     setReportSent(false);
@@ -184,12 +174,8 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
   const submitReport = async (e: FormEvent) => {
     e.preventDefault();
-    if (!reportReason) {
-      setReportError("Lütfen şikayet nedeninizi belirtiniz.");
-      return;
-    }
-    if (reportReason === "Diğer" && !reportDetail.trim()) {
-      setReportError("Lütfen şikayet nedeninizi kısaca yazın.");
+    if (!reportDetail.trim()) {
+      setReportError("Lütfen şikayet açıklamasını yazın.");
       return;
     }
     const reportKey = `mm_report_${listing.id}`;
@@ -211,8 +197,8 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
         {
           listing_id: listing.id,
           reporter_id: sess.session.user.id,
-          reason: reportReason,
-          details: reportDetail.trim() || null,
+          reason: "Açıklama",
+          details: reportDetail.trim(),
         },
       ]);
       if (error) {
@@ -684,7 +670,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             <div className="vd-report-head">
               <div>
                 <h2 id="vd-report-title">İlan ile İlgili Şikayetim Var</h2>
-                <p>Lütfen şikayet nedeninizi belirtiniz.</p>
+                <p>Şikayetinizi kısaca yazın.</p>
               </div>
               <button
                 type="button"
@@ -705,37 +691,19 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               </div>
             ) : (
               <form className="vd-report-form" onSubmit={submitReport}>
-                <div className="vd-report-opts" role="radiogroup" aria-label="Şikayet nedeni">
-                  {REPORT_REASONS.map((r) => (
-                    <label
-                      key={r}
-                      className={reportReason === r ? "vd-report-opt active" : "vd-report-opt"}
-                    >
-                      <input
-                        type="radio"
-                        name="report-reason"
-                        value={r}
-                        checked={reportReason === r}
-                        onChange={() => {
-                          setReportReason(r);
-                          setReportError(null);
-                        }}
-                      />
-                      <span>{r}</span>
-                    </label>
-                  ))}
-                </div>
-
-                {reportReason === "Diğer" && (
-                  <textarea
-                    className="vd-report-text"
-                    value={reportDetail}
-                    onChange={(e) => setReportDetail(e.target.value)}
-                    placeholder="Şikayet nedeninizi kısaca yazın"
-                    rows={3}
-                    maxLength={1000}
-                  />
-                )}
+                <textarea
+                  className="vd-report-text"
+                  value={reportDetail}
+                  onChange={(e) => {
+                    setReportDetail(e.target.value);
+                    setReportError(null);
+                  }}
+                  placeholder="Şikayet açıklaması"
+                  aria-label="Şikayet açıklaması"
+                  rows={4}
+                  maxLength={1000}
+                  autoFocus
+                />
 
                 {reportError && (
                   <div className="vd-report-err" role="alert">
