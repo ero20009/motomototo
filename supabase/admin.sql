@@ -5,17 +5,30 @@
 alter table public.profiles
   add column if not exists is_admin boolean not null default false;
 
--- 2) Yöneticiler profilleri okuyabilsin
+-- 2) Yönetici kontrolü için güvenli fonksiyon
+--    (profiles politikası kendi tablosunu sorgularsa RLS sonsuz döngü hatası verir.)
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select coalesce(
+    (select p.is_admin from public.profiles p where p.id = auth.uid()),
+    false
+  );
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated, anon;
+
+-- 3) Yöneticiler profilleri okuyabilsin
 drop policy if exists "profiles_select_admin" on public.profiles;
 create policy "profiles_select_admin" on public.profiles
-  for select using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for select using (public.is_admin());
 
--- 3) Yönetici bayrağını kullanıcı değiştiremesin
+-- 4) Yönetici bayrağını kullanıcı değiştiremesin
 create or replace function public.protect_profile_admin()
 returns trigger as $$
 begin
@@ -37,51 +50,26 @@ create trigger protect_profile_admin
   before insert or update on public.profiles
   for each row execute function public.protect_profile_admin();
 
--- 4) İlanları yönetici okuyabilsin (taslaklar dahil)
+-- 5) İlanları yönetici okuyabilsin (taslaklar dahil)
 drop policy if exists "listings_select_admin" on public.listings;
 create policy "listings_select_admin" on public.listings
-  for select using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for select using (public.is_admin());
 
--- 5) Yönetici ilan durumu ve vitrin alanlarını güncelleyebilsin
+-- 6) Yönetici ilan durumu ve vitrin alanlarını güncelleyebilsin
 drop policy if exists "listings_update_admin" on public.listings;
 create policy "listings_update_admin" on public.listings
-  for update using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  ) with check (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for update using (public.is_admin()) with check (public.is_admin());
 
--- 6) İlan medyası ve araç bilgileri yönetici okuyabilsin
+-- 7) İlan medyası ve araç bilgileri yönetici okuyabilsin
 drop policy if exists "listing_media_select_admin" on public.listing_media;
 create policy "listing_media_select_admin" on public.listing_media
-  for select using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for select using (public.is_admin());
 
 drop policy if exists "listing_vehicle_info_select_admin" on public.listing_vehicle_info;
 create policy "listing_vehicle_info_select_admin" on public.listing_vehicle_info
-  for select using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for select using (public.is_admin());
 
--- 7) Şikayetler: yönetici okuyabilsin ve sonuçlandırabilsin
+-- 8) Şikayetler: yönetici okuyabilsin ve sonuçlandırabilsin
 alter table public.listing_reports
   add column if not exists status text not null default 'pending';
 
@@ -93,41 +81,21 @@ alter table public.listing_reports
 
 drop policy if exists "listing_reports_select_admin" on public.listing_reports;
 create policy "listing_reports_select_admin" on public.listing_reports
-  for select using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for select using (public.is_admin());
 
 drop policy if exists "listing_reports_update_admin" on public.listing_reports;
 create policy "listing_reports_update_admin" on public.listing_reports
-  for update using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  ) with check (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
-  );
+  for update using (public.is_admin()) with check (public.is_admin());
 
--- 8) İlan ayrıcalıklı alan koruması: yönetici is_featured ve status değiştirebilsin
+-- 9) İlan ayrıcalıklı alan koruması: yönetici is_featured ve status değiştirebilsin
 create or replace function public.protect_listing_privileged_fields()
 returns trigger as $$
-declare
-  v_is_admin boolean;
 begin
   if current_user = 'service_role' then
     return new;
   end if;
 
-  select coalesce(is_admin, false) into v_is_admin
-  from public.profiles where id = auth.uid();
-
-  if v_is_admin then
+  if public.is_admin() then
     -- Yönetici status değerini sınırlı kümede tutar
     if new.status is null or new.status not in ('draft', 'active', 'sold', 'passive') then
       new.status := old.status;
@@ -172,7 +140,7 @@ create trigger protect_listing_privileged_fields
   before insert or update on public.listings
   for each row execute function public.protect_listing_privileged_fields();
 
--- 9) Grant'lar
+-- 10) Grant'lar
 grant select, update on public.profiles to authenticated;
 grant select, update on public.listings to authenticated;
 grant select on public.listing_media to authenticated;

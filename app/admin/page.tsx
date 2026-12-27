@@ -63,6 +63,7 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminError, setAdminError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("ozet");
 
   const [listings, setListings] = useState<ListingRow[]>([]);
@@ -127,12 +128,13 @@ export default function AdminPage() {
       }
       setUserId(user.id);
       setEmail(user.email || "");
-      const { data: prof } = await supabase
+      const { data: prof, error: profErr } = await supabase
         .from("profiles")
         .select("is_admin")
         .eq("id", user.id)
         .maybeSingle();
       if (cancelled) return;
+      if (profErr) setAdminError(profErr.message);
       const admin = Boolean(prof?.is_admin);
       setIsAdmin(admin);
       if (admin) {
@@ -262,6 +264,7 @@ export default function AdminPage() {
         <h1>Yetkisiz erişim</h1>
         <p>Bu sayfa yalnızca yöneticiler içindir.</p>
         {email && <p>Giriş yapılan hesap: <strong>{email}</strong></p>}
+        {adminError && <p>Yetki sorgusu hatası: <strong>{adminError}</strong></p>}
         <div className="msj-state-actions">
           <button type="button" className="vd-btn primary" onClick={handleLogout}>Çıkış yap</button>
           <Link href="/giris?next=/admin" className="vd-btn secondary">Başka hesapla gir</Link>
