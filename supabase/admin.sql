@@ -1,6 +1,11 @@
 -- Yönetici (admin) yetkisi ve güvenli /admin yönetimi
 -- Supabase SQL Editor'de bir kez çalıştırın.
 
+-- 0) profiles: yönetici tüm profilleri okuyabilsin
+drop policy if exists "profiles_select_admin" on public.profiles;
+create policy "profiles_select_admin" on public.profiles
+  for select using (public.is_admin());
+
 -- 1) profiles tablosuna yönetici alanı ekle
 alter table public.profiles
   add column if not exists is_admin boolean not null default false;
@@ -249,10 +254,36 @@ grant select on public.listing_views to authenticated;
 grant usage, select on sequence public.listing_views_id_seq to authenticated;
 grant select, insert on public.admin_logs to authenticated;
 grant usage, select on sequence public.admin_logs_id_seq to authenticated;
-grant select on public.site_settings to authenticated;
 grant select, update on public.organizations to authenticated;
 grant execute on function public.is_admin() to authenticated, anon;
 grant execute on function public.enforce_moderation() to authenticated, anon;
 
--- 13) PostgREST şema önbelleğini yenile (yeni fonksiyonlar hemen görünsün)
+-- 14) Mağaza: verification_status alanını yalnızca yönetici değiştirebilsin
+create or replace function public.protect_organization_verification()
+returns trigger as $$
+begin
+  if current_user in ('anon', 'authenticated') and not public.is_admin() then
+    if new.verification_status is distinct from old.verification_status then
+      new.verification_status := old.verification_status;
+    end if;
+  end if;
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists protect_organization_verification on public.organizations;
+create trigger protect_organization_verification
+  before update on public.organizations
+  for each row execute function public.protect_organization_verification();
+
+-- 15) Profil kuralları (yönetici tüm profilleri okuyabilsin ve güncelleyebilsin)
+drop policy if exists "profiles_select_admin" on public.profiles;
+create policy "profiles_select_admin" on public.profiles
+  for select using (public.is_admin());
+
+drop policy if exists "profiles_update_admin" on public.profiles;
+create policy "profiles_update_admin" on public.profiles
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- 16) PostgREST şema önbelleğini yenile (yeni fonksiyonlar hemen görünsün)
 notify pgrst, 'reload schema';

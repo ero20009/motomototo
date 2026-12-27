@@ -516,9 +516,11 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(id);
       setMsg(null);
-      const { error } = await supabase.from("listings").update({ status: next }).eq("id", id);
+      const { error, count } = await supabase.from("listings").update({ status: next }, { count: "exact" }).eq("id", id);
       if (error) {
         setMsg({ type: "err", text: "Durum güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Durum güncellenemedi: kayıt bulunamadı veya yetki yok." });
       } else {
         setListings((prev) => prev.map((l) => (l.id === id ? { ...l, status: next } : l)));
         setMsg({ type: "ok", text: "İlan durumu güncellendi." });
@@ -535,9 +537,11 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(id);
       setMsg(null);
-      const { error } = await supabase.from("listings").update({ is_featured: value }).eq("id", id);
+      const { error, count } = await supabase.from("listings").update({ is_featured: value }, { count: "exact" }).eq("id", id);
       if (error) {
         setMsg({ type: "err", text: "Vitrin güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Vitrin güncellenemedi: kayıt bulunamadı veya yetki yok." });
       } else {
         setListings((prev) => prev.map((l) => (l.id === id ? { ...l, is_featured: value } : l)));
         setMsg({ type: "ok", text: value ? "İlan vitrine alındı." : "İlan vitrinden çıkarıldı." });
@@ -554,12 +558,14 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(String(id));
       setMsg(null);
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("listing_reports")
-        .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId })
+        .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId }, { count: "exact" })
         .eq("id", id);
       if (error) {
         setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: kayıt bulunamadı veya yetki yok." });
       } else {
         setReports((prev) =>
           prev.map((r) =>
@@ -585,9 +591,11 @@ export default function AdminPage() {
       const payload = banned
         ? { is_banned: true, banned_until: until, ban_reason: days > 0 ? `${days} gün süreyle engellendi` : "Yönetici tarafından engellendi" }
         : { is_banned: false, banned_until: null, ban_reason: null };
-      const { error } = await supabase.from("profiles").update(payload).eq("id", profileId);
+      const { error, count } = await supabase.from("profiles").update(payload, { count: "exact" }).eq("id", profileId);
       if (error) {
         setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
       } else {
         setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, ...payload } : p)));
         setMsg({ type: "ok", text: banned ? "Kullanıcı engellendi." : "Kullanıcı engeli kaldırıldı." });
@@ -604,9 +612,11 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(profileId);
       setMsg(null);
-      const { error } = await supabase.from("profiles").update({ is_suspicious: value }).eq("id", profileId);
+      const { error, count } = await supabase.from("profiles").update({ is_suspicious: value }, { count: "exact" }).eq("id", profileId);
       if (error) {
         setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
       } else {
         setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_suspicious: value } : p)));
         setMsg({ type: "ok", text: value ? "Kullanıcı şüpheli olarak işaretlendi." : "Şüpheli işareti kaldırıldı." });
@@ -622,9 +632,11 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(orgId);
       setMsg(null);
-      const { error } = await supabase.from("organizations").update({ verification_status: status }).eq("id", orgId);
+      const { error, count } = await supabase.from("organizations").update({ verification_status: status }, { count: "exact" }).eq("id", orgId);
       if (error) {
         setMsg({ type: "err", text: "Mağaza güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Mağaza güncellenemedi: kayıt bulunamadı veya yetki yok." });
       } else {
         setOrganizations((prev) => prev.map((o) => (o.id === orgId ? { ...o, verification_status: status } : o)));
         setMsg({ type: "ok", text: status === "approved" ? "Mağaza onaylandı." : status === "rejected" ? "Mağaza reddedildi." : "Mağaza beklemeye alındı." });
@@ -671,9 +683,11 @@ export default function AdminPage() {
       description: editForm.description.trim() || null,
       status: editForm.status,
     };
-    const { error } = await supabase.from("listings").update(payload).eq("id", editListing.id);
+    const { error, count } = await supabase.from("listings").update(payload, { count: "exact" }).eq("id", editListing.id);
     if (error) {
       setMsg({ type: "err", text: "İlan güncellenemedi: " + error.message });
+    } else if (count === 0) {
+      setMsg({ type: "err", text: "İlan güncellenemedi: kayıt bulunamadı veya yetki yok." });
     } else {
       setListings((prev) => prev.map((l) => (l.id === editListing.id ? { ...l, ...payload } : l)));
       setMsg({ type: "ok", text: "İlan güncellendi." });
