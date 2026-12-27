@@ -19,7 +19,12 @@ export async function generateStaticParams() {
   return [];
 }
 
-const SELECT = `
+const SELECT_BASE = `
+  id, listing_no, user_id, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
+  organization_id, status,
+  listing_media ( id, storage_key, sort_order, is_cover )
+`;
+const SELECT_WITH_DESCRIPTION = `
   id, listing_no, user_id, category, brand, model, description, year, mileage, fuel_type, transmission, price, currency, city, created_at,
   organization_id, status,
   listing_media ( id, storage_key, sort_order, is_cover )
@@ -39,19 +44,33 @@ type ListingResult =
   | { status: "error"; message: string };
 
 const getListing = cache(async (id: string): Promise<ListingResult> => {
-  const { data, error } = await supabase
+  const first = await supabase
     .from("listings")
-    .select(SELECT)
+    .select(SELECT_WITH_DESCRIPTION)
     .eq("id", id)
     .maybeSingle();
+
+  let row: unknown = first.data;
+  let error = first.error;
+
+  /* description sütunu henüz eklenmediyse eski sorguyla devam et */
+  if (error && /description/i.test(error.message || "")) {
+    const retry = await supabase
+      .from("listings")
+      .select(SELECT_BASE)
+      .eq("id", id)
+      .maybeSingle();
+    row = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     console.error("İlan sorgusu başarısız:", error.message);
     return { status: "error", message: error.message };
   }
-  if (!data) return { status: "not_found" };
+  if (!row) return { status: "not_found" };
 
-  const listing = data as unknown as FullListingDetail;
+  const listing = row as FullListingDetail;
   /* Kapak fotoğrafı her zaman ilk sırada; kalanlar kendi sırasına göre */
   const media = [...(listing.listing_media || [])]
     .sort(
