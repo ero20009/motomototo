@@ -196,6 +196,7 @@ export default function AdminPage() {
   const [logs, setLogs] = useState<AdminLogRow[]>([]);
   const [covers, setCovers] = useState<Record<string, string>>({});
   const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
+  const [owners, setOwners] = useState<Record<string, { full_name?: string | null; phone?: string | null }>>({});
 
   const [editListing, setEditListing] = useState<ListingRow | null>(null);
   const [editMedia, setEditMedia] = useState<MediaRow[]>([]);
@@ -365,6 +366,17 @@ export default function AdminPage() {
       setListings(rows);
       setListingTotal(count || 0);
       loadCovers(rows.map((l) => l.id));
+      // İlan sahiplerini yükle
+      const ownerIds = Array.from(new Set(rows.map((l) => l.user_id).filter(Boolean)));
+      if (ownerIds.length > 0) {
+        supabase.from("profiles").select("id, full_name, phone").in("id", ownerIds).then(({ data: profs }) => {
+          const map: Record<string, { full_name?: string | null; phone?: string | null }> = {};
+          ((profs as { id: string; full_name?: string | null; phone?: string | null }[]) || []).forEach((p) => {
+            map[p.id] = { full_name: p.full_name, phone: p.phone };
+          });
+          setOwners((prev) => ({ ...prev, ...map }));
+        });
+      }
     }
     load();
     return () => {
@@ -820,6 +832,7 @@ export default function AdminPage() {
                       <div className="pn-row-info">
                         <a href={`/ilan/${l.id}`} className="pn-row-title">{listingTitle(l)}</a>
                         <div className="pn-row-meta">
+                          <span>Sahip: {owners[l.user_id]?.full_name || shortId(l.user_id)}{owners[l.user_id]?.phone ? ` · ${owners[l.user_id]?.phone}` : ""}</span>
                           <span>{parseCity(l.city).province || l.city || "Türkiye"}</span>
                           <span>{formatPrice(l.price, l.currency || "TL")}</span>
                           <span>{l.is_featured ? "Vitrinde" : "Normal"}</span>
