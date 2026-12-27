@@ -106,7 +106,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
-  const [phoneNeedLogin, setPhoneNeedLogin] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -250,11 +249,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       return;
     }
     if (!phoneLoaded) {
-      const { data: sess } = await supabase.auth.getSession();
-      if (!sess.session) {
-        setPhoneNeedLogin(true);
-        return;
-      }
       setPhoneLoading(true);
       setShowPhone(true);
       const { data } = await supabase.rpc("get_seller_phone", {
@@ -582,23 +576,14 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               <div className="vd-contact">
                 {isActive ? (
                   <>
-                    {phoneNeedLogin && !showPhone ? (
-                      <a
-                        className="vd-btn primary"
-                        href={`/giris?next=${encodeURIComponent(`/ilan/${listing.id}`)}`}
-                      >
-                        <Phone size={17} /> Telefon için giriş yap
-                      </a>
-                    ) : (
-                      <button type="button" className="vd-btn primary" onClick={togglePhone}>
-                        <Phone size={17} />
-                        {showPhone
-                          ? phoneLoading
-                            ? "Yükleniyor..."
-                            : phone || "Telefon bilgisi belirtilmemiş"
-                          : "Satıcı telefonunu göster"}
-                      </button>
-                    )}
+                    <button type="button" className="vd-btn primary" onClick={togglePhone}>
+                      <Phone size={17} />
+                      {showPhone
+                        ? phoneLoading
+                          ? "Yükleniyor..."
+                          : phone || "Telefon bilgisi belirtilmemiş"
+                        : "Satıcı telefonunu göster"}
+                    </button>
 
                     <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
                       <MessageSquare size={17} /> Mesaj gönder
@@ -657,14 +642,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       {/* ── Mobil: telefon ve mesaj düğmeleri ekranın altında sabit ── */}
       {isActive && (
         <div className="vd-mobile-bar">
-          {phoneNeedLogin && !showPhone ? (
-            <a
-              className="vd-btn primary"
-              href={`/giris?next=${encodeURIComponent(`/ilan/${listing.id}`)}`}
-            >
-              <Phone size={17} /> Giriş yap
-            </a>
-          ) : showPhone && phone ? (
+          {showPhone && phone ? (
             <a className="vd-btn primary" href={phoneHref}>
               <Phone size={17} /> {phone}
             </a>

@@ -82,7 +82,7 @@ $$;
 revoke all on function public.get_listing_seller(uuid) from public;
 grant execute on function public.get_listing_seller(uuid) to anon, authenticated;
 
--- 5) Telefon: yalnızca giriş yapmış kullanıcı, yalnızca yayındaki ilan için alabilir
+-- 5) Telefon: yalnızca yayındaki ilan için, ilan kimliğiyle tek sorgu (giriş gerekmez)
 create or replace function public.get_seller_phone(p_listing_id uuid)
 returns text
 language sql
@@ -97,5 +97,5 @@ as $$
     and l.status = 'active'
   limit 1;
 $$;
-revoke all on function public.get_seller_phone(uuid) from public, anon;
-grant execute on function public.get_seller_phone(uuid) to authenticated;
+revoke all on function public.get_seller_phone(uuid) from public;
+grant execute on function public.get_seller_phone(uuid) to anon, authenticated;
