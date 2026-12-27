@@ -14,8 +14,6 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/Giris", destination: "/giris", permanent: true },
-      { source: "/GIRIS", destination: "/giris", permanent: true },
       { source: "/login", destination: "/giris", permanent: true },
       { source: "/signin", destination: "/giris", permanent: true },
     ];
