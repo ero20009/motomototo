@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ChevronLeft,
+  Home,
+  LogIn,
   MessageSquare,
   Send,
 } from "lucide-react";
@@ -211,12 +213,12 @@ function MessagesContent() {
   if (!userId) {
     return (
       <div className="msj-state">
-        <span className="msj-state-icon"><MessageSquare size={26} /></span>
+        <span className="msj-state-icon"><MessageSquare size={30} /></span>
         <h1>Mesajlarınızı görmek için giriş yapın</h1>
         <p>Alıcı ve satıcılarla güvenle yazışmak için oturum açın.</p>
         <div className="msj-state-actions">
-          <a href="/giris" className="vd-btn primary">Giriş yap</a>
-          <Link href="/" className="vd-btn secondary">Ana sayfa</Link>
+          <a href="/giris" className="vd-btn primary"><LogIn size={17} /> Giriş yap</a>
+          <Link href="/" className="vd-btn secondary"><Home size={17} /> Ana sayfa</Link>
         </div>
       </div>
     );
