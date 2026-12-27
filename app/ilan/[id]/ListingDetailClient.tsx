@@ -33,13 +33,17 @@ import { lockScroll } from "@/lib/scroll";
 import VehiclePartLists from "@/app/VehiclePartLists";
 import { recordListingView } from "@/lib/savedSearches";
 import {
-  buildVehicleSummary,
   formatDate,
   formatPrice,
   parseCity,
   type SimilarListing,
 } from "@/lib/listings";
-import type { PartState, VehicleConditionData } from "@/lib/vehicleCondition";
+import {
+  countParts,
+  VEHICLE_PARTS,
+  type PartState,
+  type VehicleConditionData,
+} from "@/lib/vehicleCondition";
 import { FEATURE_GROUPS, type ListingDetailsData } from "@/lib/listingDetails";
 
 export interface FullListingDetail {
@@ -277,18 +281,10 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
   const partEntries = Object.entries(condition?.parts || {}) as [string, PartState][];
   const expertise = condition?.expertise || null;
-
-  const summary = buildVehicleSummary({
-    year: listing.year,
-    brand: listing.brand,
-    model: listing.model,
-    km: Number(listing.mileage).toLocaleString("tr-TR"),
-    unit,
-    fuel: listing.fuel_type,
-    gear: listing.transmission,
-    city: listing.city,
-    category: listing.category,
-  });
+  const partCounts = countParts(condition?.parts || {});
+  const markedCount = partEntries.length;
+  const originalCount = Math.max(0, VEHICLE_PARTS.length - markedCount);
+  const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "";
 
   const mapQuery = encodeURIComponent(
     [loc.province, loc.district, "Türkiye"].filter(Boolean).join(", ")
@@ -412,8 +408,30 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
                 {partEntries.length > 0 && (
                   <>
+                    <div className="vd-cond-summary">
+                      <div className="vd-cond-stat original">
+                        <b>{originalCount}</b>
+                        <span>Orijinal parça</span>
+                      </div>
+                      <div className="vd-cond-stat local">
+                        <b>{partCounts["Lokal Boyalı"]}</b>
+                        <span>Lokal boyalı</span>
+                      </div>
+                      <div className="vd-cond-stat painted">
+                        <b>{partCounts["Boyalı"]}</b>
+                        <span>Boyalı</span>
+                      </div>
+                      <div className="vd-cond-stat changed">
+                        <b>{partCounts["Değişen"]}</b>
+                        <span>Değişen</span>
+                      </div>
+                    </div>
                     <div className="vd-cond-sub">Boyalı veya değişen parçalar</div>
                     <VehicleDiagram parts={Object.fromEntries(partEntries)} legend />
+                    <p className="vd-cond-hint">
+                      Renkli alanlar satıcının bildirdiği parçaları gösterir. İşaretlenmeyen
+                      parçalar orijinal kabul edilir.
+                    </p>
                     <VehiclePartLists parts={Object.fromEntries(partEntries)} />
                   </>
                 )}
@@ -440,11 +458,16 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
             <section className="vd-box">
               <h2>Araç açıklaması</h2>
-              <p className="vd-desc">{summary}</p>
-              <p className="vd-desc-note">
-                Satıcı bu ilan için ayrıca açıklama eklemedi. Araç hakkında daha fazla bilgi için
-                satıcıyla iletişime geçin.
-              </p>
+              <div className="vd-desc-empty">
+                <span className="vd-desc-empty-icon"><MessageSquare size={20} /></span>
+                <div>
+                  <strong>İlan açıklaması eklenmemiş</strong>
+                  <p>
+                    Satıcı bu araç için açıklama yazmadı. Aracın durumu ve fiyatı hakkında bilgi
+                    almak için satıcıyla iletişime geçebilirsiniz.
+                  </p>
+                </div>
+              </div>
             </section>
 
             <section className="vd-box vd-loc">
@@ -476,7 +499,11 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               </div>
 
               <h1>{title}</h1>
-              <div className="vd-price">{formatPrice(listing.price, listing.currency)}</div>
+
+              <div className="vd-price-box">
+                <span>Satış fiyatı</span>
+                <div className="vd-price">{formatPrice(listing.price, listing.currency)}</div>
+              </div>
 
               <div className="vd-quick">
                 <span><Calendar size={14} /> {listing.year}</span>
@@ -497,45 +524,55 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                 </button>
                 <span className="vd-date"><Clock size={13} /> {formatDate(listing.created_at)}</span>
               </div>
+            </div>
+
+            <div className="vd-seller-panel">
+              <div className="vd-seller-panel-head">
+                <ShieldCheck size={15} /> Satıcı bilgileri
+              </div>
 
               <div className="vd-seller">
                 <span className="vd-seller-avatar">
                   {seller.type === "Galeri" ? <Building2 size={20} /> : <User size={20} />}
                 </span>
                 <div>
-                  <small>Satıcı bilgileri · {seller.type}</small>
                   <strong>{seller.name}</strong>
-                  {seller.verified ? (
-                    <span className="vd-verified"><BadgeCheck size={13} /> Onaylı galeri</span>
-                  ) : (
-                    <span className="vd-seller-note">
-                      {seller.type === "Galeri" ? "Kurumsal satıcı" : "Bireysel satıcı"}
-                    </span>
-                  )}
+                  <div className="vd-seller-badges">
+                    <span className="vd-seller-badge">{seller.type}</span>
+                    {seller.verified ? (
+                      <span className="vd-verified"><BadgeCheck size={13} /> Onaylı galeri</span>
+                    ) : (
+                      <span className="vd-seller-note">
+                        {seller.type === "Galeri" ? "Kurumsal satıcı" : "Bireysel satıcı"}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <button type="button" className="vd-btn primary" onClick={togglePhone}>
-                <Phone size={17} />
-                {showPhone
-                  ? phoneLoading
-                    ? "Yükleniyor..."
-                    : phone || "Telefon bilgisi belirtilmemiş"
-                  : "Satıcı telefonunu göster"}
-              </button>
+              <div className="vd-contact">
+                <button type="button" className="vd-btn primary" onClick={togglePhone}>
+                  <Phone size={17} />
+                  {showPhone
+                    ? phoneLoading
+                      ? "Yükleniyor..."
+                      : phone || "Telefon bilgisi belirtilmemiş"
+                    : "Satıcı telefonunu göster"}
+                </button>
 
-              <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
-                <MessageSquare size={17} /> Mesaj gönder
-              </a>
+                <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
+                  <MessageSquare size={17} /> Mesaj gönder
+                </a>
+              </div>
 
               <a href="/guvenli-alisveris" className="vd-safe">
                 <ShieldCheck size={14} /> Güvenli alım satım ipuçları
               </a>
-
-              <button type="button" className="vd-report-btn" onClick={openReport}>
-                <Flag size={14} /> İlan ile İlgili Şikayetim Var
-              </button>
             </div>
+
+            <button type="button" className="vd-report-btn" onClick={openReport}>
+              <Flag size={14} /> İlan ile İlgili Şikayetim Var
+            </button>
           </aside>
         </div>
 
@@ -569,6 +606,23 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
           </section>
         )}
       </main>
+
+      {/* ── Mobil: telefon ve mesaj düğmeleri ekranın altında sabit ── */}
+      <div className="vd-mobile-bar">
+        {showPhone && phone ? (
+          <a className="vd-btn primary" href={phoneHref}>
+            <Phone size={17} /> {phone}
+          </a>
+        ) : (
+          <button type="button" className="vd-btn primary" onClick={togglePhone}>
+            <Phone size={17} />
+            {showPhone && phoneLoading ? "Yükleniyor..." : "Telefonu göster"}
+          </button>
+        )}
+        <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
+          <MessageSquare size={17} /> Mesaj gönder
+        </a>
+      </div>
 
       <DetailAnimations />
 
