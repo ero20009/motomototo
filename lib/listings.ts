@@ -52,6 +52,14 @@ export const PROVINCES = [
   "Yalova", "Yozgat", "Zonguldak",
 ] as const;
 
+export const BRAND_OPTIONS = [
+  "Alfa Romeo", "Audi", "BMW", "BYD", "Chevrolet", "Citroën", "Cupra", "Dacia",
+  "DS Automobiles", "Fiat", "Ford", "Honda", "Hyundai", "Isuzu", "Iveco", "Jaguar",
+  "Jeep", "Kia", "Land Rover", "Lexus", "Mazda", "Mercedes-Benz", "MG", "Mini",
+  "Mitsubishi", "Nissan", "Opel", "Peugeot", "Porsche", "Renault", "Seat", "Skoda",
+  "Smart", "Subaru", "Suzuki", "Tesla", "Togg", "Toyota", "Volkswagen", "Volvo",
+];
+
 export const FUEL_OPTIONS = ["Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"];
 export const GEAR_OPTIONS = ["Otomatik", "Manuel"];
 export const CATEGORY_OPTIONS = [

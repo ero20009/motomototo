@@ -34,6 +34,7 @@ import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
 import {
+  BRAND_OPTIONS,
   CATEGORY_OPTIONS,
   FUEL_OPTIONS,
   GEAR_OPTIONS,
@@ -150,7 +151,12 @@ export default function HomeClient({
 
   /* ── Seçenekler: yalnızca yayındaki ilanlardan türetilir ── */
   const brandOptions = useMemo(
-    () => uniqueSorted([brand, ...liveListings.map((i) => i.brand)]),
+    () =>
+      uniqueSorted([
+        ...BRAND_OPTIONS,
+        brand,
+        ...liveListings.map((i) => i.brand),
+      ]),
     [liveListings, brand]
   );
 
