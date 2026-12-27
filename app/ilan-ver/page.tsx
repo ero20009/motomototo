@@ -9,7 +9,8 @@ import {
   Fuel, Gauge, MapPin, Plus, User, X,
 } from "lucide-react";
 import Image from "next/image";
-import { PROVINCES, composeCity } from "@/lib/listings";
+import { BRAND_OPTIONS, PROVINCES, composeCity } from "@/lib/listings";
+import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
 import {
   BARTER_OPTIONS,
@@ -79,7 +80,14 @@ export default function CreateListingPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [category, setCategory] = useState("Otomobil");
   const [brand, setBrand] = useState("");
+  const [brandOther, setBrandOther] = useState("");
   const [model, setModel] = useState("");
+  const [modelOther, setModelOther] = useState("");
+  const modelChoices =
+    brand && brand !== "__other__" ? MODELS_BY_BRAND[brand] ?? [] : [];
+  const finalBrand = brand === "__other__" ? brandOther.trim() : brand;
+  const finalModel =
+    brand === "__other__" || model === "__other__" ? modelOther.trim() : model;
   const [year, setYear] = useState(new Date().getFullYear());
   const [mileage, setMileage] = useState(0);
   const [fuelType, setFuelType] = useState("Benzin");
@@ -143,6 +151,8 @@ export default function CreateListingPage() {
     let inserted: { id: string } | null = null;
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
+      if (!finalBrand) throw new Error("Lütfen marka seçin.");
+      if (!finalModel) throw new Error("Lütfen model seçin.");
       if (!province.trim()) throw new Error("Lütfen il seçin.");
       if (files.length < MIN_PHOTOS)
         throw new Error(
@@ -171,7 +181,7 @@ export default function CreateListingPage() {
         .from("listings")
         .insert([{
           user_id: user.id, organization_id: orgId,
-          category, brand: brand.trim(), model: model.trim(),
+          category, brand: finalBrand, model: finalModel,
           year: Number(year), mileage: Number(mileage),
           fuel_type: fuelType, transmission,
           price: Number(price), currency,
@@ -393,14 +403,57 @@ export default function CreateListingPage() {
                   </div>
                   <div className="iv-field">
                     <label>Marka <span className="req">*</span></label>
-                    <input type="text" required placeholder="BMW, Mercedes-Benz…" value={brand} onChange={e=>setBrand(e.target.value)} />
+                    <div className="iv-select-wrap">
+                      <select
+                        required
+                        value={brand}
+                        onChange={e=>{
+                          const v = e.target.value;
+                          setBrand(v);
+                          if (v !== "__other__") setModel("");
+                          setModelOther("");
+                        }}
+                      >
+                        <option value="">Seçin</option>
+                        {BRAND_OPTIONS.map(b => <option key={b} value={b}>{b}</option>)}
+                        <option value="__other__">Diğer (elle yaz)</option>
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                    {brand === "__other__" && (
+                      <input type="text" required placeholder="Marka adı" value={brandOther} onChange={e=>setBrandOther(e.target.value)} />
+                    )}
                   </div>
                 </div>
 
                 <div className="iv-row">
                   <div className="iv-field">
-                    <label>Model &amp; Paket <span className="req">*</span></label>
-                    <input type="text" required placeholder="320i M Sport" value={model} onChange={e=>setModel(e.target.value)} />
+                    <label>Model <span className="req">*</span></label>
+                    {brand === "__other__" ? (
+                      <input type="text" required placeholder="Örn. 320i M Sport" value={modelOther} onChange={e=>setModelOther(e.target.value)} />
+                    ) : (
+                      <>
+                        <div className="iv-select-wrap">
+                          <select
+                            required
+                            value={model}
+                            disabled={!brand}
+                            onChange={e=>{
+                              setModel(e.target.value);
+                              if (e.target.value !== "__other__") setModelOther("");
+                            }}
+                          >
+                            <option value="">{brand ? "Seçin" : "Önce marka seçin"}</option>
+                            {modelChoices.map(m => <option key={m} value={m}>{m}</option>)}
+                            {brand && <option value="__other__">Diğer (elle yaz)</option>}
+                          </select>
+                          <ChevronDown size={14} />
+                        </div>
+                        {model === "__other__" && (
+                          <input type="text" required placeholder="Model ve paket" value={modelOther} onChange={e=>setModelOther(e.target.value)} />
+                        )}
+                      </>
+                    )}
                   </div>
                   <div className="iv-field">
                     <label>Model Yılı <span className="req">*</span></label>

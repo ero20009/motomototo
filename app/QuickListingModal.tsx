@@ -14,7 +14,8 @@ import {
   User,
   X,
 } from "lucide-react";
-import { PROVINCES, composeCity, type ListingCard } from "@/lib/listings";
+import { BRAND_OPTIONS, PROVINCES, composeCity, type ListingCard } from "@/lib/listings";
+import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
 import {
   BARTER_OPTIONS,
@@ -58,7 +59,14 @@ export default function QuickListingModal({ onListingAdded }: Props) {
   const [sellerType, setSellerType] = useState<SellerType>("bireysel");
   const [category, setCategory] = useState("Otomobil");
   const [brand, setBrand] = useState("");
+  const [brandOther, setBrandOther] = useState("");
   const [model, setModel] = useState("");
+  const [modelOther, setModelOther] = useState("");
+  const modelChoices =
+    brand && brand !== "__other__" ? MODELS_BY_BRAND[brand] ?? [] : [];
+  const finalBrand = brand === "__other__" ? brandOther.trim() : brand;
+  const finalModel =
+    brand === "__other__" || model === "__other__" ? modelOther.trim() : model;
   const [year, setYear] = useState(new Date().getFullYear());
   const [mileage, setMileage] = useState("");
   const [fuel, setFuel] = useState("Benzin");
@@ -101,7 +109,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
   const [done, setDone] = useState(false);
 
   const reset = () => {
-    setBrand(""); setModel(""); setYear(new Date().getFullYear());
+    setBrand(""); setBrandOther(""); setModel(""); setModelOther("");
+    setYear(new Date().getFullYear());
     setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
     setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setCondition(emptyCondition());
@@ -138,6 +147,14 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!finalBrand) {
+      setError("Lütfen marka seçin.");
+      return;
+    }
+    if (!finalModel) {
+      setError("Lütfen model seçin.");
+      return;
+    }
     if (!province.trim()) {
       setError("Lütfen il seçin.");
       return;
@@ -214,8 +231,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           user_id: user.id,
           organization_id: orgId,
           category,
-          brand: brand.trim(),
-          model: model.trim(),
+          brand: finalBrand,
+          model: finalModel,
           year: Number(year),
           mileage: Number(mileage) || 0,
           fuel_type: fuel,
@@ -274,8 +291,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       const newListing: ListingCard = {
         id: String(inserted.id),
         category,
-        brand: brand.trim(),
-        model: model.trim(),
+        brand: finalBrand,
+        model: finalModel,
         year: Number(year),
         km: (Number(mileage) || 0).toLocaleString("tr-TR"),
         mileage: Number(mileage) || 0,
@@ -392,26 +409,81 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
             <label className="qlm-field">
               <span>MARKA *</span>
-              <input
-                type="text"
-                required
-                placeholder="BMW, Mercedes, Toyota…"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-              />
+              <div className="qlm-select-wrap">
+                <select
+                  required
+                  value={brand}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setBrand(v);
+                    if (v !== "__other__") setModel("");
+                    setModelOther("");
+                  }}
+                >
+                  <option value="">Seçin</option>
+                  {BRAND_OPTIONS.map((b) => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                  <option value="__other__">Diğer (elle yaz)</option>
+                </select>
+                <ChevronDown size={14} />
+              </div>
+              {brand === "__other__" && (
+                <input
+                  type="text"
+                  required
+                  placeholder="Marka adı"
+                  value={brandOther}
+                  onChange={(e) => setBrandOther(e.target.value)}
+                />
+              )}
             </label>
           </div>
 
           <div className="qlm-row">
             <label className="qlm-field">
               <span>MODEL *</span>
-              <input
-                type="text"
-                required
-                placeholder="320i M Sport"
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-              />
+              {brand === "__other__" ? (
+                <input
+                  type="text"
+                  required
+                  placeholder="Örn. 320i M Sport"
+                  value={modelOther}
+                  onChange={(e) => setModelOther(e.target.value)}
+                />
+              ) : (
+                <>
+                  <div className="qlm-select-wrap">
+                    <select
+                      required
+                      value={model}
+                      disabled={!brand}
+                      onChange={(e) => {
+                        setModel(e.target.value);
+                        if (e.target.value !== "__other__") setModelOther("");
+                      }}
+                    >
+                      <option value="">
+                        {brand ? "Seçin" : "Önce marka seçin"}
+                      </option>
+                      {modelChoices.map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                      {brand && <option value="__other__">Diğer (elle yaz)</option>}
+                    </select>
+                    <ChevronDown size={14} />
+                  </div>
+                  {model === "__other__" && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Model ve paket"
+                      value={modelOther}
+                      onChange={(e) => setModelOther(e.target.value)}
+                    />
+                  )}
+                </>
+              )}
             </label>
 
             <label className="qlm-field">
