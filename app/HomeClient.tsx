@@ -34,6 +34,7 @@ import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
 import { MODELS_BY_BRAND } from "@/lib/carModels";
+import { DISTRICTS_BY_PROVINCE } from "@/lib/districts";
 import {
   BRAND_OPTIONS,
   CATEGORY_OPTIONS,
@@ -180,6 +181,13 @@ export default function HomeClient({
       ]),
     [liveListings, province]
   );
+
+  const districtOptions = useMemo(() => {
+    return uniqueSorted([
+      district,
+      ...(province ? DISTRICTS_BY_PROVINCE[province] ?? [] : []),
+    ]);
+  }, [province, district]);
 
   const fuelOptions = useMemo(
     () => uniqueSorted([...FUEL_OPTIONS, ...liveListings.map((i) => i.fuel)]),
@@ -476,7 +484,13 @@ export default function HomeClient({
 
               <label className="vsearch-field">
                 <span>İL</span>
-                <select value={province} onChange={(e) => setProvince(e.target.value)}>
+                <select
+                  value={province}
+                  onChange={(e) => {
+                    setProvince(e.target.value);
+                    setDistrict("");
+                  }}
+                >
                   <option value="">Tüm iller</option>
                   {provinceOptions.map((p) => (
                     <option key={p} value={p}>{p}</option>
@@ -566,11 +580,18 @@ export default function HomeClient({
               <div className="vsearch-adv">
                 <label className="vsearch-field">
                   <span>İLÇE</span>
-                  <input
-                    placeholder="Örn. Çankaya"
+                  <select
                     value={district}
+                    disabled={!province && !district}
                     onChange={(e) => setDistrict(e.target.value)}
-                  />
+                  >
+                    <option value="">
+                      {province || district ? "Tüm ilçeler" : "Önce il seçin"}
+                    </option>
+                    {districtOptions.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
                 </label>
 
                 <label className="vsearch-field">
