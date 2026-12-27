@@ -204,6 +204,7 @@ export default function AdminPage() {
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [queryError, setQueryError] = useState<string | null>(null);
 
   const coverUrl = useCallback(
     (id: string) =>
@@ -357,8 +358,9 @@ export default function AdminPage() {
       const max = priceMax.trim() === "" ? null : Number(priceMax);
       if (min !== null && !Number.isNaN(min)) q = q.gte("price", min);
       if (max !== null && !Number.isNaN(max)) q = q.lte("price", max);
-      const { data, count } = await q;
+      const { data, count, error } = await q;
       if (cancelled) return;
+      if (error) setQueryError("İlan sorgusu: " + error.message);
       const rows = (data as ListingRow[]) || [];
       setListings(rows);
       setListingTotal(count || 0);
@@ -384,8 +386,9 @@ export default function AdminPage() {
         const term = userQuery.trim();
         q = q.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
       }
-      const { data, count } = await q;
+      const { data, count, error } = await q;
       if (cancelled) return;
+      if (error) setQueryError("Üye sorgusu: " + error.message);
       setProfiles((data as ProfileRow[]) || []);
       setUserTotal(count || 0);
     }
@@ -400,12 +403,13 @@ export default function AdminPage() {
     if (!isAdmin) return;
     let cancelled = false;
     async function load() {
-      const { data, count } = await supabase
+      const { data, count, error } = await supabase
         .from("listing_reports")
         .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(reportPage * PAGE_SIZE, reportPage * PAGE_SIZE + PAGE_SIZE - 1);
       if (cancelled) return;
+      if (error) setQueryError("Şikâyet sorgusu: " + error.message);
       setReports((data as ReportRow[]) || []);
       setReportTotal(count || 0);
     }
@@ -754,6 +758,7 @@ export default function AdminPage() {
 
         <section className="pn-main">
           {msg && <div className={`pn-alert ${msg.type}`} style={{ marginBottom: 12 }}>{msg.text}</div>}
+          {queryError && <div className="pn-alert err" style={{ marginBottom: 12 }}>{queryError}</div>}
 
           {tab === "ozet" && (
             <div className="pn-card">
