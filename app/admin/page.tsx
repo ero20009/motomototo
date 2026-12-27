@@ -36,6 +36,7 @@ type Tab =
 type ListingRow = {
   id: string;
   user_id: string;
+  profiles?: { full_name?: string | null; phone?: string | null } | null;
   brand: string;
   model: string;
   year: number;
@@ -345,7 +346,7 @@ export default function AdminPage() {
     async function load() {
       let q = supabase
         .from("listings")
-        .select("*", { count: "exact" })
+        .select("*, profiles(full_name, phone)", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(listingPage * PAGE_SIZE, listingPage * PAGE_SIZE + PAGE_SIZE - 1);
       if (listingStatus !== "all") q = q.eq("status", listingStatus);
@@ -833,7 +834,7 @@ export default function AdminPage() {
                       <div className="pn-row-info">
                         <a href={`/ilan/${l.id}`} className="pn-row-title">{listingTitle(l)}</a>
                         <div className="pn-row-meta">
-                          <span>Sahip: {owners[l.user_id]?.full_name || shortId(l.user_id)}{owners[l.user_id]?.phone ? ` · ${owners[l.user_id]?.phone}` : ""}</span>
+                          <span>Sahip: {l.profiles?.full_name || owners[l.user_id]?.full_name || shortId(l.user_id)}{l.profiles?.phone || owners[l.user_id]?.phone ? ` · ${l.profiles?.phone || owners[l.user_id]?.phone}` : ""}</span>
                           <span>{parseCity(l.city).province || l.city || "Türkiye"}</span>
                           <span>{formatPrice(l.price, l.currency || "TL")}</span>
                           <span>{l.is_featured ? "Vitrinde" : "Normal"}</span>
