@@ -33,6 +33,7 @@ import CountUp from "./components/CountUp";
 import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
+import { MODELS_BY_BRAND } from "@/lib/carModels";
 import {
   BRAND_OPTIONS,
   CATEGORY_OPTIONS,
@@ -164,6 +165,7 @@ export default function HomeClient({
     if (!brand) return [];
     return uniqueSorted([
       model,
+      ...(MODELS_BY_BRAND[brand] ?? []),
       ...liveListings.filter((i) => i.brand === brand).map((i) => i.model),
     ]);
   }, [liveListings, brand, model]);
