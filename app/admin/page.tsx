@@ -369,7 +369,8 @@ export default function AdminPage() {
       // İlan sahiplerini yükle
       const ownerIds = Array.from(new Set(rows.map((l) => l.user_id).filter(Boolean)));
       if (ownerIds.length > 0) {
-        supabase.from("profiles").select("id, full_name, phone").in("id", ownerIds).then(({ data: profs }) => {
+        supabase.from("profiles").select("id, full_name, phone").in("id", ownerIds).then(({ data: profs, error: oErr }) => {
+          if (oErr) setQueryError("Sahip sorgusu: " + oErr.message);
           const map: Record<string, { full_name?: string | null; phone?: string | null }> = {};
           ((profs as { id: string; full_name?: string | null; phone?: string | null }[]) || []).forEach((p) => {
             map[p.id] = { full_name: p.full_name, phone: p.phone };
