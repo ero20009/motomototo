@@ -39,33 +39,20 @@ const getListing = cache(async (id: string) => {
         .data.publicUrl,
     }));
 
-  /* Satıcı bilgisi: kurumsal kayıt varsa galeri adı ve onay durumu */
+  /* Satıcı bilgisi: güvenli RPC yalnızca bu yayındaki ilanın satıcısını döndürür */
   let seller: SellerInfo = { type: "Bireysel", name: "Bireysel satıcı", verified: false };
-  if (listing.organization_id) {
-    seller = { type: "Galeri", name: "Galeri", verified: false };
-    const { data: org, error: orgErr } = await supabase
-      .from("organizations")
-      .select("name, verification_status")
-      .eq("id", listing.organization_id)
-      .maybeSingle();
-    if (!orgErr && org) {
+  const { data: sellerRows, error: sellerErr } = await supabase.rpc("get_listing_seller", {
+    p_listing_id: listing.id,
+  });
+  if (!sellerErr && sellerRows) {
+    const row = (Array.isArray(sellerRows) ? sellerRows[0] : sellerRows) as
+      | { seller_type?: string; seller_name?: string; verified?: boolean }
+      | undefined;
+    if (row) {
       seller = {
-        type: "Galeri",
-        name: org.name || "Galeri",
-        verified: org.verification_status === "approved",
-      };
-    }
-  } else if (listing.user_id) {
-    const { data: prof, error: profErr } = await supabase
-      .from("profiles")
-      .select("full_name, phone")
-      .eq("id", listing.user_id)
-      .maybeSingle();
-    if (!profErr && prof) {
-      seller = {
-        type: "Bireysel",
-        name: prof.full_name || "Bireysel satıcı",
-        verified: false,
+        type: row.seller_type === "Galeri" ? "Galeri" : "Bireysel",
+        name: row.seller_name || "Bireysel satıcı",
+        verified: Boolean(row.verified),
       };
     }
   }

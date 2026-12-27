@@ -234,12 +234,11 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     setShowPhone(true);
     if (phoneLoaded) return;
     setPhoneLoading(true);
-    const { data } = await supabase
-      .from("profiles")
-      .select("phone")
-      .eq("id", listing.user_id ?? "")
-      .maybeSingle();
-    setPhone((data as { phone?: string | null } | null)?.phone ?? null);
+    const { data } = await supabase.rpc("get_listing_seller", {
+      p_listing_id: listing.id,
+    });
+    const row = (Array.isArray(data) ? data[0] : data) as { phone?: string | null } | null;
+    setPhone(row?.phone ?? null);
     setPhoneLoaded(true);
     setPhoneLoading(false);
   };

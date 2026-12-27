@@ -76,10 +76,13 @@ drop policy if exists "conversations_insert_buyer" on public.conversations;
 create policy "conversations_insert_buyer" on public.conversations
   for insert with check (buyer_id = auth.uid());
 
--- profiles: herkes okur, kullanıcı kendi profilini günceller
+-- profiles: kullanıcı yalnızca kendi profilini okur (kişisel veriler herkese açık olmaz)
 drop policy if exists "profiles_select_all" on public.profiles;
-create policy "profiles_select_all" on public.profiles
-  for select using (true);
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own" on public.profiles
+  for select using (auth.uid() = id);
+
+revoke select on public.profiles from anon;
 
 drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own" on public.profiles
