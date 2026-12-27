@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/Giris", destination: "/giris", permanent: true },
+      { source: "/GIRIS", destination: "/giris", permanent: true },
+      { source: "/giri%C5%9F", destination: "/giris", permanent: true },
+      { source: "/g%C4%B1r%C4%B1%C5%9F", destination: "/giris", permanent: true },
+      { source: "/login", destination: "/giris", permanent: true },
+      { source: "/signin", destination: "/giris", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
