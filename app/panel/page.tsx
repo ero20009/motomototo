@@ -136,6 +136,7 @@ export default function PanelPage() {
     typeof window === "undefined" ? null : readNotifReadAt()
   );
 
+  const [isAdmin, setIsAdmin] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -211,8 +212,9 @@ export default function PanelPage() {
       if (cancelled) return;
 
       if (profRes.data) {
-        const p = profRes.data as { full_name?: string; phone?: string; address?: string } | null;
+        const p = profRes.data as { full_name?: string; phone?: string; address?: string; is_admin?: boolean } | null;
         if (!p) return;
+        setIsAdmin(Boolean(p.is_admin));
         if (p.full_name) setFullName(p.full_name);
         if (p.phone) setPhone(p.phone);
         if (p.address) setAddress(p.address);
@@ -563,6 +565,9 @@ export default function PanelPage() {
             <LayoutDashboard size={19} /> Kullanıcı Paneli
           </div>
           <div className="pn-user">
+            {isAdmin && (
+              <Link href="/admin" className="pn-logout"><LayoutDashboard size={14} /> Yönetim Paneli</Link>
+            )}
             <span>{email}</span>
             <button type="button" className="pn-logout" onClick={handleLogout}>
               <LogOut size={14} /> Çıkış yap
