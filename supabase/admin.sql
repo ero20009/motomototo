@@ -10,6 +10,8 @@ alter table public.profiles
   add column if not exists banned_until timestamptz;
 alter table public.profiles
   add column if not exists ban_reason text;
+alter table public.profiles
+  add column if not exists is_suspicious boolean not null default false;
 
 -- 2) Yönetici kontrolü için güvenli fonksiyon
 --    (profiles politikası kendi tablosunu sorgularsa RLS sonsuz döngü hatası verir.)
@@ -48,6 +50,7 @@ begin
       new.is_banned := false;
       new.banned_until := null;
       new.ban_reason := null;
+      new.is_suspicious := false;
     elsif tg_op = 'UPDATE' then
       if new.is_admin is distinct from old.is_admin then
         new.is_admin := old.is_admin;
@@ -56,10 +59,12 @@ begin
       if not public.is_admin() then
         if new.is_banned is distinct from old.is_banned
           or new.banned_until is distinct from old.banned_until
-          or new.ban_reason is distinct from old.ban_reason then
+          or new.ban_reason is distinct from old.ban_reason
+          or new.is_suspicious is distinct from old.is_suspicious then
           new.is_banned := old.is_banned;
           new.banned_until := old.banned_until;
           new.ban_reason := old.ban_reason;
+          new.is_suspicious := old.is_suspicious;
         end if;
       end if;
     end if;
@@ -109,6 +114,11 @@ create policy "listing_reports_select_admin" on public.listing_reports
 drop policy if exists "listing_reports_update_admin" on public.listing_reports;
 create policy "listing_reports_update_admin" on public.listing_reports
   for update using (public.is_admin()) with check (public.is_admin());
+
+-- 8b) Görüntülenme kayıtları: yönetici okuyabilsin
+drop policy if exists "listing_views_select_admin" on public.listing_views;
+create policy "listing_views_select_admin" on public.listing_views
+  for select using (public.is_admin());
 
 -- 9) Mesaj denetimi: yönetici konuşma ve mesajları okuyabilsin
 drop policy if exists "conversations_select_admin" on public.conversations;
@@ -225,6 +235,7 @@ grant select, update on public.listing_reports to authenticated;
 grant usage, select on sequence public.listing_reports_id_seq to authenticated;
 grant select on public.conversations to authenticated;
 grant select on public.messages to authenticated;
+grant select on public.listing_views to authenticated;
 grant select, insert on public.admin_logs to authenticated;
 grant usage, select on sequence public.admin_logs_id_seq to authenticated;
 grant select, insert, update on public.site_settings to authenticated;
