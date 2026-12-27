@@ -99,7 +99,13 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
  */
 import Image from "next/image";
 
-export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
+export default function HeroBanner({
+  brands = [],
+  brand = "",
+}: {
+  brands?: string[];
+  brand?: string;
+}) {
   return (
     <section className="motomoto-hero" aria-labelledby="hero-baslik">
       <Image
@@ -162,7 +168,7 @@ export default function HeroBanner({ brands = [] }: { brands?: string[] }) {
             </span>
             <div className="moto-field-body">
               <label htmlFor="hb-brand">Marka</label>
-              <select id="hb-brand" name="brand" defaultValue="">
+              <select key={brand} id="hb-brand" name="brand" defaultValue={brand}>
                 <option value="">Tüm markalar</option>
                 {brands.map((brand) => (
                   <option key={brand} value={brand}>

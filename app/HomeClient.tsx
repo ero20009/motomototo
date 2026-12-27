@@ -150,20 +150,25 @@ export default function HomeClient({
 
   /* ── Seçenekler: yalnızca yayındaki ilanlardan türetilir ── */
   const brandOptions = useMemo(
-    () => uniqueSorted(liveListings.map((i) => i.brand)),
-    [liveListings]
+    () => uniqueSorted([brand, ...liveListings.map((i) => i.brand)]),
+    [liveListings, brand]
   );
 
   const modelOptions = useMemo(() => {
     if (!brand) return [];
-    return uniqueSorted(
-      liveListings.filter((i) => i.brand === brand).map((i) => i.model)
-    );
-  }, [liveListings, brand]);
+    return uniqueSorted([
+      model,
+      ...liveListings.filter((i) => i.brand === brand).map((i) => i.model),
+    ]);
+  }, [liveListings, brand, model]);
 
   const provinceOptions = useMemo(
-    () => uniqueSorted(liveListings.map((i) => parseCity(i.city).province)),
-    [liveListings]
+    () =>
+      uniqueSorted([
+        province,
+        ...liveListings.map((i) => parseCity(i.city).province),
+      ]),
+    [liveListings, province]
   );
 
   const fuelOptions = useMemo(
@@ -366,7 +371,7 @@ export default function HomeClient({
 
       <main>
         {/* ── Hero ── */}
-        <HeroBanner brands={brandOptions} />
+        <HeroBanner brands={brandOptions} brand={brand} />
 
         {/* ── Gelişmiş Arama Paneli ── */}
         <section className="wrap search-wrap" id="arama" aria-labelledby="arama-baslik">
