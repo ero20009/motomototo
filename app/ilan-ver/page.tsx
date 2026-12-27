@@ -11,12 +11,15 @@ import {
 import Image from "next/image";
 import { BRAND_OPTIONS, PROVINCES, composeCity } from "@/lib/listings";
 import { MODELS_BY_BRAND } from "@/lib/carModels";
+import { DISTRICTS_BY_PROVINCE } from "@/lib/districts";
 import { emptyCondition, hasVehicleCondition, vehicleConditionPayload, type VehicleCondition } from "@/lib/vehicleCondition";
 import {
   BARTER_OPTIONS,
   BODY_TYPE_OPTIONS,
   COLOR_OPTIONS,
   DRIVE_OPTIONS,
+  ENGINE_POWER_OPTIONS,
+  ENGINE_VOLUME_OPTIONS,
   HEAVY_DAMAGE_OPTIONS,
   PLATE_OPTIONS,
   SELLER_OPTIONS,
@@ -83,6 +86,9 @@ export default function CreateListingPage() {
   const [brandOther, setBrandOther] = useState("");
   const [model, setModel] = useState("");
   const [modelOther, setModelOther] = useState("");
+  const [seriesOther, setSeriesOther] = useState("");
+  const [enginePowerOther, setEnginePowerOther] = useState("");
+  const [engineVolumeOther, setEngineVolumeOther] = useState("");
   const modelChoices =
     brand && brand !== "__other__" ? MODELS_BY_BRAND[brand] ?? [] : [];
   const finalBrand = brand === "__other__" ? brandOther.trim() : brand;
@@ -159,7 +165,19 @@ export default function CreateListingPage() {
           `Bir ilanı yayınlamak için en az ${MIN_PHOTOS} adet araç fotoğrafı yüklemelisiniz.`
         );
       const wantsCondition = hasVehicleCondition(condition);
-      const detailsPayload = listingDetailsPayload({ ...details, features });
+      const detailsPayload = listingDetailsPayload({
+        ...details,
+        series: details.series === "__other__" ? seriesOther.trim() : details.series,
+        enginePower:
+          details.enginePower === "__other__"
+            ? enginePowerOther.trim()
+            : details.enginePower,
+        engineVolume:
+          details.engineVolume === "__other__"
+            ? engineVolumeOther.trim()
+            : details.engineVolume,
+        features,
+      });
       /* Tablo/kolon kurulu değilse ilanı yarım bırakmamak için önce kontrol et */
       const { error: infoCheckErr } = await supabase
         .from("listing_vehicle_info")
@@ -412,6 +430,8 @@ export default function CreateListingPage() {
                           setBrand(v);
                           if (v !== "__other__") setModel("");
                           setModelOther("");
+                          setDetails(d => ({ ...d, series: "" }));
+                          setSeriesOther("");
                         }}
                       >
                         <option value="">Seçin</option>
@@ -461,7 +481,31 @@ export default function CreateListingPage() {
                   </div>
                   <div className="iv-field">
                     <label>Seri</label>
-                    <input type="text" placeholder="Örn. 3 Serisi" value={details.series} onChange={e=>setDetails(d=>({...d, series: e.target.value}))} />
+                    {brand === "__other__" ? (
+                      <input type="text" placeholder="Örn. 3 Serisi" value={seriesOther} onChange={e=>setSeriesOther(e.target.value)} />
+                    ) : (
+                      <>
+                        <div className="iv-select-wrap">
+                          <select
+                            value={details.series}
+                            disabled={!brand}
+                            onChange={e=>{
+                              const v = e.target.value;
+                              setDetails(d => ({ ...d, series: v }));
+                              if (v !== "__other__") setSeriesOther("");
+                            }}
+                          >
+                            <option value="">{brand ? "Seçin" : "Önce marka seçin"}</option>
+                            {brand && modelChoices.map(m => <option key={m} value={m}>{m}</option>)}
+                            {brand && <option value="__other__">Diğer (elle yaz)</option>}
+                          </select>
+                          <ChevronDown size={14} />
+                        </div>
+                        {details.series === "__other__" && (
+                          <input type="text" placeholder="Seri adı" value={seriesOther} onChange={e=>setSeriesOther(e.target.value)} />
+                        )}
+                      </>
+                    )}
                   </div>
                   <div className="iv-field">
                     <label>Araç Durumu</label>
@@ -512,12 +556,46 @@ export default function CreateListingPage() {
                     </div>
                   </div>
                   <div className="iv-field">
-                    <label>Motor Gücü</label>
-                    <input type="number" min={0} placeholder="Örn. 170" value={details.enginePower} onChange={e=>setDetails(d=>({...d, enginePower: e.target.value}))} />
+                    <label>Motor Gücü (HP)</label>
+                    <div className="iv-select-wrap">
+                      <select
+                        value={details.enginePower}
+                        onChange={e=>{
+                          const v = e.target.value;
+                          setDetails(d => ({ ...d, enginePower: v }));
+                          if (v !== "__other__") setEnginePowerOther("");
+                        }}
+                      >
+                        <option value="">Seçin</option>
+                        {ENGINE_POWER_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                        <option value="__other__">Diğer (elle yaz)</option>
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                    {details.enginePower === "__other__" && (
+                      <input type="number" min={0} placeholder="Örn. 170" value={enginePowerOther} onChange={e=>setEnginePowerOther(e.target.value)} />
+                    )}
                   </div>
                   <div className="iv-field">
-                    <label>Motor Hacmi</label>
-                    <input type="number" min={0} placeholder="Örn. 1598" value={details.engineVolume} onChange={e=>setDetails(d=>({...d, engineVolume: e.target.value}))} />
+                    <label>Motor Hacmi (cm³)</label>
+                    <div className="iv-select-wrap">
+                      <select
+                        value={details.engineVolume}
+                        onChange={e=>{
+                          const v = e.target.value;
+                          setDetails(d => ({ ...d, engineVolume: v }));
+                          if (v !== "__other__") setEngineVolumeOther("");
+                        }}
+                      >
+                        <option value="">Seçin</option>
+                        {ENGINE_VOLUME_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                        <option value="__other__">Diğer (elle yaz)</option>
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
+                    {details.engineVolume === "__other__" && (
+                      <input type="number" min={0} placeholder="Örn. 1598" value={engineVolumeOther} onChange={e=>setEngineVolumeOther(e.target.value)} />
+                    )}
                   </div>
                 </div>
                 <div className="iv-row">
@@ -619,7 +697,14 @@ export default function CreateListingPage() {
                   <div className="iv-field">
                     <label><MapPin size={12} /> İl <span className="req">*</span></label>
                     <div className="iv-select-wrap">
-                      <select required value={province} onChange={e=>setProvince(e.target.value)}>
+                      <select
+                        required
+                        value={province}
+                        onChange={e=>{
+                          setProvince(e.target.value);
+                          setDistrict("");
+                        }}
+                      >
                         <option value="">İl seçin</option>
                         {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
                       </select>
@@ -628,7 +713,17 @@ export default function CreateListingPage() {
                   </div>
                   <div className="iv-field">
                     <label><MapPin size={12} /> İlçe</label>
-                    <input type="text" placeholder="Örn. Çankaya" value={district} onChange={e=>setDistrict(e.target.value)} />
+                    <div className="iv-select-wrap">
+                      <select
+                        value={district}
+                        disabled={!province}
+                        onChange={e=>setDistrict(e.target.value)}
+                      >
+                        <option value="">{province ? "Seçin" : "Önce il seçin"}</option>
+                        {(DISTRICTS_BY_PROVINCE[province] ?? []).map(d => <option key={d} value={d}>{d}</option>)}
+                      </select>
+                      <ChevronDown size={14} />
+                    </div>
                   </div>
                 </div>
 
