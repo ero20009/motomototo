@@ -25,6 +25,10 @@ grant update on public.organizations to authenticated;
 -- Görüntülenme ve şikayet
 grant select on public.listing_views to authenticated;
 grant insert on public.listing_views to anon, authenticated;
+
+-- Fonksiyon izinleri
+grant execute on function public.get_listing_seller(uuid) to anon, authenticated;
+grant execute on function public.get_seller_phone(uuid) to anon, authenticated;
 grant insert on public.listing_reports to authenticated;
 
 -- Sıra (otomatik artan numara) izinleri

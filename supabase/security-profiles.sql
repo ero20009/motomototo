@@ -13,7 +13,8 @@ revoke select on public.profiles from anon;
 -- 2) İlan detayı için güvenli satıcı bilgisi:
 -- Yalnızca tek bir ilanın satıcı adını, türünü ve onay durumunu döndürür (telefon içermez).
 -- Böylece tüm profiller toplu çekilemez; telefon get_seller_phone ile ayrı alınır.
-create or replace function public.get_listing_seller(p_listing_id uuid)
+drop function if exists public.get_listing_seller(uuid);
+create function public.get_listing_seller(p_listing_id uuid)
 returns table (
   seller_type text,
   seller_name text,
