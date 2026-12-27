@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./panel.css";
 
 export const metadata: Metadata = {
   title: "Kullanıcı Paneli",
