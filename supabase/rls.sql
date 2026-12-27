@@ -237,3 +237,19 @@ do $$ begin
     create unique index uniq_listing_view_client on public.listing_views (listing_id, client_key) where client_key is not null;
   end if;
 end $$;
+
+-- Sohbet tarafları değiştirilemez: buyer_id, seller_id, listing_id korunur
+create or replace function public.lock_conversation_parties()
+returns trigger language plpgsql as $$
+begin
+  if new.buyer_id is distinct from old.buyer_id
+     or new.seller_id is distinct from old.seller_id
+     or new.listing_id is distinct from old.listing_id then
+    raise exception 'Sohbet tarafları değiştirilemez';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists lock_conversation_parties on public.conversations;
+create trigger lock_conversation_parties before update on public.conversations
+for each row execute function public.lock_conversation_parties();
