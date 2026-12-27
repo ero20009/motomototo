@@ -379,7 +379,7 @@ export default function AdminPage() {
     async function load() {
       let q = supabase
         .from("profiles")
-        .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, created_at", { count: "exact" })
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
       if (userQuery.trim()) {
