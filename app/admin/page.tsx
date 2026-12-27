@@ -309,9 +309,9 @@ export default function AdminPage() {
       }
       setUserId(user.id);
       setEmail(user.email || "");
-      const { data: adminFlag, error: profErr } = await supabase.rpc("is_admin");
+      const { data: adminFlag, error: profErr } = await supabase.schema("public").rpc("is_admin");
       if (cancelled) return;
-      if (profErr) setAdminError(profErr.message);
+      if (profErr) setAdminError(profErr.message + " (public)");
       const admin = Boolean(adminFlag);
       setIsAdmin(admin);
       if (admin) {
