@@ -1,11 +1,6 @@
 -- Yönetici (admin) yetkisi ve güvenli /admin yönetimi
 -- Supabase SQL Editor'de bir kez çalıştırın.
 
--- 0) profiles: yönetici tüm profilleri okuyabilsin
-drop policy if exists "profiles_select_admin" on public.profiles;
-create policy "profiles_select_admin" on public.profiles
-  for select using (public.is_admin());
-
 -- 1) profiles tablosuna yönetici alanı ekle
 alter table public.profiles
   add column if not exists is_admin boolean not null default false;
@@ -259,12 +254,20 @@ grant execute on function public.is_admin() to authenticated, anon;
 grant execute on function public.enforce_moderation() to authenticated, anon;
 
 -- 14) Mağaza: verification_status alanını yalnızca yönetici değiştirebilsin
+-- organizations tablosunda verification_status varsayılanı 'pending' olsun
+alter table public.organizations
+  alter column verification_status set default 'pending';
+
 create or replace function public.protect_organization_verification()
 returns trigger as $$
 begin
   if current_user in ('anon', 'authenticated') and not public.is_admin() then
-    if new.verification_status is distinct from old.verification_status then
-      new.verification_status := old.verification_status;
+    if tg_op = 'INSERT' then
+      new.verification_status := 'pending';
+    elsif tg_op = 'UPDATE' then
+      if new.verification_status is distinct from old.verification_status then
+        new.verification_status := old.verification_status;
+      end if;
     end if;
   end if;
   return new;
@@ -273,7 +276,7 @@ $$ language plpgsql;
 
 drop trigger if exists protect_organization_verification on public.organizations;
 create trigger protect_organization_verification
-  before update on public.organizations
+  before insert or update on public.organizations
   for each row execute function public.protect_organization_verification();
 
 -- 15) Profil kuralları (yönetici tüm profilleri okuyabilsin ve güncelleyebilsin)
