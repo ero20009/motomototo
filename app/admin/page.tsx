@@ -128,14 +128,10 @@ export default function AdminPage() {
       }
       setUserId(user.id);
       setEmail(user.email || "");
-      const { data: prof, error: profErr } = await supabase
-        .from("profiles")
-        .select("is_admin")
-        .eq("id", user.id)
-        .maybeSingle();
+      const { data: adminFlag, error: profErr } = await supabase.rpc("is_admin");
       if (cancelled) return;
       if (profErr) setAdminError(profErr.message);
-      const admin = Boolean(prof?.is_admin);
+      const admin = Boolean(adminFlag);
       setIsAdmin(admin);
       if (admin) {
         await loadAll();

@@ -197,7 +197,7 @@ export default function PanelPage() {
       setPhone(meta.phone || "");
       setAddress(meta.address || "");
 
-      const [profRes, listRes, convRes] = await Promise.all([
+      const [profRes, listRes, convRes, adminRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
         supabase
           .from("listings")
@@ -208,13 +208,14 @@ export default function PanelPage() {
           .from("conversations")
           .select("*")
           .order("last_message_at", { ascending: false, nullsFirst: false }),
+        supabase.rpc("is_admin"),
       ]);
       if (cancelled) return;
+      setIsAdmin(Boolean(adminRes.data));
 
       if (profRes.data) {
-        const p = profRes.data as { full_name?: string; phone?: string; address?: string; is_admin?: boolean } | null;
+        const p = profRes.data as { full_name?: string; phone?: string; address?: string } | null;
         if (!p) return;
-        setIsAdmin(Boolean(p.is_admin));
         if (p.full_name) setFullName(p.full_name);
         if (p.phone) setPhone(p.phone);
         if (p.address) setAddress(p.address);

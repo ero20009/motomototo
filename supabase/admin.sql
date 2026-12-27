@@ -141,6 +141,7 @@ create trigger protect_listing_privileged_fields
   for each row execute function public.protect_listing_privileged_fields();
 
 -- 10) Grant'lar
+grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, update on public.listings to authenticated;
 grant select on public.listing_media to authenticated;
