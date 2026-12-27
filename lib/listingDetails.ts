@@ -138,7 +138,6 @@ export const FEATURE_GROUPS: { title: string; items: string[] }[] = [
 const ALL_FEATURES = new Set(FEATURE_GROUPS.flatMap((g) => g.items));
 
 export type ListingDetails = {
-  series: string;
   vehicleCondition: string;
   bodyType: string;
   enginePower: string;
@@ -155,7 +154,6 @@ export type ListingDetails = {
 export type ListingDetailsData = Partial<ListingDetails> & { features?: string[] };
 
 const DETAIL_KEYS: (keyof ListingDetails)[] = [
-  "series",
   "vehicleCondition",
   "bodyType",
   "enginePower",
@@ -171,7 +169,6 @@ const DETAIL_KEYS: (keyof ListingDetails)[] = [
 
 export function defaultListingDetails(seller = "Sahibinden"): ListingDetails {
   return {
-    series: "",
     vehicleCondition: "İkinci El",
     bodyType: "",
     enginePower: "",

@@ -251,7 +251,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
     { label: "İlan No", value: listing.listing_no ? String(listing.listing_no) : listing.id },
     { label: "İlan Tarihi", value: formatDate(listing.created_at) },
     { label: "Marka", value: listing.brand },
-    { label: "Seri", value: d.series || "-" },
     { label: "Model", value: listing.model },
     { label: "Yıl", value: String(listing.year) },
     { label: "Yakıt / Motor Tipi", value: listing.fuel_type || "-" },

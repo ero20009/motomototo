@@ -87,7 +87,6 @@ export default function CreateListingPage() {
   const [brandOther, setBrandOther] = useState("");
   const [model, setModel] = useState("");
   const [modelOther, setModelOther] = useState("");
-  const [seriesOther, setSeriesOther] = useState("");
   const [enginePowerOther, setEnginePowerOther] = useState("");
   const [engineVolumeOther, setEngineVolumeOther] = useState("");
   const modelChoices =
@@ -168,7 +167,6 @@ export default function CreateListingPage() {
       const wantsCondition = hasVehicleCondition(condition);
       const detailsPayload = listingDetailsPayload({
         ...details,
-        series: details.series === "__other__" ? seriesOther.trim() : details.series,
         enginePower:
           details.enginePower === "__other__"
             ? enginePowerOther.trim()
@@ -431,8 +429,6 @@ export default function CreateListingPage() {
                           setBrand(v);
                           if (v !== "__other__") setModel("");
                           setModelOther("");
-                          setDetails(d => ({ ...d, series: "" }));
-                          setSeriesOther("");
                         }}
                       >
                         <option value="">Seçin</option>
@@ -479,34 +475,6 @@ export default function CreateListingPage() {
                   <div className="iv-field">
                     <label>Model Yılı <span className="req">*</span></label>
                     <input type="number" required min={1960} max={2027} value={year} onChange={e=>setYear(Number(e.target.value))} />
-                  </div>
-                  <div className="iv-field">
-                    <label>Seri</label>
-                    {brand === "__other__" ? (
-                      <input type="text" placeholder="Örn. 3 Serisi" value={seriesOther} onChange={e=>setSeriesOther(e.target.value)} />
-                    ) : (
-                      <>
-                        <div className="iv-select-wrap">
-                          <select
-                            value={details.series}
-                            disabled={!brand}
-                            onChange={e=>{
-                              const v = e.target.value;
-                              setDetails(d => ({ ...d, series: v }));
-                              if (v !== "__other__") setSeriesOther("");
-                            }}
-                          >
-                            <option value="">{brand ? "Seçin" : "Önce marka seçin"}</option>
-                            {brand && modelChoices.map(m => <option key={m} value={m}>{m}</option>)}
-                            {brand && <option value="__other__">Diğer (elle yaz)</option>}
-                          </select>
-                          <ChevronDown size={14} />
-                        </div>
-                        {details.series === "__other__" && (
-                          <input type="text" placeholder="Seri adı" value={seriesOther} onChange={e=>setSeriesOther(e.target.value)} />
-                        )}
-                      </>
-                    )}
                   </div>
                   <div className="iv-field">
                     <label>Araç Durumu</label>

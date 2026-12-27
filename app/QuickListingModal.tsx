@@ -66,7 +66,6 @@ export default function QuickListingModal({ onListingAdded }: Props) {
   const [brandOther, setBrandOther] = useState("");
   const [model, setModel] = useState("");
   const [modelOther, setModelOther] = useState("");
-  const [seriesOther, setSeriesOther] = useState("");
   const [enginePowerOther, setEnginePowerOther] = useState("");
   const [engineVolumeOther, setEngineVolumeOther] = useState("");
   const modelChoices =
@@ -117,7 +116,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
   const reset = () => {
     setBrand(""); setBrandOther(""); setModel(""); setModelOther("");
-    setSeriesOther(""); setEnginePowerOther(""); setEngineVolumeOther("");
+    setEnginePowerOther(""); setEngineVolumeOther("");
     setYear(new Date().getFullYear());
     setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
     setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
@@ -212,7 +211,6 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       const wantsCondition = hasVehicleCondition(condition);
       const detailsPayload = listingDetailsPayload({
         ...details,
-        series: details.series === "__other__" ? seriesOther.trim() : details.series,
         enginePower:
           details.enginePower === "__other__"
             ? enginePowerOther.trim()
@@ -435,8 +433,6 @@ export default function QuickListingModal({ onListingAdded }: Props) {
                     setBrand(v);
                     if (v !== "__other__") setModel("");
                     setModelOther("");
-                    setDetails((d) => ({ ...d, series: "" }));
-                    setSeriesOther("");
                   }}
                 >
                   <option value="">Seçin</option>
@@ -552,50 +548,6 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           </div>
 
           <div className="qlm-row">
-            <label className="qlm-field">
-              <span>SERİ</span>
-              {brand === "__other__" ? (
-                <input
-                  type="text"
-                  placeholder="Örn. 3 Serisi"
-                  value={seriesOther}
-                  onChange={(e) => setSeriesOther(e.target.value)}
-                />
-              ) : (
-                <>
-                  <div className="qlm-select-wrap">
-                    <select
-                      value={details.series}
-                      disabled={!brand}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        setDetails((d) => ({ ...d, series: v }));
-                        if (v !== "__other__") setSeriesOther("");
-                      }}
-                    >
-                      <option value="">
-                        {brand ? "Seçin" : "Önce marka seçin"}
-                      </option>
-                      {brand &&
-                        modelChoices.map((m) => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      {brand && <option value="__other__">Diğer (elle yaz)</option>}
-                    </select>
-                    <ChevronDown size={14} />
-                  </div>
-                  {details.series === "__other__" && (
-                    <input
-                      type="text"
-                      placeholder="Seri adı"
-                      value={seriesOther}
-                      onChange={(e) => setSeriesOther(e.target.value)}
-                    />
-                  )}
-                </>
-              )}
-            </label>
-
             <label className="qlm-field">
               <span>ARAÇ DURUMU</span>
               <div className="qlm-select-wrap">
