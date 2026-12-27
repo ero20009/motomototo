@@ -9,7 +9,7 @@ import type { LenisLike } from "@/lib/scroll";
  */
 export default function SmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
 
     let cancelled = false;
     let lenis: import("lenis").default | null = null;

@@ -8,7 +8,7 @@ import { useEffect } from "react";
  */
 export default function HomeAnimations() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
 
     let cancelled = false;
     let ctx: { revert: () => void } | null = null;
