@@ -53,6 +53,7 @@ export interface FullListingDetail {
   category: string;
   brand: string;
   model: string;
+  description?: string | null;
   year: number;
   mileage: number;
   fuel_type: string;
@@ -105,6 +106,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
+  const [phoneNeedLogin, setPhoneNeedLogin] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -118,7 +120,18 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const title = `${listing.year} ${listing.brand} ${listing.model}`;
   const loc = parseCity(listing.city);
   const saved = favs.includes(listing.id);
-  const statusText = (listing.status || "active") === "active" ? "Yayında" : listing.status || "Yayında";
+  const status = listing.status || "active";
+  const isActive = status === "active";
+  const statusText =
+    status === "active"
+      ? "Yayında"
+      : status === "sold"
+        ? "Satıldı"
+        : status === "passive"
+          ? "Pasif"
+          : status === "draft"
+            ? "Taslak"
+            : status;
 
   const next = useCallback(
     () => setActive((i) => (i + 1) % images.length),
@@ -236,16 +249,23 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       setShowPhone(false);
       return;
     }
+    if (!phoneLoaded) {
+      const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session) {
+        setPhoneNeedLogin(true);
+        return;
+      }
+      setPhoneLoading(true);
+      setShowPhone(true);
+      const { data } = await supabase.rpc("get_seller_phone", {
+        p_listing_id: listing.id,
+      });
+      setPhone(typeof data === "string" && data.trim() ? data : null);
+      setPhoneLoaded(true);
+      setPhoneLoading(false);
+      return;
+    }
     setShowPhone(true);
-    if (phoneLoaded) return;
-    setPhoneLoading(true);
-    const { data } = await supabase.rpc("get_listing_seller", {
-      p_listing_id: listing.id,
-    });
-    const row = (Array.isArray(data) ? data[0] : data) as { phone?: string | null } | null;
-    setPhone(row?.phone ?? null);
-    setPhoneLoaded(true);
-    setPhoneLoading(false);
   };
 
   const d: ListingDetailsData = details || {};
@@ -353,7 +373,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                   <Maximize2 size={16} />
                 </button>
 
-                <span className="vd-photo-status"><i /> {statusText}</span>
+                <span className={`vd-photo-status${isActive ? "" : " off"}`}><i /> {statusText}</span>
               </div>
 
               {images.length > 1 && (
@@ -462,16 +482,20 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
             <section className="vd-box">
               <h2>Araç açıklaması</h2>
-              <div className="vd-desc-empty">
-                <span className="vd-desc-empty-icon"><MessageSquare size={20} /></span>
-                <div>
-                  <strong>İlan açıklaması eklenmemiş</strong>
-                  <p>
-                    Satıcı bu araç için açıklama yazmadı. Aracın durumu ve fiyatı hakkında bilgi
-                    almak için satıcıyla iletişime geçebilirsiniz.
-                  </p>
+              {listing.description && listing.description.trim() ? (
+                <p className="vd-desc">{listing.description.trim()}</p>
+              ) : (
+                <div className="vd-desc-empty">
+                  <span className="vd-desc-empty-icon"><MessageSquare size={20} /></span>
+                  <div>
+                    <strong>İlan açıklaması eklenmemiş</strong>
+                    <p>
+                      Satıcı bu araç için açıklama yazmadı. Aracın durumu ve fiyatı hakkında bilgi
+                      almak için satıcıyla iletişime geçebilirsiniz.
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </section>
 
             <section className="vd-box vd-loc">
@@ -555,18 +579,36 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               </div>
 
               <div className="vd-contact">
-                <button type="button" className="vd-btn primary" onClick={togglePhone}>
-                  <Phone size={17} />
-                  {showPhone
-                    ? phoneLoading
-                      ? "Yükleniyor..."
-                      : phone || "Telefon bilgisi belirtilmemiş"
-                    : "Satıcı telefonunu göster"}
-                </button>
+                {isActive ? (
+                  <>
+                    {phoneNeedLogin && !showPhone ? (
+                      <a
+                        className="vd-btn primary"
+                        href={`/giris?next=${encodeURIComponent(`/ilan/${listing.id}`)}`}
+                      >
+                        <Phone size={17} /> Telefon için giriş yap
+                      </a>
+                    ) : (
+                      <button type="button" className="vd-btn primary" onClick={togglePhone}>
+                        <Phone size={17} />
+                        {showPhone
+                          ? phoneLoading
+                            ? "Yükleniyor..."
+                            : phone || "Telefon bilgisi belirtilmemiş"
+                          : "Satıcı telefonunu göster"}
+                      </button>
+                    )}
 
-                <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
-                  <MessageSquare size={17} /> Mesaj gönder
-                </a>
+                    <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
+                      <MessageSquare size={17} /> Mesaj gönder
+                    </a>
+                  </>
+                ) : (
+                  <div className="vd-inactive-note">
+                    Bu ilan {status === "sold" ? "satıldı" : "yayından kaldırıldı"}. Satıcıyla
+                    iletişim kapalıdır.
+                  </div>
+                )}
               </div>
 
               <a href="/guvenli-alisveris" className="vd-safe">
@@ -612,21 +654,30 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
       </main>
 
       {/* ── Mobil: telefon ve mesaj düğmeleri ekranın altında sabit ── */}
-      <div className="vd-mobile-bar">
-        {showPhone && phone ? (
-          <a className="vd-btn primary" href={phoneHref}>
-            <Phone size={17} /> {phone}
+      {isActive && (
+        <div className="vd-mobile-bar">
+          {phoneNeedLogin && !showPhone ? (
+            <a
+              className="vd-btn primary"
+              href={`/giris?next=${encodeURIComponent(`/ilan/${listing.id}`)}`}
+            >
+              <Phone size={17} /> Giriş yap
+            </a>
+          ) : showPhone && phone ? (
+            <a className="vd-btn primary" href={phoneHref}>
+              <Phone size={17} /> {phone}
+            </a>
+          ) : (
+            <button type="button" className="vd-btn primary" onClick={togglePhone}>
+              <Phone size={17} />
+              {showPhone && phoneLoading ? "Yükleniyor..." : "Telefonu göster"}
+            </button>
+          )}
+          <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
+            <MessageSquare size={17} /> Mesaj gönder
           </a>
-        ) : (
-          <button type="button" className="vd-btn primary" onClick={togglePhone}>
-            <Phone size={17} />
-            {showPhone && phoneLoading ? "Yükleniyor..." : "Telefonu göster"}
-          </button>
-        )}
-        <a className="vd-btn secondary" href={`/mesajlar?listingId=${listing.id}`}>
-          <MessageSquare size={17} /> Mesaj gönder
-        </a>
-      </div>
+        </div>
+      )}
 
       <DetailAnimations />
 

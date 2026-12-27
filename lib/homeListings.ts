@@ -52,11 +52,12 @@ export async function fetchHomeListings(from: number, to: number): Promise<Listi
       .from("listing_media")
       .select("listing_id, storage_key, is_cover, sort_order")
       .in("listing_id", ids)
+      .order("is_cover", { ascending: false })
       .order("sort_order", { ascending: true });
     if (mErr) console.error("listing_media sorgusu başarısız:", mErr.message);
     (media || []).forEach((m) => {
       const key = String(m.listing_id);
-      if (!covers[key] || m.is_cover) covers[key] = m.storage_key;
+      if (!covers[key]) covers[key] = m.storage_key;
     });
   }
 

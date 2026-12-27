@@ -955,6 +955,23 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 .qlm-field input:focus,
 .qlm-select-wrap select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #AD230025; }
+.qlm-desc { grid-column: 1 / -1; }
+.qlm-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--navy);
+  background: #fff;
+  outline: none;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.qlm-field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #AD230025; }
 
 .qlm-select-wrap {
   position: relative;
@@ -1916,6 +1933,23 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
   .vd-attr span { flex: 0 0 40%; }
 }
 
+.vd-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #334357;
+  white-space: pre-line;
+}
+.vd-inactive-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  color: #455468;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.vd-photo-status.off i { background: #fbbf24; }
 .vd-desc-empty {
   display: flex;
   align-items: flex-start;
@@ -2649,6 +2683,23 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 }
 .pn-del:hover { background: #eef4ff; }
 .pn-del:disabled { opacity: .6; cursor: default; }
+.pn-status-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.pn-status-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cfdae6;
+  background: #fff;
+  color: #455468;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.pn-status-btn:hover { background: #FFF3ED; border-color: #aebfd2; }
+.pn-status-btn:disabled { opacity: .6; cursor: default; }
 .pn-link { font-size: 12px; font-weight: 800; color: var(--red); text-decoration: none; }
 .pn-link:hover { text-decoration: underline; }
 .pn-btn {

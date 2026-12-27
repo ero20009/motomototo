@@ -100,6 +100,7 @@ export default function CreateListingPage() {
   const [transmission, setTransmission] = useState("Otomatik");
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState("TRY");
+  const [description, setDescription] = useState("");
   const [province, setProvince] = useState("");
   const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -202,6 +203,7 @@ export default function CreateListingPage() {
           year: Number(year), mileage: Number(mileage),
           fuel_type: fuelType, transmission,
           price: Number(price), currency,
+          description: description.trim() || null,
           city: composeCity(province, district), status: "draft",
         }])
         .select("id").single();
@@ -287,7 +289,14 @@ export default function CreateListingPage() {
           appearance: none; -webkit-appearance: none;
         }
         .iv-field select { width: 100%; }
-        .iv-field input:focus, .iv-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #AD230025; }
+        .iv-field input:focus, .iv-field select:focus, .iv-field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #AD230025; }
+        .iv-field textarea {
+          width: 100%; padding: 11px 13px; border: 1px solid #d9e0e8; border-radius: 8px;
+          font-size: 14px; font-weight: 500; color: var(--navy); background: #fff;
+          outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit;
+          resize: vertical; line-height: 1.6;
+        }
+        .iv-hint { font-size: 11.5px; color: var(--muted); }
         .iv-select-wrap { position: relative; }
         .iv-select-wrap svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
 
@@ -694,6 +703,20 @@ export default function CreateListingPage() {
                       <ChevronDown size={14} />
                     </div>
                   </div>
+                </div>
+
+                <div className="iv-section">İlan Açıklaması</div>
+                <div className="iv-field">
+                  <label htmlFor="iv-desc">Araç Açıklaması</label>
+                  <textarea
+                    id="iv-desc"
+                    rows={5}
+                    maxLength={4000}
+                    placeholder="Aracın bakım geçmişi, donanımları ve satış nedeni gibi bilgileri yazın."
+                    value={description}
+                    onChange={e=>setDescription(e.target.value)}
+                  />
+                  <small className="iv-hint">İsteğe bağlı. Boş bırakırsanız ilan sayfasında açıklama eklenmemiş görünür.</small>
                 </div>
 
                 <div className="iv-section">Fotoğraflar</div>

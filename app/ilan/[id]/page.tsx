@@ -15,24 +15,45 @@ const SITE_URL = "https://motomototo.com.tr";
 export const revalidate = 60;
 
 const SELECT = `
-  id, listing_no, user_id, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at,
+  id, listing_no, user_id, category, brand, model, description, year, mileage, fuel_type, transmission, price, currency, city, created_at,
   organization_id, status,
   listing_media ( id, storage_key, sort_order, is_cover )
 `;
 
-const getListing = cache(async (id: string) => {
+type ListingResult =
+  | {
+      status: "ok";
+      listing: FullListingDetail;
+      media: { id: string; url: string }[];
+      seller: SellerInfo;
+      similar: SimilarListing[];
+      condition: VehicleConditionData | null;
+      details: ListingDetailsData | null;
+    }
+  | { status: "not_found" }
+  | { status: "error"; message: string };
+
+const getListing = cache(async (id: string): Promise<ListingResult> => {
   const { data, error } = await supabase
     .from("listings")
     .select(SELECT)
     .eq("id", id)
-    .eq("status", "active")
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error) {
+    console.error("İlan sorgusu başarısız:", error.message);
+    return { status: "error", message: error.message };
+  }
+  if (!data) return { status: "not_found" };
 
   const listing = data as unknown as FullListingDetail;
+  /* Kapak fotoğrafı her zaman ilk sırada; kalanlar kendi sırasına göre */
   const media = [...(listing.listing_media || [])]
-    .sort((a, b) => a.sort_order - b.sort_order)
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.is_cover)) - Number(Boolean(a.is_cover)) ||
+        (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    )
     .map((m) => ({
       id: m.id,
       url: supabase.storage.from("listing-images").getPublicUrl(m.storage_key)
@@ -44,6 +65,7 @@ const getListing = cache(async (id: string) => {
   const { data: sellerRows, error: sellerErr } = await supabase.rpc("get_listing_seller", {
     p_listing_id: listing.id,
   });
+  if (sellerErr) console.error("Satıcı bilgisi alınamadı:", sellerErr.message);
   if (!sellerErr && sellerRows) {
     const row = (Array.isArray(sellerRows) ? sellerRows[0] : sellerRows) as
       | { seller_type?: string; seller_name?: string; verified?: boolean }
@@ -75,10 +97,11 @@ const getListing = cache(async (id: string) => {
       .from("listing_media")
       .select("listing_id, storage_key, is_cover, sort_order")
       .in("listing_id", simIds)
+      .order("is_cover", { ascending: false })
       .order("sort_order", { ascending: true });
     (simMedia || []).forEach((m) => {
       const key = String(m.listing_id);
-      if (!covers[key] || m.is_cover) covers[key] = m.storage_key;
+      if (!covers[key]) covers[key] = m.storage_key;
     });
     similar = simRows.map((r) => {
       const key = covers[String(r.id)];
@@ -122,7 +145,7 @@ const getListing = cache(async (id: string) => {
     if (!legacyErr && legacyRow) condition = normalizeVehicleCondition(legacyRow);
   }
 
-  return { listing, media, seller, similar, condition, details };
+  return { status: "ok", listing, media, seller, similar, condition, details };
 });
 
 type Props = { params: Promise<{ id: string }> };
@@ -130,14 +153,25 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const result = await getListing(id);
-  if (!result) return { title: "İlan bulunamadı", robots: { index: false } };
+  if (result.status === "error") {
+    return { title: "İlan yüklenemedi", robots: { index: false } };
+  }
+  if (result.status === "not_found") {
+    return { title: "İlan bulunamadı", robots: { index: false } };
+  }
 
   const { listing } = result;
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
   const currencySign = listing.currency === "EUR" ? "€" : "₺";
   const title = `${listing.year} ${listing.brand} ${listing.model} - ${listing.city}`;
-  const description = `${listing.year} model ${listing.brand} ${listing.model}, ${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}, ${listing.fuel_type}, ${listing.transmission}. Konum: ${listing.city}. Fiyat: ${Number(listing.price).toLocaleString("tr-TR")} ${currencySign}.`;
+  const generatedDescription = `${listing.year} model ${listing.brand} ${listing.model}, ${Number(listing.mileage).toLocaleString("tr-TR")} ${unit}, ${listing.fuel_type}, ${listing.transmission}. Konum: ${listing.city}. Fiyat: ${Number(listing.price).toLocaleString("tr-TR")} ${currencySign}.`;
+  const ownDescription = (listing.description || "").replace(/\s+/g, " ").trim();
+  const description = ownDescription
+    ? ownDescription.length > 160
+      ? `${ownDescription.slice(0, 157).trimEnd()}…`
+      : ownDescription
+    : generatedDescription;
   // Sosyal paylaşım için ilan fotoğrafından üretilen 1200x630 JPG görsel.
   // WebP fotoğrafları bazı platformlarda görünmediği için bu rota JPEG döndürür.
   const image = `/ilan/${listing.id}/image`;
@@ -167,7 +201,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ListingPage({ params }: Props) {
   const { id } = await params;
   const result = await getListing(id);
-  if (!result) notFound();
+  if (result.status === "error") {
+    throw new Error(`İlan bilgisi yüklenemedi: ${result.message}`);
+  }
+  if (result.status === "not_found") notFound();
 
   const { listing, media, seller, similar, condition, details } = result;
   const url = `${SITE_URL}/ilan/${listing.id}`;

@@ -26,13 +26,17 @@ export async function GET(
       .from("listings")
       .select("listing_media ( storage_key, sort_order, is_cover )")
       .eq("id", id)
-      .eq("status", "active")
+      .in("status", ["active", "sold", "passive"])
       .maybeSingle();
 
     const media = ((data?.listing_media as { storage_key: string; sort_order: number | null; is_cover: boolean | null }[]) || [])
       .slice()
-      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-    const cover = media.find((m) => m.is_cover) || media[0];
+      .sort(
+        (a, b) =>
+          Number(Boolean(b.is_cover)) - Number(Boolean(a.is_cover)) ||
+          (a.sort_order ?? 0) - (b.sort_order ?? 0)
+      );
+    const cover = media[0];
     if (cover?.storage_key) {
       const url = supabase.storage
         .from("listing-images")

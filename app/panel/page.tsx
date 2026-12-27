@@ -143,6 +143,7 @@ export default function PanelPage() {
   const [profileMsg, setProfileMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
   const [deleteMsg, setDeleteMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const { favs, toggle } = useFavorites();
@@ -154,11 +155,12 @@ export default function PanelPage() {
       .from("listing_media")
       .select("listing_id, storage_key, is_cover, sort_order")
       .in("listing_id", unique)
+      .order("is_cover", { ascending: false })
       .order("sort_order", { ascending: true });
     const next: Record<string, string> = {};
     (data || []).forEach((m) => {
       const key = String(m.listing_id);
-      if (!next[key] || m.is_cover) next[key] = m.storage_key;
+      if (!next[key]) next[key] = m.storage_key;
     });
     if (Object.keys(next).length > 0) {
       setCovers((prev) => ({ ...prev, ...next }));
@@ -340,6 +342,47 @@ export default function PanelPage() {
       }
     },
     [userId, deletingId]
+  );
+
+  const handleUpdateStatus = useCallback(
+    async (l: ListingRow, nextStatus: "active" | "sold" | "passive") => {
+      if (!userId || statusBusyId) return;
+      setStatusBusyId(l.id);
+      setDeleteMsg(null);
+      try {
+        const { data, error } = await supabase
+          .from("listings")
+          .update({ status: nextStatus })
+          .eq("id", l.id)
+          .eq("user_id", userId)
+          .select("id, status");
+        if (error) {
+          setDeleteMsg({ type: "err", text: `İlan durumu güncellenemedi: ${error.message}` });
+          return;
+        }
+        if (!data || data.length === 0) {
+          setDeleteMsg({ type: "err", text: "İlan durumu güncellenemedi. Yetkinizi kontrol edin." });
+          return;
+        }
+        setMyListings((prev) =>
+          prev.map((x) => (x.id === l.id ? { ...x, status: nextStatus } : x))
+        );
+        setDeleteMsg({
+          type: "ok",
+          text:
+            nextStatus === "sold"
+              ? "İlan satıldı olarak işaretlendi."
+              : nextStatus === "passive"
+                ? "İlan pasife alındı."
+                : "İlan yayına alındı.",
+        });
+      } catch {
+        setDeleteMsg({ type: "err", text: "İlan durumu güncellenemedi. Lütfen tekrar deneyin." });
+      } finally {
+        setStatusBusyId(null);
+      }
+    },
+    [userId, statusBusyId]
   );
 
   const viewCountOf = useCallback(
@@ -589,11 +632,50 @@ export default function PanelPage() {
                       <div className="pn-row-right">
                         <span className="pn-price">{formatPrice(l.price, l.currency)}</span>
                         <span className={`pn-pill${isActive(l) ? "" : " off"}`}>
-                          {isActive(l) ? "Yayında" : l.status || "Pasif"}
+                          {isActive(l)
+                            ? "Yayında"
+                            : l.status === "sold"
+                              ? "Satıldı"
+                              : l.status === "passive"
+                                ? "Pasif"
+                                : l.status === "draft"
+                                  ? "Taslak"
+                                  : l.status || "Pasif"}
                         </span>
                         <span className="pn-pill views">
                           <Eye size={12} /> {viewCountOf(l.id)} görüntülenme
                         </span>
+                        <div className="pn-status-actions">
+                          {isActive(l) ? (
+                            <>
+                              <button
+                                type="button"
+                                className="pn-status-btn"
+                                onClick={() => handleUpdateStatus(l, "sold")}
+                                disabled={statusBusyId === l.id}
+                              >
+                                Satıldı
+                              </button>
+                              <button
+                                type="button"
+                                className="pn-status-btn"
+                                onClick={() => handleUpdateStatus(l, "passive")}
+                                disabled={statusBusyId === l.id}
+                              >
+                                Pasif yap
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="pn-status-btn"
+                              onClick={() => handleUpdateStatus(l, "active")}
+                              disabled={statusBusyId === l.id}
+                            >
+                              Yayına al
+                            </button>
+                          )}
+                        </div>
                         <button
                           type="button"
                           className="pn-del"

@@ -78,6 +78,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
   const [fuel, setFuel] = useState("Benzin");
   const [gear, setGear] = useState("Otomatik");
   const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
   const [province, setProvince] = useState("");
   const [district, setDistrict] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -118,7 +119,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
     setBrand(""); setBrandOther(""); setModel(""); setModelOther("");
     setEnginePowerOther(""); setEngineVolumeOther("");
     setYear(new Date().getFullYear());
-    setMileage(""); setPrice(""); setProvince(""); setDistrict(""); setFiles([]);
+    setMileage(""); setPrice(""); setDescription(""); setProvince(""); setDistrict(""); setFiles([]);
     setPreviews((prev) => { prev.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setCondition(emptyCondition());
     setDetails(defaultListingDetails());
@@ -254,6 +255,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           transmission: gear,
           price: Number(price),
           currency: "TRY",
+          description: description.trim() || null,
           city: cityValue,
           status: "draft",
         }])
@@ -772,6 +774,17 @@ export default function QuickListingModal({ onListingAdded }: Props) {
               </div>
             </label>
           </div>
+
+          <label className="qlm-field qlm-desc">
+            <span>İLAN AÇIKLAMASI</span>
+            <textarea
+              rows={4}
+              maxLength={4000}
+              placeholder="Aracın bakım geçmişi, donanımları ve satış nedeni gibi bilgileri yazın."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
 
           {/* Araç özellikleri: boyalı/değişen parça + ekspertiz */}
           <VehicleConditionFields value={condition} onChange={setCondition} />

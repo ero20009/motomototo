@@ -8,10 +8,11 @@ alter table if exists public.profiles enable row level security;
 alter table if exists public.listing_views enable row level security;
 alter table if exists public.listing_reports enable row level security;
 
--- listings: herkes aktif ilanları okur
+-- listings: aktif, satıldı ve pasif ilanlar okunur; taslak yalnız sahibine görünür
 drop policy if exists "listings_select_active" on public.listings;
-create policy "listings_select_active" on public.listings
-  for select using (status = 'active' or auth.uid() = user_id);
+drop policy if exists "listings_select_public" on public.listings;
+create policy "listings_select_public" on public.listings
+  for select using (status in ('active', 'sold', 'passive') or auth.uid() = user_id);
 
 -- listings: giriş yapmış kullanıcı kendi adına ilan ekler
 drop policy if exists "listings_insert_own" on public.listings;
@@ -129,9 +130,9 @@ begin
     if new.organization_id is distinct from old.organization_id then
       new.organization_id := old.organization_id;
     end if;
-    -- status: sahip yalnızca draft -> active geçişini yapabilir
+    -- Sahip ilanını yayına alabilir, satıldı veya pasif yapabilir
     if new.status is distinct from old.status then
-      if not (old.status = 'draft' and new.status = 'active') then
+      if new.status is null or new.status not in ('draft', 'active', 'sold', 'passive') then
         new.status := old.status;
       end if;
     end if;

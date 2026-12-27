@@ -16,6 +16,15 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  const goAfterLogin = () => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) {
+      router.push(next);
+      return;
+    }
+    router.push("/#hizli-ilan");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -30,7 +39,7 @@ export default function LoginPage() {
       if (error) {
         setMsg({ type: "err", text: error.message });
       } else if (data.session) {
-        router.push("/#hizli-ilan");
+        goAfterLogin();
       } else {
         setMsg({ type: "ok", text: "Kayıt başarılı! E-posta adresinize gelen onay linkine tıkladıktan sonra giriş yapabilirsiniz." });
       }
@@ -39,7 +48,7 @@ export default function LoginPage() {
       if (error) {
         setMsg({ type: "err", text: "Giriş başarısız: " + error.message });
       } else {
-        router.push("/#hizli-ilan");
+        goAfterLogin();
       }
     }
     setLoading(false);
