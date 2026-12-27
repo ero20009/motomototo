@@ -11,14 +11,13 @@ create policy "profiles_select_own" on public.profiles
 revoke select on public.profiles from anon;
 
 -- 2) İlan detayı için güvenli satıcı bilgisi:
--- Yalnızca tek bir yayındaki ilanın satıcı adını, türünü, onay durumunu ve telefonunu döndürür.
--- Böylece tüm profiller toplu çekilemez; telefon yalnızca yayındaki ilan üzerinden alınır.
+-- Yalnızca tek bir ilanın satıcı adını, türünü ve onay durumunu döndürür (telefon içermez).
+-- Böylece tüm profiller toplu çekilemez; telefon get_seller_phone ile ayrı alınır.
 create or replace function public.get_listing_seller(p_listing_id uuid)
 returns table (
   seller_type text,
   seller_name text,
-  verified boolean,
-  phone text
+  verified boolean
 )
 language sql
 stable
@@ -28,13 +27,12 @@ as $$
   select
     case when l.organization_id is not null then 'Galeri' else 'Bireysel' end as seller_type,
     coalesce(org.name, p.full_name, 'Bireysel satıcı') as seller_name,
-    coalesce(org.verification_status = 'approved', false) as verified,
-    p.phone as phone
+    coalesce(org.verification_status = 'approved', false) as verified
   from public.listings l
   left join public.organizations org on org.id = l.organization_id
   left join public.profiles p on p.id = l.user_id
   where l.id = p_listing_id
-    and l.status = 'active'
+    and l.status in ('active', 'sold', 'passive')
   limit 1;
 $$;
 

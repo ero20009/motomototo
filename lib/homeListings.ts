@@ -37,6 +37,8 @@ export async function fetchHomeListings(from: number, to: number): Promise<Listi
     .from("listings")
     .select(HOME_LISTING_COLUMNS)
     .eq("status", "active")
+    .order("is_featured", { ascending: false })
+    .order("boost_score", { ascending: false })
     .order("created_at", { ascending: false })
     .range(from, to);
 

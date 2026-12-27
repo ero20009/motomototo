@@ -30,8 +30,15 @@ create policy "listings_delete_own" on public.listings
 
 -- listing_media: ilan sahibi yönetir, herkes okur
 drop policy if exists "listing_media_select_all" on public.listing_media;
-create policy "listing_media_select_all" on public.listing_media
-  for select using (true);
+drop policy if exists "listing_media_select_public" on public.listing_media;
+create policy "listing_media_select_public" on public.listing_media
+  for select using (
+    exists (
+      select 1 from public.listings l
+      where l.id = listing_id
+        and (l.status in ('active', 'sold', 'passive') or l.user_id = auth.uid())
+    )
+  );
 
 drop policy if exists "listing_media_manage_owner" on public.listing_media;
 create policy "listing_media_manage_owner" on public.listing_media
@@ -43,8 +50,15 @@ create policy "listing_media_manage_owner" on public.listing_media
 
 -- listing_vehicle_info: ilan sahibi yönetir, herkes okur
 drop policy if exists "listing_vehicle_info_select_all" on public.listing_vehicle_info;
-create policy "listing_vehicle_info_select_all" on public.listing_vehicle_info
-  for select using (true);
+drop policy if exists "listing_vehicle_info_select_public" on public.listing_vehicle_info;
+create policy "listing_vehicle_info_select_public" on public.listing_vehicle_info
+  for select using (
+    exists (
+      select 1 from public.listings l
+      where l.id = listing_id
+        and (l.status in ('active', 'sold', 'passive') or l.user_id = auth.uid())
+    )
+  );
 
 drop policy if exists "listing_vehicle_info_manage_owner" on public.listing_vehicle_info;
 create policy "listing_vehicle_info_manage_owner" on public.listing_vehicle_info
@@ -73,9 +87,22 @@ drop policy if exists "conversations_select_participants" on public.conversation
 create policy "conversations_select_participants" on public.conversations
   for select using (buyer_id = auth.uid() or seller_id = auth.uid());
 
+drop policy if exists "conversations_update_participants" on public.conversations;
+create policy "conversations_update_participants" on public.conversations
+  for update using (buyer_id = auth.uid() or seller_id = auth.uid())
+  with check (buyer_id = auth.uid() or seller_id = auth.uid());
+
 drop policy if exists "conversations_insert_buyer" on public.conversations;
-create policy "conversations_insert_buyer" on public.conversations
-  for insert with check (buyer_id = auth.uid());
+drop policy if exists "conversations_insert_verified" on public.conversations;
+create policy "conversations_insert_verified" on public.conversations
+  for insert with check (
+    buyer_id = auth.uid()
+    and exists (
+      select 1 from public.listings l
+      where l.id = listing_id
+        and l.user_id = seller_id
+    )
+  );
 
 -- profiles: kullanıcı yalnızca kendi profilini okur (kişisel veriler herkese açık olmaz)
 drop policy if exists "profiles_select_all" on public.profiles;

@@ -84,6 +84,7 @@ export default function HomeClient({
   const [district, setDistrict] = useState(() => pick("district"));
   const [priceMin, setPriceMin] = useState(() => pick("priceMin"));
   const [priceMax, setPriceMax] = useState(() => pick("priceMax"));
+  const [currencyFilter, setCurrencyFilter] = useState(() => pick("currency"));
   const [yearMin, setYearMin] = useState(() => (pick("year") || pick("yearMin")));
   const [yearMax, setYearMax] = useState(() => (pick("year") || pick("yearMax")));
   const [kmMin, setKmMin] = useState(() => pick("kmMin"));
@@ -94,7 +95,7 @@ export default function HomeClient({
   const [sort, setSort] = useState(() => pick("sort") || "default");
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(() =>
-    ["district", "yearMin", "yearMax", "kmMin", "kmMax", "fuel", "gear", "seller", "priceMin", "priceMax", "model"].some((k) => pick(k))
+    ["district", "yearMin", "yearMax", "kmMin", "kmMax", "fuel", "gear", "seller", "priceMin", "priceMax", "model", "currency"].some((k) => pick(k))
   );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -234,6 +235,7 @@ export default function HomeClient({
       district,
       priceMin,
       priceMax,
+      currencyFilter,
       yearMin,
       yearMax,
       kmMin,
@@ -243,7 +245,7 @@ export default function HomeClient({
       seller,
     ];
     return values.filter((v) => String(v).trim() !== "").length;
-  }, [category, q, brand, model, province, district, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]);
+  }, [category, q, brand, model, province, district, priceMin, priceMax, currencyFilter, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]);
 
   const handleSaveSearch = () => {
     if (activeFilterCount === 0 && sort === "default") {
@@ -251,7 +253,7 @@ export default function HomeClient({
     } else {
       const entry = saveSearch({
         category, q, brand, model, province, district,
-        priceMin, priceMax, yearMin, yearMax, kmMin, kmMax,
+        priceMin, priceMax, currency: currencyFilter, yearMin, yearMax, kmMin, kmMax,
         fuel, gear, seller, sort,
       });
       setSaveNotice(entry ? "Arama kaydedildi" : "Önce bir filtre seçin");
@@ -289,6 +291,7 @@ export default function HomeClient({
       }
 
       const price = Number(i.price) || 0;
+      if (currencyFilter && i.currency !== currencyFilter) return false;
       if (pMin !== null && price < pMin) return false;
       if (pMax !== null && price > pMax) return false;
 
@@ -314,7 +317,7 @@ export default function HomeClient({
     if (sort === "km_asc") out.sort((a, b) => a.mileage - b.mileage);
     if (sort === "newest") out.sort((a, b) => time(b) - time(a));
     return out;
-  }, [liveListings, category, q, brand, model, province, district, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller, sort, onlyFavs, favs]);
+  }, [liveListings, category, q, brand, model, province, district, priceMin, priceMax, currencyFilter, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller, sort, onlyFavs, favs]);
 
   const reset = () => {
     setCategory("Tümü");
@@ -325,6 +328,7 @@ export default function HomeClient({
     setDistrict("");
     setPriceMin("");
     setPriceMax("");
+    setCurrencyFilter("");
     setYearMin("");
     setYearMax("");
     setKmMin("");
@@ -625,6 +629,15 @@ export default function HomeClient({
                     {fuelOptions.map((f) => (
                       <option key={f} value={f}>{f}</option>
                     ))}
+                  </select>
+                </label>
+
+                <label className="vsearch-field">
+                  <span>PARA BİRİMİ</span>
+                  <select value={currencyFilter} onChange={(e) => setCurrencyFilter(e.target.value)}>
+                    <option value="">Tümü</option>
+                    <option value="TRY">TL (₺)</option>
+                    <option value="EUR">EUR (€)</option>
                   </select>
                 </label>
 

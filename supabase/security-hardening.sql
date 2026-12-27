@@ -31,9 +31,9 @@ begin
     if new.organization_id is distinct from old.organization_id then
       new.organization_id := old.organization_id;
     end if;
-    -- status: sahip yalnızca draft -> active geçişini yapabilir
+    -- status: sahip draft/active/sold/passive geçişlerini yapabilir
     if new.status is distinct from old.status then
-      if not (old.status = 'draft' and new.status = 'active') then
+      if new.status is null or new.status not in ('draft', 'active', 'sold', 'passive') then
         new.status := old.status;
       end if;
     end if;

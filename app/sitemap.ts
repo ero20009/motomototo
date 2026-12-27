@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 export const revalidate = 3600;
 
 const baseUrl = "https://motomototo.com.tr";
+const PAGE_SIZE = 1000;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -21,19 +22,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/cerez-politikasi`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const { data: listings } = await supabase
-    .from("listings")
-    .select("id, created_at")
-    .eq("status", "active")
-    .order("created_at", { ascending: false })
-    .limit(1000);
-
-  const listingRoutes: MetadataRoute.Sitemap = (listings || []).map((item) => ({
-    url: `${baseUrl}/ilan/${item.id}`,
-    ...(item.created_at ? { lastModified: new Date(item.created_at) } : {}),
-    changeFrequency: "daily",
-    priority: 0.9,
-  }));
+  const listingRoutes: MetadataRoute.Sitemap = [];
+  let from = 0;
+  while (true) {
+    const { data } = await supabase
+      .from("listings")
+      .select("id, created_at")
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .range(from, from + PAGE_SIZE - 1);
+    if (!data || data.length === 0) break;
+    for (const item of data) {
+      listingRoutes.push({
+        url: `${baseUrl}/ilan/${item.id}`,
+        ...(item.created_at ? { lastModified: new Date(item.created_at) } : {}),
+        changeFrequency: "daily",
+        priority: 0.9,
+      });
+    }
+    if (data.length < PAGE_SIZE) break;
+    from += PAGE_SIZE;
+  }
 
   return [...staticRoutes, ...listingRoutes];
 }

@@ -9,6 +9,7 @@ export type SearchFilterState = {
   district: string;
   priceMin: string;
   priceMax: string;
+  currency: string;
   yearMin: string;
   yearMax: string;
   kmMin: string;
@@ -57,7 +58,7 @@ export function searchName(params: Partial<SearchFilterState>): string {
   if (parts.length === 0) return "Tüm ilanlar";
   let name = parts.join(" · ");
   if (params.priceMin || params.priceMax) {
-    name += ` · ${params.priceMin || 0}–${params.priceMax || "∞"} ₺`;
+    name += ` · ${params.priceMin || 0}–${params.priceMax || "∞"} ${params.currency === "EUR" ? "€" : "₺"}`;
   }
   return name;
 }
@@ -71,7 +72,7 @@ export function describeSearch(params: Partial<SearchFilterState>): string[] {
   if (params.province) out.push(params.province);
   if (params.district) out.push(params.district);
   if (params.priceMin || params.priceMax) {
-    out.push(`${params.priceMin || 0}–${params.priceMax || "∞"} ₺`);
+    out.push(`${params.priceMin || 0}–${params.priceMax || "∞"} ${params.currency === "EUR" ? "€" : "₺"}`);
   }
   if (params.yearMin || params.yearMax) {
     out.push(`Yıl ${params.yearMin || "..."}–${params.yearMax || "..."}`);
