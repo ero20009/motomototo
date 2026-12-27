@@ -261,8 +261,10 @@ export default function AdminPage() {
         <span className="msj-state-icon"><ShieldCheck size={26} /></span>
         <h1>Yetkisiz erişim</h1>
         <p>Bu sayfa yalnızca yöneticiler içindir.</p>
+        {email && <p>Giriş yapılan hesap: <strong>{email}</strong></p>}
         <div className="msj-state-actions">
-          <Link href="/panel" className="vd-btn primary">Kullanıcı paneli</Link>
+          <button type="button" className="vd-btn primary" onClick={handleLogout}>Çıkış yap</button>
+          <Link href="/giris?next=/admin" className="vd-btn secondary">Başka hesapla gir</Link>
           <Link href="/" className="vd-btn secondary">Ana sayfa</Link>
         </div>
       </div>
