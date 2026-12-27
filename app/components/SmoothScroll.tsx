@@ -34,7 +34,6 @@ export default function SmoothScroll() {
         smoothWheel: true,
         wheelMultiplier: 0.95,
         touchMultiplier: 1.4,
-        anchors: true,
       });
       window.__lenis = lenis as unknown as LenisLike;
 
