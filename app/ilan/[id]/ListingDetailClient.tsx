@@ -348,7 +348,8 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                     alt={`${title} fotoğraf ${active + 1}`}
                     fill
                     priority
-                    sizes="(max-width: 768px) 100vw, 60vw"
+                    fetchPriority="high"
+                    sizes="(max-width: 768px) 100vw, 942px"
                   />
                 </button>
 

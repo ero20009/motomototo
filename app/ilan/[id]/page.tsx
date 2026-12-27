@@ -14,6 +14,11 @@ const SITE_URL = "https://motomototo.com.tr";
 
 export const revalidate = 60;
 
+/* İlanlar istek anında üretilir ve 60 saniye önbellekte tutulur. */
+export async function generateStaticParams() {
+  return [];
+}
+
 const SELECT = `
   id, listing_no, user_id, category, brand, model, description, year, mileage, fuel_type, transmission, price, currency, city, created_at,
   organization_id, status,
@@ -60,37 +65,39 @@ const getListing = cache(async (id: string): Promise<ListingResult> => {
         .data.publicUrl,
     }));
 
-  /* Satıcı bilgisi: güvenli RPC yalnızca bu yayındaki ilanın satıcısını döndürür */
-  let seller: SellerInfo = { type: "Bireysel", name: "Bireysel satıcı", verified: false };
-  const { data: sellerRows, error: sellerErr } = await supabase.rpc("get_listing_seller", {
-    p_listing_id: listing.id,
-  });
-  if (sellerErr) console.error("Satıcı bilgisi alınamadı:", sellerErr.message);
-  if (!sellerErr && sellerRows) {
-    const row = (Array.isArray(sellerRows) ? sellerRows[0] : sellerRows) as
-      | { seller_type?: string; seller_name?: string; verified?: boolean }
-      | undefined;
-    if (row) {
-      seller = {
-        type: row.seller_type === "Galeri" ? "Galeri" : "Bireysel",
-        name: row.seller_name || "Bireysel satıcı",
-        verified: Boolean(row.verified),
-      };
+  /* Satıcı, benzer ilanlar ve araç bilgisi birbirinden bağımsız: aynı anda çalıştır */
+  const loadSeller = async (): Promise<SellerInfo> => {
+    let seller: SellerInfo = { type: "Bireysel", name: "Bireysel satıcı", verified: false };
+    const { data: sellerRows, error: sellerErr } = await supabase.rpc("get_listing_seller", {
+      p_listing_id: listing.id,
+    });
+    if (sellerErr) console.error("Satıcı bilgisi alınamadı:", sellerErr.message);
+    if (!sellerErr && sellerRows) {
+      const row = (Array.isArray(sellerRows) ? sellerRows[0] : sellerRows) as
+        | { seller_type?: string; seller_name?: string; verified?: boolean }
+        | undefined;
+      if (row) {
+        seller = {
+          type: row.seller_type === "Galeri" ? "Galeri" : "Bireysel",
+          name: row.seller_name || "Bireysel satıcı",
+          verified: Boolean(row.verified),
+        };
+      }
     }
-  }
+    return seller;
+  };
 
-  /* Benzer ilanlar: aynı kategori, mevcut ilan hariç */
-  let similar: SimilarListing[] = [];
-  const { data: simRows, error: simErr } = await supabase
-    .from("listings")
-    .select("id, category, brand, model, year, mileage, city, price, currency")
-    .eq("status", "active")
-    .eq("category", listing.category)
-    .neq("id", listing.id)
-    .order("created_at", { ascending: false })
-    .limit(6);
+  const loadSimilar = async (): Promise<SimilarListing[]> => {
+    const { data: simRows, error: simErr } = await supabase
+      .from("listings")
+      .select("id, category, brand, model, year, mileage, city, price, currency")
+      .eq("status", "active")
+      .eq("category", listing.category)
+      .neq("id", listing.id)
+      .order("created_at", { ascending: false })
+      .limit(6);
+    if (simErr || !simRows || simRows.length === 0) return [];
 
-  if (!simErr && simRows && simRows.length > 0) {
     const simIds = simRows.map((r) => r.id);
     const covers: Record<string, string> = {};
     const { data: simMedia } = await supabase
@@ -103,7 +110,7 @@ const getListing = cache(async (id: string): Promise<ListingResult> => {
       const key = String(m.listing_id);
       if (!covers[key]) covers[key] = m.storage_key;
     });
-    similar = simRows.map((r) => {
+    return simRows.map((r) => {
       const key = covers[String(r.id)];
       return {
         id: String(r.id),
@@ -120,32 +127,51 @@ const getListing = cache(async (id: string): Promise<ListingResult> => {
           : "/placeholder-car.svg",
       };
     });
-  }
+  };
 
-  /* Araç durumu ve araç bilgileri (tablo/kolon yoksa sessizce geç) */
-  let condition: VehicleConditionData | null = null;
-  let details: ListingDetailsData | null = null;
-  const { data: condRow, error: condErr } = await supabase
-    .from("listing_vehicle_info")
-    .select("parts, expertise, details")
-    .eq("listing_id", listing.id)
-    .maybeSingle();
-  if (!condErr) {
-    if (condRow) {
-      condition = normalizeVehicleCondition(condRow);
-      details = normalizeListingDetails((condRow as { details?: unknown }).details);
-    }
-  } else {
-    /* details kolonu henüz eklenmediyse eski sorguyla devam et */
-    const { data: legacyRow, error: legacyErr } = await supabase
+  const loadCondition = async (): Promise<{
+    condition: VehicleConditionData | null;
+    details: ListingDetailsData | null;
+  }> => {
+    let condition: VehicleConditionData | null = null;
+    let details: ListingDetailsData | null = null;
+    const { data: condRow, error: condErr } = await supabase
       .from("listing_vehicle_info")
-      .select("parts, expertise")
+      .select("parts, expertise, details")
       .eq("listing_id", listing.id)
       .maybeSingle();
-    if (!legacyErr && legacyRow) condition = normalizeVehicleCondition(legacyRow);
-  }
+    if (!condErr) {
+      if (condRow) {
+        condition = normalizeVehicleCondition(condRow);
+        details = normalizeListingDetails((condRow as { details?: unknown }).details);
+      }
+    } else {
+      /* details kolonu henüz eklenmediyse eski sorguyla devam et */
+      const { data: legacyRow, error: legacyErr } = await supabase
+        .from("listing_vehicle_info")
+        .select("parts, expertise")
+        .eq("listing_id", listing.id)
+        .maybeSingle();
+      if (!legacyErr && legacyRow) condition = normalizeVehicleCondition(legacyRow);
+    }
+    return { condition, details };
+  };
 
-  return { status: "ok", listing, media, seller, similar, condition, details };
+  const [seller, similar, condData] = await Promise.all([
+    loadSeller(),
+    loadSimilar(),
+    loadCondition(),
+  ]);
+
+  return {
+    status: "ok",
+    listing,
+    media,
+    seller,
+    similar,
+    condition: condData.condition,
+    details: condData.details,
+  };
 });
 
 type Props = { params: Promise<{ id: string }> };
