@@ -295,7 +295,7 @@ export default function AdminPage() {
   const loadOrganizations = useCallback(async () => {
     const { data } = await supabase
       .from("organizations")
-      .select("id, name, slug, city, country_code, tax_number, tax_office, trade_license_no, verification_status, tax_doc_path, license_doc_path, created_at")
+      .select("id, name, slug, city, country_code, tax_number, tax_office, trade_license_no, verification_status, created_at")
       .order("created_at", { ascending: false })
       .limit(200);
     setOrganizations((data as OrgRow[]) || []);

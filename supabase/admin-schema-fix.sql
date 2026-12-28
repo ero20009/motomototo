@@ -11,6 +11,8 @@ alter table public.profiles add column if not exists is_suspicious boolean not n
 alter table public.listing_reports add column if not exists status text not null default 'pending';
 alter table public.listing_reports add column if not exists resolved_at timestamptz;
 alter table public.listing_reports add column if not exists resolved_by uuid;
+alter table public.organizations add column if not exists tax_doc_path text;
+alter table public.organizations add column if not exists license_doc_path text;
 
 -- 2) admin_logs tablosu
 create table if not exists public.admin_logs (
