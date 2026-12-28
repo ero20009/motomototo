@@ -247,7 +247,16 @@ create trigger enforce_moderation before insert on public.messages
   for each row execute function public.enforce_moderation();
 
 -- 12) Grant'lar
-grant usage on schema public to authenticated;
+grant usage on schema public to authenticated, anon;
+-- Anonim ziyaretçi (girişsiz) ilanları okuyabilsin
+grant select on public.listings to anon;
+grant select on public.listing_media to anon;
+grant select on public.listing_vehicle_info to anon;
+grant select on public.organizations to anon;
+grant insert on public.listing_views to anon;
+grant usage, select on sequence public.listing_views_id_seq to anon;
+grant execute on function public.get_listing_seller(uuid) to anon;
+grant execute on function public.get_seller_phone(uuid) to anon;
 grant select, update on public.profiles to authenticated;
 grant select, update on public.listings to authenticated;
 grant select on public.listing_media to authenticated;
