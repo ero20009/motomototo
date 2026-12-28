@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Script from "next/script";
 import { ArrowLeft, BadgeCheck, Building2, Mail, Phone, ShieldCheck, User } from "lucide-react";
 
 export default function LoginPage() {
@@ -15,6 +16,8 @@ export default function LoginPage() {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
   const goAfterLogin = () => {
     const next = new URLSearchParams(window.location.search).get("next");
@@ -25,10 +28,33 @@ export default function LoginPage() {
     router.push("/#hizli-ilan");
   };
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as unknown as { onTurnstileSuccess?: (t: string) => void }).onTurnstileSuccess = (t: string) => setTurnstileToken(t);
+    }
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setMsg(null);
+    if (turnstileSiteKey && !turnstileToken) {
+      setMsg({ type: "err", text: "Lütfen CAPTCHA doğrulamasını tamamlayın." });
+      return;
+    }
+    if (turnstileSiteKey && turnstileToken) {
+      const res = await fetch("/api/verify-captcha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: turnstileToken }),
+      });
+      const data = (await res.json()) as { success?: boolean };
+      if (!data?.success) {
+        setMsg({ type: "err", text: "CAPTCHA doğrulaması başarısız. Tekrar deneyin." });
+        setTurnstileToken(null);
+        return;
+      }
+    }
+    setLoading(true);
 
     if (isRegister) {
       const { data, error } = await supabase.auth.signUp({
@@ -254,6 +280,13 @@ export default function LoginPage() {
                   <label>Şifre</label>
                   <input type="password" required minLength={6} aria-label="Şifre" autoComplete={isRegister ? "new-password" : "current-password"} placeholder="En az 6 karakter" value={password} onChange={e => setPassword(e.target.value)} />
                 </div>
+
+                {turnstileSiteKey && (
+                  <div style={{ display: "flex", justifyContent: "center" }}>
+                    <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+                    <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-callback="onTurnstileSuccess"></div>
+                  </div>
+                )}
 
                 <button type="submit" disabled={loading} className="gp-submit">
                   {loading ? "İşleniyor…" : isRegister ? "Hesap Oluştur" : "Giriş Yap"}

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Script from "next/script";
 import { ArrowLeft, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
 
 export default function AdminLoginPage() {
@@ -12,11 +13,36 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as unknown as { onTurnstileSuccess?: (t: string) => void }).onTurnstileSuccess = (t: string) => setTurnstileToken(t);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setMsg(null);
+    if (turnstileSiteKey && !turnstileToken) {
+      setMsg({ type: "err", text: "Lütfen CAPTCHA doğrulamasını tamamlayın." });
+      return;
+    }
+    if (turnstileSiteKey && turnstileToken) {
+      const res = await fetch("/api/verify-captcha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: turnstileToken }),
+      });
+      const data = (await res.json()) as { success?: boolean };
+      if (!data?.success) {
+        setMsg({ type: "err", text: "CAPTCHA doğrulaması başarısız. Tekrar deneyin." });
+        setTurnstileToken(null);
+        return;
+      }
+    }
+    setLoading(true);
 
     const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
@@ -111,6 +137,13 @@ export default function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+              {turnstileSiteKey && (
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+                  <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-callback="onTurnstileSuccess"></div>
+                </div>
+              )}
+
               <button type="submit" disabled={loading} className="ag-submit">
                 <ShieldCheck size={16} /> {loading ? "Doğrulanıyor…" : "Panele Gir"}
               </button>
