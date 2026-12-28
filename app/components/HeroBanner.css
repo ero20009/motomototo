@@ -487,8 +487,11 @@
   }
 
   .motomoto-brands {
+    flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 8px 16px;
     margin-top: 16px;
+    overflow-x: visible;
   }
 
   .motomoto-brands a {

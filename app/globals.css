@@ -158,7 +158,7 @@ h1 em, h2 em { font-style: normal; color: var(--red-soft); }
 .car-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
 .car-card:hover .car-image img { transform: scale(1.04); }
 .car-tag { position: absolute; top: 12px; left: 12px; background: #fff; color: var(--navy); font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 6px; }
-.fav { position: absolute; right: 12px; top: 12px; border: 0; background: #ffffffee; color: #566377; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; transition: color .15s, transform .15s; }
+.fav { position: absolute; right: 12px; top: 12px; border: 0; background: #ffffffee; color: #566377; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: color .15s, transform .15s; }
 .fav:hover { transform: scale(1.08); }
 .fav.saved { color: var(--red); }
 
@@ -1619,9 +1619,11 @@ footer { background: #0e2138; color: #cdd7e3; content-visibility: auto; contain-
 @media (max-width: 640px) {
   .vsearch-panel { padding: 14px 14px 12px; border-radius: 14px; }
   .vsearch-top { padding-bottom: 12px; flex-wrap: wrap; }
+  .vsearch-main { grid-template-columns: 1fr; gap: 8px; padding-top: 12px; }
+  .vsearch-main .vsearch-field.grow,
+  .vsearch-main .vsearch-submit,
+  .vsearch-main .vsearch-range { grid-column: auto; }
   .vsearch-cats { flex-wrap: wrap; overflow-x: visible; }
-  .vsearch-main { gap: 8px; padding-top: 12px; }
-  .vsearch-main .vsearch-range { grid-column: span 2; }
   .vsearch-field { min-height: 58px; padding: 7px 10px; }
   .vsearch-adv { grid-template-columns: 1fr; padding: 10px; }
   .vsearch-adv .vsearch-range { grid-column: auto; }
