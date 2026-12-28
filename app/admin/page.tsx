@@ -78,6 +78,7 @@ type ProfileRow = {
   banned_until?: string | null;
   ban_reason?: string | null;
   is_suspicious?: boolean;
+  is_approved?: boolean;
   created_at: string | null;
 };
 
@@ -607,6 +608,27 @@ export default function AdminPage() {
     [userId, busyId, banDays, logAction]
   );
 
+  const handleApprove = useCallback(
+    async (profileId: string, approved: boolean) => {
+      if (!userId || busyId) return;
+      setBusyId(profileId);
+      setMsg(null);
+      const { error, count } = await supabase.from("profiles").update({ is_approved: approved }, { count: "exact" }).eq("id", profileId);
+      if (error) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
+      } else {
+        setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_approved: approved } : p)));
+        setMsg({ type: "ok", text: approved ? "Üyelik onaylandı." : "Üyelik onayı kaldırıldı." });
+        await logAction(approved ? "user_approve" : "user_unapprove", "profile", profileId, { is_approved: approved });
+        setRefreshKey((k) => k + 1);
+      }
+      setBusyId(null);
+    },
+    [userId, busyId, logAction]
+  );
+
   const handleSuspicious = useCallback(
     async (profileId: string, value: boolean) => {
       if (!userId || busyId) return;
@@ -897,6 +919,7 @@ export default function AdminPage() {
                 <div className="pn-list">
                   {profiles.map((p) => {
                     const banned = Boolean(p.is_banned);
+                    const approved = p.is_approved !== false;
                     return (
                       <article key={p.id} className="pn-row" style={{ alignItems: "flex-start" }}>
                         <div className="pn-row-info">
@@ -905,14 +928,18 @@ export default function AdminPage() {
                             <span>ID: {shortId(p.id)}</span>
                             {p.phone && <span>{p.phone}</span>}
                             {p.is_admin && <span>Yönetici</span>}
+                            {!approved && <span>Onay bekliyor</span>}
                             {banned && <span>Engelli{p.banned_until ? ` (${new Date(p.banned_until).toLocaleDateString("tr-TR")} tarihine kadar)` : ""}</span>}
                             {p.is_suspicious && <span>Şüpheli</span>}
                           </div>
                         </div>
                         <div className="pn-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-                          <span className={`pn-pill${banned ? " off" : ""}`}>{banned ? "Engelli" : (p.is_admin ? "Yönetici" : "Kullanıcı")}</span>
+                          <span className={`pn-pill${banned || !approved ? " off" : ""}`}>{banned ? "Engelli" : !approved ? "Onay bekliyor" : (p.is_admin ? "Yönetici" : "Kullanıcı")}</span>
                           {!p.is_admin && (
                             <>
+                              <button type="button" className={`pn-btn ${approved ? "secondary" : "primary"}`} disabled={busyId === p.id} onClick={() => handleApprove(p.id, !approved)}>
+                                {approved ? "Onayı kaldır" : "Üyeliği onayla"}
+                              </button>
                               {!banned && (
                                 <select
                                   value={banDays[p.id] || "0"}

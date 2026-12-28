@@ -12,6 +12,11 @@ alter table public.profiles
   add column if not exists ban_reason text;
 alter table public.profiles
   add column if not exists is_suspicious boolean not null default false;
+-- Yeni üyeler yönetici onayına kadar onaysız başlar; mevcut üyeler onaylı kalır.
+alter table public.profiles
+  add column if not exists is_approved boolean not null default true;
+alter table public.profiles
+  alter column is_approved set default false;
 
 -- 2) Yönetici kontrolü için güvenli fonksiyon
 --    (profiles politikası kendi tablosunu sorgularsa RLS sonsuz döngü hatası verir.)
@@ -42,6 +47,7 @@ begin
       new.banned_until := null;
       new.ban_reason := null;
       new.is_suspicious := false;
+      new.is_approved := false;
     elsif tg_op = 'UPDATE' then
       if new.is_admin is distinct from old.is_admin then
         new.is_admin := old.is_admin;
@@ -51,11 +57,13 @@ begin
         if new.is_banned is distinct from old.is_banned
           or new.banned_until is distinct from old.banned_until
           or new.ban_reason is distinct from old.ban_reason
-          or new.is_suspicious is distinct from old.is_suspicious then
+          or new.is_suspicious is distinct from old.is_suspicious
+          or new.is_approved is distinct from old.is_approved then
           new.is_banned := old.is_banned;
           new.banned_until := old.banned_until;
           new.ban_reason := old.ban_reason;
           new.is_suspicious := old.is_suspicious;
+          new.is_approved := old.is_approved;
         end if;
       end if;
     end if;
@@ -220,6 +228,9 @@ begin
   if exists (select 1 from profiles where id = auth.uid() and is_banned
              and (banned_until is null or banned_until > now())) then
     raise exception 'Hesabınız engellenmiştir';
+  end if;
+  if exists (select 1 from profiles where id = auth.uid() and is_approved = false) then
+    raise exception 'Hesabınız yönetici onayı bekliyor';
   end if;
   if tg_table_name = 'listings' and tg_op = 'UPDATE' then
     if old.status = 'rejected' then new.status := old.status; end if;

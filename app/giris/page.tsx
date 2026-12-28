@@ -38,17 +38,30 @@ export default function LoginPage() {
       });
       if (error) {
         setMsg({ type: "err", text: error.message });
-      } else if (data.session) {
-        goAfterLogin();
       } else {
-        setMsg({ type: "ok", text: "Kayıt başarılı! E-posta adresinize gelen onay linkine tıkladıktan sonra giriş yapabilirsiniz." });
+        if (data.session) await supabase.auth.signOut();
+        setMsg({
+          type: "ok",
+          text: data.session
+            ? "Kayıt tamamlandı. Hesabınız yönetici onayından sonra aktif olur."
+            : "Kayıt başarılı! E-postanızdaki onay linkine tıklayın. Hesabınız ayrıca yönetici onayından sonra aktif olur.",
+        });
       }
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         setMsg({ type: "err", text: "Giriş başarısız: " + error.message });
       } else {
-        goAfterLogin();
+        const uid = authData.user?.id;
+        const { data: prof } = uid
+          ? await supabase.from("profiles").select("is_approved").eq("id", uid).maybeSingle()
+          : { data: null };
+        if (prof && prof.is_approved === false) {
+          await supabase.auth.signOut();
+          setMsg({ type: "err", text: "Hesabınız yönetici onayı bekliyor. Onaylandıktan sonra giriş yapabilirsiniz." });
+        } else {
+          goAfterLogin();
+        }
       }
     }
     setLoading(false);
