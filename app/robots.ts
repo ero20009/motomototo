@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/ilan-ver", "/giris", "/api/"],
+        disallow: ["/ilan-ver", "/giris", "/admin", "/api/"],
       },
     ],
     sitemap: "https://motomototo.com.tr/sitemap.xml",

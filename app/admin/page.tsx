@@ -308,7 +308,7 @@ export default function AdminPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (cancelled) return;
       if (!user) {
-        setLoading(false);
+        router.replace("/admin/giris");
         return;
       }
       setUserId(user.id);
@@ -338,7 +338,7 @@ export default function AdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadCounts, loadLogs, loadViews, loadOrganizations]);
+  }, [loadCounts, loadLogs, loadViews, loadOrganizations, router]);
 
   // İlan listesi: filtreler ve sayfalama veritabanında
   useEffect(() => {
@@ -554,6 +554,28 @@ export default function AdminPage() {
     [userId, busyId, logAction]
   );
 
+  const handleDelete = useCallback(
+    async (id: string) => {
+      if (!userId || busyId) return;
+      if (!window.confirm("Bu ilan kalıcı olarak silinecek. Emin misiniz?")) return;
+      setBusyId(id);
+      setMsg(null);
+      const { error, count } = await supabase.from("listings").delete({ count: "exact" }).eq("id", id);
+      if (error) {
+        setMsg({ type: "err", text: "İlan silinemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "İlan silinemedi: kayıt bulunamadı veya yetki yok." });
+      } else {
+        setListings((prev) => prev.filter((l) => l.id !== id));
+        setMsg({ type: "ok", text: "İlan silindi." });
+        await logAction("listing_delete", "listing", id, {});
+        setRefreshKey((k) => k + 1);
+      }
+      setBusyId(null);
+    },
+    [userId, busyId, logAction]
+  );
+
   const handleResolveReport = useCallback(
     async (id: number) => {
       if (!userId || busyId) return;
@@ -722,7 +744,7 @@ export default function AdminPage() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    router.push("/");
+    router.replace("/admin/giris");
   };
 
   if (loading) {
@@ -730,16 +752,7 @@ export default function AdminPage() {
   }
 
   if (!userId) {
-    return (
-      <div className="msj-state">
-        <span className="msj-state-icon"><ShieldCheck size={26} /></span>
-        <h1>Yönetim paneline girmek için giriş yapın</h1>
-        <div className="msj-state-actions">
-          <a href="/giris?next=/admin" className="vd-btn primary">Giriş yap</a>
-          <Link href="/" className="vd-btn secondary">Ana sayfa</Link>
-        </div>
-      </div>
-    );
+    return <div className="msj-state">Yönetici girişine yönlendiriliyor...</div>;
   }
 
   if (!isAdmin) {
@@ -752,7 +765,7 @@ export default function AdminPage() {
         {adminError && <p>Yetki sorgusu hatası: <strong>{adminError}</strong></p>}
         <div className="msj-state-actions">
           <button type="button" className="vd-btn primary" onClick={handleLogout}>Çıkış yap</button>
-          <a href="/giris?next=/admin" className="vd-btn secondary">Başka hesapla gir</a>
+          <a href="/admin/giris" className="vd-btn secondary">Başka hesapla gir</a>
           <Link href="/" className="vd-btn secondary">Ana sayfa</Link>
         </div>
       </div>
@@ -886,6 +899,7 @@ export default function AdminPage() {
                           {l.status !== "sold" && <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "sold")}>Satıldı</button>}
                           <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleFeatured(l.id, !l.is_featured)}>{l.is_featured ? "Vitrinden çıkar" : "Vitrine al"}</button>
                           <button type="button" className="pn-status-btn" onClick={() => openEdit(l)}>Düzenle</button>
+                          <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleDelete(l.id)}>Sil</button>
                           <a href={`/ilan/${l.id}`} className="pn-link">İlanı aç →</a>
                         </div>
                       </div>

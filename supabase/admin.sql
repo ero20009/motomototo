@@ -116,7 +116,11 @@ create policy "listing_reports_update_admin" on public.listing_reports
 
 -- 8) İlan ayrıcalıklı alan koruması: yönetici is_featured ve status değiştirebilsin
 create or replace function public.protect_listing_privileged_fields()
-returns trigger as $$
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
 begin
   if current_user = 'service_role' then
     return new;
@@ -160,7 +164,7 @@ begin
   end if;
   return new;
 end;
-$$ language plpgsql;
+$$;
 
 drop trigger if exists protect_listing_privileged_fields on public.listings;
 create trigger protect_listing_privileged_fields
@@ -270,6 +274,7 @@ grant usage, select on sequence public.listing_views_id_seq to authenticated;
 grant select, insert on public.admin_logs to authenticated;
 grant usage, select on sequence public.admin_logs_id_seq to authenticated;
 grant select, update on public.organizations to authenticated;
+grant select on public.organization_members to authenticated;
 grant execute on function public.is_admin() to authenticated, anon;
 grant execute on function public.enforce_moderation() to authenticated, anon;
 
