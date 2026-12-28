@@ -41,26 +41,15 @@ export default function LoginPage() {
       setMsg({ type: "err", text: "Lütfen CAPTCHA doğrulamasını tamamlayın." });
       return;
     }
-    if (turnstileSiteKey && turnstileToken) {
-      const res = await fetch("/api/verify-captcha", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: turnstileToken }),
-      });
-      const data = (await res.json()) as { success?: boolean };
-      if (!data?.success) {
-        setMsg({ type: "err", text: "CAPTCHA doğrulaması başarısız. Tekrar deneyin." });
-        setTurnstileToken(null);
-        return;
-      }
-    }
     setLoading(true);
+
+    const captchaOptions = turnstileToken ? { captchaToken: turnstileToken } : undefined;
 
     if (isRegister) {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, phone } },
+        options: { data: { full_name: fullName, phone }, ...captchaOptions },
       });
       if (error) {
         setMsg({ type: "err", text: error.message });
@@ -74,7 +63,11 @@ export default function LoginPage() {
         });
       }
     } else {
-      const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data: authData, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: captchaOptions,
+      });
       if (error) {
         setMsg({ type: "err", text: "Giriş başarısız: " + error.message });
       } else {
