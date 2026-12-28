@@ -122,10 +122,55 @@ drop trigger if exists enforce_moderation on public.listings;
 create trigger enforce_moderation before insert or update on public.listings for each row execute function public.enforce_moderation();
 drop trigger if exists enforce_moderation on public.messages;
 create trigger enforce_moderation before insert on public.messages for each row execute function public.enforce_moderation();
+
+-- 9b) Engelli/onaysiz kullanici diger tablolarda da islem yapamaz
+drop trigger if exists enforce_moderation on public.organizations;
+create trigger enforce_moderation before insert or update on public.organizations for each row execute function public.enforce_moderation();
+drop trigger if exists enforce_moderation on public.listing_reports;
+create trigger enforce_moderation before insert on public.listing_reports for each row execute function public.enforce_moderation();
+drop trigger if exists enforce_moderation on public.conversations;
+create trigger enforce_moderation before insert on public.conversations for each row execute function public.enforce_moderation();
+
 -- 10) Uygulamanin ihtiyac duydugu tablo yetkileri (authenticated rolu)
 grant select, insert, update, delete on public.listings to authenticated;
 grant select, insert, update on public.messages to authenticated;
 grant select, insert, update on public.conversations to authenticated;
 grant select, insert on public.listing_reports to authenticated;
 grant select, insert on public.listing_media to authenticated;
+
+-- 11) Ilan silinirken ilgili kayitlar otomatik silinsin
+do $$
+declare r record;
+begin
+  for r in
+    select tc.table_name, tc.constraint_name
+    from information_schema.table_constraints tc
+    join information_schema.key_column_usage kcu using (constraint_name, table_schema)
+    join information_schema.referential_constraints rc using (constraint_name, table_schema)
+    join information_schema.constraint_column_usage ccu on ccu.constraint_name = rc.unique_constraint_name
+    where tc.constraint_type = 'FOREIGN KEY' and tc.table_schema = 'public'
+      and kcu.column_name = 'listing_id' and ccu.table_name = 'listings'
+  loop
+    execute format('alter table public.%I drop constraint %I', r.table_name, r.constraint_name);
+  end loop;
+end $$;
+
+do $$
+begin
+  if to_regclass('public.listing_media') is not null then
+    begin alter table public.listing_media add constraint listing_media_listing_id_fkey foreign key (listing_id) references public.listings(id) on delete cascade; exception when duplicate_object then null; end;
+  end if;
+  if to_regclass('public.listing_vehicle_info') is not null then
+    begin alter table public.listing_vehicle_info add constraint listing_vehicle_info_listing_id_fkey foreign key (listing_id) references public.listings(id) on delete cascade; exception when duplicate_object then null; end;
+  end if;
+  if to_regclass('public.listing_reports') is not null then
+    begin alter table public.listing_reports add constraint listing_reports_listing_id_fkey foreign key (listing_id) references public.listings(id) on delete cascade; exception when duplicate_object then null; end;
+  end if;
+  if to_regclass('public.listing_views') is not null then
+    begin alter table public.listing_views add constraint listing_views_listing_id_fkey foreign key (listing_id) references public.listings(id) on delete cascade; exception when duplicate_object then null; end;
+  end if;
+  if to_regclass('public.conversations') is not null then
+    begin alter table public.conversations add constraint conversations_listing_id_fkey foreign key (listing_id) references public.listings(id) on delete cascade; exception when duplicate_object then null; end;
+  end if;
+end $$;
 notify pgrst, 'reload schema';

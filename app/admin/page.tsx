@@ -6,32 +6,36 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
-  BarChart3,
   Building2,
   Car,
   Check,
+  CheckCircle2,
   ChevronLeft,
+  CircleDollarSign,
+  Clock,
   Flag,
   LayoutDashboard,
   MessageSquare,
   ScrollText,
+  Settings,
   ShieldCheck,
   Star,
   Users,
 } from "lucide-react";
 import { formatPrice, parseCity } from "@/lib/listings";
 import "../panel/panel.css";
+import "./admin.css";
 
 type Tab =
   | "ozet"
   | "ilanlar"
+  | "bekleyen"
+  | "aktif"
+  | "satilan"
   | "kullanicilar"
-  | "sikayetler"
   | "vitrin"
-  | "magaza"
-  | "mesajlar"
-  | "istatistikler"
-  | "kayitlar";
+  | "raporlar"
+  | "ayarlar";
 
 type ListingRow = {
   id: string;
@@ -139,6 +143,21 @@ type Counts = {
 
 const PAGE_SIZE = 50;
 
+const LOG_ACTION_LABELS: Record<string, string> = {
+  listing_status: "İlan durumu değiştirildi",
+  listing_featured: "Vitrin ayarı değiştirildi",
+  listing_delete: "İlan silindi",
+  listing_update: "İlan düzenlendi",
+  user_approve: "Üyelik onaylandı",
+  user_unapprove: "Üyelik onayı kaldırıldı",
+  user_ban: "Kullanıcı engellendi",
+  user_unban: "Kullanıcı engeli kaldırıldı",
+  user_suspicious: "Kullanıcı şüpheli işaretlendi",
+  user_suspicious_clear: "Şüpheli işareti kaldırıldı",
+  report_resolved: "Şikâyet sonuçlandırıldı",
+  organization_status: "Mağaza durumu güncellendi",
+};
+
 function listingTitle(l: { year: number; brand: string; model: string }) {
   return `${l.year} ${l.brand} ${l.model}`;
 }
@@ -148,7 +167,7 @@ function statusLabel(status: string | null | undefined) {
   if (status === "sold") return "Satıldı";
   if (status === "passive") return "Pasif";
   if (status === "rejected") return "Reddedildi";
-  return "Taslak";
+  return "Onay bekliyor";
 }
 
 function shortId(id: string) {
@@ -180,6 +199,10 @@ export default function AdminPage() {
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
 
+  const [featuredListings, setFeaturedListings] = useState<ListingRow[]>([]);
+  const [vitrinQuery, setVitrinQuery] = useState("");
+  const [vitrinCandidates, setVitrinCandidates] = useState<ListingRow[]>([]);
+
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [userTotal, setUserTotal] = useState(0);
   const [userPage, setUserPage] = useState(0);
@@ -199,6 +222,7 @@ export default function AdminPage() {
   const [covers, setCovers] = useState<Record<string, string>>({});
   const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
   const [owners, setOwners] = useState<Record<string, { full_name?: string | null; phone?: string | null }>>({});
+  const [statsListings, setStatsListings] = useState<{ brand: string | null; city: string | null }[]>([]);
 
   const [editListing, setEditListing] = useState<ListingRow | null>(null);
   const [editMedia, setEditMedia] = useState<MediaRow[]>([]);
@@ -220,12 +244,13 @@ export default function AdminPage() {
   const loadCovers = useCallback(async (ids: string[]) => {
     const unique = Array.from(new Set(ids.filter(Boolean)));
     if (unique.length === 0) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("listing_media")
       .select("listing_id, storage_key, is_cover, sort_order")
       .in("listing_id", unique)
       .order("is_cover", { ascending: false })
       .order("sort_order", { ascending: true });
+    if (error) setQueryError("Kapak sorgusu: " + error.message);
     const next: Record<string, string> = {};
     (data || []).forEach((m: { listing_id: string; storage_key: string }) => {
       const key = String(m.listing_id);
@@ -234,16 +259,29 @@ export default function AdminPage() {
     if (Object.keys(next).length > 0) setCovers((prev) => ({ ...prev, ...next }));
   }, []);
 
+  const loadOwners = useCallback(async (rows: ListingRow[]) => {
+    const ownerIds = Array.from(new Set(rows.map((l) => l.user_id).filter(Boolean)));
+    if (ownerIds.length === 0) return;
+    const { data: profs, error: oErr } = await supabase.from("profiles").select("id, full_name, phone").in("id", ownerIds);
+    if (oErr) { setQueryError("Sahip sorgusu: " + oErr.message); return; }
+    const map: Record<string, { full_name?: string | null; phone?: string | null }> = {};
+    ((profs as { id: string; full_name?: string | null; phone?: string | null }[]) || []).forEach((p) => {
+      map[p.id] = { full_name: p.full_name, phone: p.phone };
+    });
+    setOwners((prev) => ({ ...prev, ...map }));
+  }, []);
+
   const logAction = useCallback(
     async (action: string, targetType: string, targetId: string, details?: Record<string, unknown>) => {
       if (!userId) return;
-      await supabase.from("admin_logs").insert({
+      const { error } = await supabase.from("admin_logs").insert({
         admin_id: userId,
         action,
         target_type: targetType,
         target_id: targetId,
         details: details || null,
       });
+      if (error) setQueryError("İşlem kaydı: " + error.message);
     },
     [userId]
   );
@@ -263,6 +301,8 @@ export default function AdminPage() {
       supabase.from("conversations").select("id", head),
       supabase.from("organizations").select("id", head),
     ]);
+    const errs = [t.error, a.error, d.error, rj.error, s.error, p.error, f.error, u.error, rp.error, c.error, o.error].filter(Boolean);
+    if (errs.length) setQueryError("Sayı sorgusu: " + (errs[0] as { message: string }).message);
     setCounts({
       total: t.count || 0,
       active: a.count || 0,
@@ -293,12 +333,19 @@ export default function AdminPage() {
   }, []);
 
   const loadOrganizations = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("organizations")
       .select("id, name, slug, city, country_code, tax_number, tax_office, trade_license_no, verification_status, created_at")
       .order("created_at", { ascending: false })
       .limit(200);
+    if (error) { setQueryError("Mağaza sorgusu: " + error.message); return; }
     setOrganizations((data as OrgRow[]) || []);
+  }, []);
+
+  const loadStatsListings = useCallback(async () => {
+    const { data, error } = await supabase.from("listings").select("brand, city").limit(5000);
+    if (error) { setQueryError("İstatistik sorgusu: " + error.message); return; }
+    setStatsListings((data as { brand: string | null; city: string | null }[]) || []);
   }, []);
 
   useEffect(() => {
@@ -313,7 +360,6 @@ export default function AdminPage() {
       }
       setUserId(user.id);
       setEmail(user.email || "");
-      // Önce profiles tablosundan doğrudan oku (RPC'den bağımsız)
       const { data: prof, error: profErr } = await supabase
         .from("profiles")
         .select("is_admin")
@@ -323,14 +369,13 @@ export default function AdminPage() {
       let admin = Boolean((prof as { is_admin?: boolean } | null)?.is_admin);
       if (profErr) setAdminError(profErr.message);
       if (!prof) {
-        // Yedek: RPC
         const { data: adminFlag, error: rpcErr } = await supabase.schema("public").rpc("is_admin");
         if (rpcErr) setAdminError(rpcErr.message + " (rpc)");
         admin = Boolean(adminFlag);
       }
       setIsAdmin(admin);
       if (admin) {
-        await Promise.all([loadCounts(), loadLogs(), loadViews(), loadOrganizations()]);
+        await Promise.all([loadCounts(), loadLogs(), loadViews(), loadOrganizations(), loadStatsListings()]);
       }
       setLoading(false);
     }
@@ -338,7 +383,23 @@ export default function AdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadCounts, loadLogs, loadViews, loadOrganizations, router]);
+  }, [loadCounts, loadLogs, loadViews, loadOrganizations, loadStatsListings, router]);
+
+  useEffect(() => {
+    if (!isAdmin || refreshKey === 0) return;
+    let cancelled = false;
+    async function reload() {
+      await Promise.all([loadCounts(), loadLogs(), loadOrganizations(), loadViews(), loadStatsListings()]);
+      if (cancelled) return;
+    }
+    reload();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, refreshKey, loadCounts, loadLogs, loadOrganizations, loadViews, loadStatsListings]);
+
+  const effectiveStatus =
+    tab === "bekleyen" ? "draft" : tab === "aktif" ? "active" : tab === "satilan" ? "sold" : listingStatus;
 
   // İlan listesi: filtreler ve sayfalama veritabanında
   useEffect(() => {
@@ -347,10 +408,10 @@ export default function AdminPage() {
     async function load() {
       let q = supabase
         .from("listings")
-        .select("*, profiles(full_name, phone)", { count: "exact" })
+        .select("id, user_id, brand, model, year, price, currency, city, description, status, is_featured, created_at, profiles(full_name, phone)", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(listingPage * PAGE_SIZE, listingPage * PAGE_SIZE + PAGE_SIZE - 1);
-      if (listingStatus !== "all") q = q.eq("status", listingStatus);
+      if (effectiveStatus !== "all") q = q.eq("status", effectiveStatus);
       if (listingBrand.trim()) q = q.ilike("brand", `%${listingBrand.trim()}%`);
       if (listingCity.trim()) q = q.ilike("city", `%${listingCity.trim()}%`);
       if (listingQuery.trim()) {
@@ -368,24 +429,66 @@ export default function AdminPage() {
       setListings(rows);
       setListingTotal(count || 0);
       loadCovers(rows.map((l) => l.id));
-      // İlan sahiplerini yükle
-      const ownerIds = Array.from(new Set(rows.map((l) => l.user_id).filter(Boolean)));
-      if (ownerIds.length > 0) {
-        supabase.from("profiles").select("id, full_name, phone").in("id", ownerIds).then(({ data: profs, error: oErr }) => {
-          if (oErr) setQueryError("Sahip sorgusu: " + oErr.message);
-          const map: Record<string, { full_name?: string | null; phone?: string | null }> = {};
-          ((profs as { id: string; full_name?: string | null; phone?: string | null }[]) || []).forEach((p) => {
-            map[p.id] = { full_name: p.full_name, phone: p.phone };
-          });
-          setOwners((prev) => ({ ...prev, ...map }));
-        });
-      }
+      loadOwners(rows);
     }
     load();
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, listingPage, listingStatus, listingBrand, listingCity, listingQuery, priceMin, priceMax, refreshKey, loadCovers]);
+  }, [isAdmin, listingPage, effectiveStatus, listingBrand, listingCity, listingQuery, priceMin, priceMax, refreshKey, loadCovers, loadOwners]);
+
+  // Ana vitrin: vitrindeki ilanlar
+  useEffect(() => {
+    if (!isAdmin || tab !== "vitrin") return;
+    let cancelled = false;
+    async function load() {
+      const { data, error } = await supabase
+        .from("listings")
+        .select("id, user_id, brand, model, year, price, currency, city, description, status, is_featured, created_at, profiles(full_name, phone)")
+        .eq("is_featured", true)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (cancelled) return;
+      if (error) setQueryError("Vitrin sorgusu: " + error.message);
+      const rows = (data as ListingRow[]) || [];
+      setFeaturedListings(rows);
+      loadCovers(rows.map((l) => l.id));
+      loadOwners(rows);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, tab, refreshKey, loadCovers, loadOwners]);
+
+  // Ana vitrin: vitrine alınacak aday ilan arama
+  useEffect(() => {
+    if (!isAdmin || tab !== "vitrin") return;
+    let cancelled = false;
+    async function load() {
+      const term = vitrinQuery.trim();
+      if (term.length < 2) {
+        setVitrinCandidates([]);
+        return;
+      }
+      const { data } = await supabase
+        .from("listings")
+        .select("id, user_id, brand, model, year, price, currency, city, status, is_featured, created_at")
+        .eq("is_featured", false)
+        .eq("status", "active")
+        .or(`brand.ilike.%${term}%,model.ilike.%${term}%,city.ilike.%${term}%`)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (cancelled) return;
+      const rows = (data as ListingRow[]) || [];
+      setVitrinCandidates(rows);
+      loadCovers(rows.map((l) => l.id));
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, tab, vitrinQuery, refreshKey, loadCovers]);
 
   // Üye listesi: arama ve sayfalama veritabanında
   useEffect(() => {
@@ -394,7 +497,7 @@ export default function AdminPage() {
     async function load() {
       let q = supabase
         .from("profiles")
-        .select("*", { count: "exact" })
+        .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, is_approved, created_at", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
       if (userQuery.trim()) {
@@ -420,7 +523,7 @@ export default function AdminPage() {
     async function load() {
       const { data, count, error } = await supabase
         .from("listing_reports")
-        .select("*", { count: "exact" })
+        .select("id, listing_id, reporter_id, reason, details, status, created_at, resolved_at, resolved_by", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(reportPage * PAGE_SIZE, reportPage * PAGE_SIZE + PAGE_SIZE - 1);
       if (cancelled) return;
@@ -436,7 +539,7 @@ export default function AdminPage() {
 
   // Mesaj denetimi: yalnızca şikayet edilen ilanların konuşmaları (KVKK)
   useEffect(() => {
-    if (!isAdmin || tab !== "mesajlar") return;
+    if (!isAdmin || tab !== "raporlar") return;
     let cancelled = false;
     async function load() {
       const { data: rep } = await supabase
@@ -452,12 +555,13 @@ export default function AdminPage() {
         setMessages([]);
         return;
       }
-      const { data: conv } = await supabase
+      const { data: conv, error: convErr } = await supabase
         .from("conversations")
         .select("id, listing_id, buyer_id, seller_id, last_message_at")
         .in("listing_id", ids)
         .order("last_message_at", { ascending: false })
         .limit(100);
+      if (convErr) setQueryError("Sohbet sorgusu: " + convErr.message);
       if (cancelled) return;
       const convs = (conv as ConversationRow[]) || [];
       setConversations(convs);
@@ -466,12 +570,13 @@ export default function AdminPage() {
         setMessages([]);
         return;
       }
-      const { data: msgs } = await supabase
+      const { data: msgs, error: msgErr } = await supabase
         .from("messages")
         .select("id, conversation_id, sender_id, content, created_at")
         .in("conversation_id", convIds)
         .order("created_at", { ascending: false })
         .limit(300);
+      if (msgErr) setQueryError("Mesaj sorgusu: " + msgErr.message);
       if (cancelled) return;
       setMessages((msgs as MessageRow[]) || []);
     }
@@ -490,7 +595,7 @@ export default function AdminPage() {
     const newUsers = profiles.filter((p) => p.created_at && new Date(p.created_at) >= monthAgo).length;
     const byCity: Record<string, number> = {};
     const byBrand: Record<string, number> = {};
-    listings.forEach((l) => {
+    statsListings.forEach((l) => {
       const city = parseCity(l.city).province || l.city || "Bilinmiyor";
       byCity[city] = (byCity[city] || 0) + 1;
       const brand = l.brand || "Bilinmiyor";
@@ -503,32 +608,37 @@ export default function AdminPage() {
       .filter((x) => x.views > 0)
       .sort((a, b) => b.views - a.views)
       .slice(0, 8);
-    const featuredListings = listings.filter((l) => l.is_featured);
-    const featuredViews = featuredListings.reduce((sum, l) => sum + (viewCounts[l.id] || 0), 0);
-    const featuredTop = featuredListings
+    const featuredList = listings.filter((l) => l.is_featured);
+    const featuredViews = featuredList.reduce((sum, l) => sum + (viewCounts[l.id] || 0), 0);
+    const featuredTop = featuredList
       .map((l) => ({ listing: l, views: viewCounts[l.id] || 0 }))
       .sort((a, b) => b.views - a.views)
       .slice(0, 5);
     return { dailyListings, monthlyListings, newUsers, topCities, topBrands, topViewed, featuredViews, featuredTop };
-  }, [listings, profiles, viewCounts]);
+  }, [listings, profiles, viewCounts, statsListings]);
 
   const handleStatus = useCallback(
     async (id: string, next: "active" | "sold" | "passive" | "draft" | "rejected") => {
       if (!userId || busyId) return;
       setBusyId(id);
       setMsg(null);
-      const { error, count } = await supabase.from("listings").update({ status: next }, { count: "exact" }).eq("id", id);
-      if (error) {
-        setMsg({ type: "err", text: "Durum güncellenemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Durum güncellenemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setListings((prev) => prev.map((l) => (l.id === id ? { ...l, status: next } : l)));
-        setMsg({ type: "ok", text: "İlan durumu güncellendi." });
-        await logAction("listing_status", "listing", id, { status: next });
-        setRefreshKey((k) => k + 1);
+      try {
+        const { error, count } = await supabase.from("listings").update({ status: next }, { count: "exact" }).eq("id", id);
+        if (error) {
+          setMsg({ type: "err", text: "Durum güncellenemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Durum güncellenemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setListings((prev) => prev.map((l) => (l.id === id ? { ...l, status: next } : l)));
+          setMsg({ type: "ok", text: "İlan durumu güncellendi." });
+          await logAction("listing_status", "listing", id, { status: next });
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Durum güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -538,18 +648,23 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(id);
       setMsg(null);
-      const { error, count } = await supabase.from("listings").update({ is_featured: value }, { count: "exact" }).eq("id", id);
-      if (error) {
-        setMsg({ type: "err", text: "Vitrin güncellenemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Vitrin güncellenemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setListings((prev) => prev.map((l) => (l.id === id ? { ...l, is_featured: value } : l)));
-        setMsg({ type: "ok", text: value ? "İlan vitrine alındı." : "İlan vitrinden çıkarıldı." });
-        await logAction("listing_featured", "listing", id, { is_featured: value });
-        setRefreshKey((k) => k + 1);
+      try {
+        const { error, count } = await supabase.from("listings").update({ is_featured: value }, { count: "exact" }).eq("id", id);
+        if (error) {
+          setMsg({ type: "err", text: "Vitrin güncellenemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Vitrin güncellenemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setListings((prev) => prev.map((l) => (l.id === id ? { ...l, is_featured: value } : l)));
+          setMsg({ type: "ok", text: value ? "İlan vitrine alındı." : "İlan vitrinden çıkarıldı." });
+          await logAction("listing_featured", "listing", id, { is_featured: value });
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Vitrin güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -560,18 +675,30 @@ export default function AdminPage() {
       if (!window.confirm("Bu ilan kalıcı olarak silinecek. Emin misiniz?")) return;
       setBusyId(id);
       setMsg(null);
-      const { error, count } = await supabase.from("listings").delete({ count: "exact" }).eq("id", id);
-      if (error) {
-        setMsg({ type: "err", text: "İlan silinemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "İlan silinemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setListings((prev) => prev.filter((l) => l.id !== id));
-        setMsg({ type: "ok", text: "İlan silindi." });
-        await logAction("listing_delete", "listing", id, {});
-        setRefreshKey((k) => k + 1);
+      try {
+        // Fotoğrafları depolamadan ve ilgili kayıtlardan temizle
+        const { data: media } = await supabase.from("listing_media").select("storage_key").eq("listing_id", id);
+        const keys = (media || []).map((m: { storage_key: string }) => m.storage_key).filter(Boolean);
+        if (keys.length > 0) await supabase.storage.from("listing-images").remove(keys);
+        await supabase.from("listing_media").delete().eq("listing_id", id);
+        await supabase.from("listing_vehicle_info").delete().eq("listing_id", id);
+        await supabase.from("listing_reports").delete().eq("listing_id", id);
+        const { error, count } = await supabase.from("listings").delete({ count: "exact" }).eq("id", id);
+        if (error) {
+          setMsg({ type: "err", text: "İlan silinemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "İlan silinemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setListings((prev) => prev.filter((l) => l.id !== id));
+          setMsg({ type: "ok", text: "İlan silindi." });
+          await logAction("listing_delete", "listing", id, {});
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "İlan silinemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -581,25 +708,30 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(String(id));
       setMsg(null);
-      const { error, count } = await supabase
-        .from("listing_reports")
-        .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId }, { count: "exact" })
-        .eq("id", id);
-      if (error) {
-        setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setReports((prev) =>
-          prev.map((r) =>
-            r.id === id ? { ...r, status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId } : r
-          )
-        );
-        setMsg({ type: "ok", text: "Şikayet sonuçlandırıldı." });
-        await logAction("report_resolved", "report", String(id), {});
-        setRefreshKey((k) => k + 1);
+      try {
+        const { error, count } = await supabase
+          .from("listing_reports")
+          .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId }, { count: "exact" })
+          .eq("id", id);
+        if (error) {
+          setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setReports((prev) =>
+            prev.map((r) =>
+              r.id === id ? { ...r, status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId } : r
+            )
+          );
+          setMsg({ type: "ok", text: "Şikayet sonuçlandırıldı." });
+          await logAction("report_resolved", "report", String(id), {});
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Şikayet sonuçlandırılamadı: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -609,23 +741,28 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(profileId);
       setMsg(null);
-      const days = Number(banDays[profileId] || "0");
-      const until = banned && days > 0 ? new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString() : null;
-      const payload = banned
-        ? { is_banned: true, banned_until: until, ban_reason: days > 0 ? `${days} gün süreyle engellendi` : "Yönetici tarafından engellendi" }
-        : { is_banned: false, banned_until: null, ban_reason: null };
-      const { error, count } = await supabase.from("profiles").update(payload, { count: "exact" }).eq("id", profileId);
-      if (error) {
-        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, ...payload } : p)));
-        setMsg({ type: "ok", text: banned ? "Kullanıcı engellendi." : "Kullanıcı engeli kaldırıldı." });
-        await logAction(banned ? "user_ban" : "user_unban", "profile", profileId, payload);
-        setRefreshKey((k) => k + 1);
+      try {
+        const days = Number(banDays[profileId] || "0");
+        const until = banned && days > 0 ? new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString() : null;
+        const payload = banned
+          ? { is_banned: true, banned_until: until, ban_reason: days > 0 ? `${days} gün süreyle engellendi` : "Yönetici tarafından engellendi" }
+          : { is_banned: false, banned_until: null, ban_reason: null };
+        const { error, count } = await supabase.from("profiles").update(payload, { count: "exact" }).eq("id", profileId);
+        if (error) {
+          setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, ...payload } : p)));
+          setMsg({ type: "ok", text: banned ? "Kullanıcı engellendi." : "Kullanıcı engeli kaldırıldı." });
+          await logAction(banned ? "user_ban" : "user_unban", "profile", profileId, payload);
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, banDays, logAction]
   );
@@ -635,18 +772,23 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(profileId);
       setMsg(null);
-      const { error, count } = await supabase.from("profiles").update({ is_approved: approved }, { count: "exact" }).eq("id", profileId);
-      if (error) {
-        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_approved: approved } : p)));
-        setMsg({ type: "ok", text: approved ? "Üyelik onaylandı." : "Üyelik onayı kaldırıldı." });
-        await logAction(approved ? "user_approve" : "user_unapprove", "profile", profileId, { is_approved: approved });
-        setRefreshKey((k) => k + 1);
+      try {
+        const { error, count } = await supabase.from("profiles").update({ is_approved: approved }, { count: "exact" }).eq("id", profileId);
+        if (error) {
+          setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_approved: approved } : p)));
+          setMsg({ type: "ok", text: approved ? "Üyelik onaylandı." : "Üyelik onayı kaldırıldı." });
+          await logAction(approved ? "user_approve" : "user_unapprove", "profile", profileId, { is_approved: approved });
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -656,17 +798,22 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(profileId);
       setMsg(null);
-      const { error, count } = await supabase.from("profiles").update({ is_suspicious: value }, { count: "exact" }).eq("id", profileId);
-      if (error) {
-        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_suspicious: value } : p)));
-        setMsg({ type: "ok", text: value ? "Kullanıcı şüpheli olarak işaretlendi." : "Şüpheli işareti kaldırıldı." });
-        await logAction(value ? "user_suspicious" : "user_suspicious_clear", "profile", profileId, { is_suspicious: value });
+      try {
+        const { error, count } = await supabase.from("profiles").update({ is_suspicious: value }, { count: "exact" }).eq("id", profileId);
+        if (error) {
+          setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Kullanıcı güncellenemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setProfiles((prev) => prev.map((p) => (p.id === profileId ? { ...p, is_suspicious: value } : p)));
+          setMsg({ type: "ok", text: value ? "Kullanıcı şüpheli olarak işaretlendi." : "Şüpheli işareti kaldırıldı." });
+          await logAction(value ? "user_suspicious" : "user_suspicious_clear", "profile", profileId, { is_suspicious: value });
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Kullanıcı güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -676,18 +823,23 @@ export default function AdminPage() {
       if (!userId || busyId) return;
       setBusyId(orgId);
       setMsg(null);
-      const { error, count } = await supabase.from("organizations").update({ verification_status: status }, { count: "exact" }).eq("id", orgId);
-      if (error) {
-        setMsg({ type: "err", text: "Mağaza güncellenemedi: " + error.message });
-      } else if (count === 0) {
-        setMsg({ type: "err", text: "Mağaza güncellenemedi: kayıt bulunamadı veya yetki yok." });
-      } else {
-        setOrganizations((prev) => prev.map((o) => (o.id === orgId ? { ...o, verification_status: status } : o)));
-        setMsg({ type: "ok", text: status === "approved" ? "Mağaza onaylandı." : status === "rejected" ? "Mağaza reddedildi." : "Mağaza beklemeye alındı." });
-        await logAction("organization_status", "organization", orgId, { verification_status: status });
-        setRefreshKey((k) => k + 1);
+      try {
+        const { error, count } = await supabase.from("organizations").update({ verification_status: status }, { count: "exact" }).eq("id", orgId);
+        if (error) {
+          setMsg({ type: "err", text: "Mağaza güncellenemedi: " + error.message });
+        } else if (count === 0) {
+          setMsg({ type: "err", text: "Mağaza güncellenemedi: kayıt bulunamadı veya yetki yok." });
+        } else {
+          setOrganizations((prev) => prev.map((o) => (o.id === orgId ? { ...o, verification_status: status } : o)));
+          setMsg({ type: "ok", text: status === "approved" ? "Mağaza onaylandı." : status === "rejected" ? "Mağaza reddedildi." : "Mağaza beklemeye alındı." });
+          await logAction("organization_status", "organization", orgId, { verification_status: status });
+          setRefreshKey((k) => k + 1);
+        }
+      } catch (e) {
+        setMsg({ type: "err", text: "Mağaza güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     },
     [userId, busyId, logAction]
   );
@@ -717,29 +869,34 @@ export default function AdminPage() {
     if (!editListing || editBusy) return;
     setEditBusy(true);
     setMsg(null);
-    const payload = {
-      brand: editForm.brand.trim(),
-      model: editForm.model.trim(),
-      year: Number(editForm.year) || editListing.year,
-      price: Number(editForm.price) || 0,
-      currency: editForm.currency,
-      city: editForm.city.trim() || null,
-      description: editForm.description.trim() || null,
-      status: editForm.status,
-    };
-    const { error, count } = await supabase.from("listings").update(payload, { count: "exact" }).eq("id", editListing.id);
-    if (error) {
-      setMsg({ type: "err", text: "İlan güncellenemedi: " + error.message });
-    } else if (count === 0) {
-      setMsg({ type: "err", text: "İlan güncellenemedi: kayıt bulunamadı veya yetki yok." });
-    } else {
-      setListings((prev) => prev.map((l) => (l.id === editListing.id ? { ...l, ...payload } : l)));
-      setMsg({ type: "ok", text: "İlan güncellendi." });
-      await logAction("listing_update", "listing", editListing.id, payload);
-      setRefreshKey((k) => k + 1);
-      setEditListing(null);
+    try {
+      const payload = {
+        brand: editForm.brand.trim(),
+        model: editForm.model.trim(),
+        year: Number(editForm.year) || editListing.year,
+        price: Number(editForm.price) || 0,
+        currency: editForm.currency,
+        city: editForm.city.trim() || null,
+        description: editForm.description.trim() || null,
+        status: editForm.status,
+      };
+      const { error, count } = await supabase.from("listings").update(payload, { count: "exact" }).eq("id", editListing.id);
+      if (error) {
+        setMsg({ type: "err", text: "İlan güncellenemedi: " + error.message });
+      } else if (count === 0) {
+        setMsg({ type: "err", text: "İlan güncellenemedi: kayıt bulunamadı veya yetki yok." });
+      } else {
+        setListings((prev) => prev.map((l) => (l.id === editListing.id ? { ...l, ...payload } : l)));
+        setMsg({ type: "ok", text: "İlan güncellendi." });
+        await logAction("listing_update", "listing", editListing.id, payload);
+        setRefreshKey((k) => k + 1);
+        setEditListing(null);
+      }
+    } catch (e) {
+      setMsg({ type: "err", text: "İlan güncellenemedi: " + (e instanceof Error ? e.message : String(e)) });
+    } finally {
+      setEditBusy(false);
     }
-    setEditBusy(false);
   }, [editListing, editBusy, editForm, logAction]);
 
   const handleLogout = async () => {
@@ -772,489 +929,607 @@ export default function AdminPage() {
     );
   }
 
-  const tabs: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: "ozet", label: "Genel bakış", icon: <LayoutDashboard size={16} /> },
-    { id: "ilanlar", label: "İlan yönetimi", icon: <Car size={16} />, badge: counts.total },
-    { id: "kullanicilar", label: "Üye yönetimi", icon: <Users size={16} />, badge: counts.users },
-    { id: "sikayetler", label: "Şikâyetler", icon: <Flag size={16} />, badge: counts.pendingReports },
-    { id: "vitrin", label: "Vitrin yönetimi", icon: <Star size={16} />, badge: counts.featured },
-    { id: "magaza", label: "Mağaza onayı", icon: <Building2 size={16} />, badge: organizations.filter((o) => o.verification_status !== "approved").length },
-    { id: "mesajlar", label: "Mesaj denetimi", icon: <MessageSquare size={16} /> },
-    { id: "istatistikler", label: "İstatistikler", icon: <BarChart3 size={16} /> },
-    { id: "kayitlar", label: "Yönetici kayıtları", icon: <ScrollText size={16} />, badge: logs.length },
+  const tabs: { id: Tab; label: string; icon: React.ReactNode; badge?: number; alert?: boolean }[] = [
+    { id: "ozet", label: "Genel Bakış", icon: <LayoutDashboard size={17} /> },
+    { id: "ilanlar", label: "İlan Yönetimi", icon: <Car size={17} />, badge: counts.total },
+    { id: "bekleyen", label: "Onay Bekleyen İlanlar", icon: <Clock size={17} />, badge: counts.draft, alert: counts.draft > 0 },
+    { id: "aktif", label: "Aktif İlanlar", icon: <CheckCircle2 size={17} />, badge: counts.active },
+    { id: "satilan", label: "Satılmış İlanlar", icon: <CircleDollarSign size={17} />, badge: counts.sold },
+    { id: "kullanicilar", label: "Kullanıcılar", icon: <Users size={17} />, badge: counts.users },
+    { id: "vitrin", label: "Ana Vitrin Yönetimi", icon: <Star size={17} />, badge: counts.featured },
+    { id: "raporlar", label: "Raporlar", icon: <Flag size={17} />, badge: counts.pendingReports, alert: counts.pendingReports > 0 },
+    { id: "ayarlar", label: "Sistem Ayarları", icon: <Settings size={17} /> },
   ];
 
+  const pendingOrgs = organizations.filter((o) => o.verification_status !== "approved").length;
   const listingPages = Math.max(1, Math.ceil(listingTotal / PAGE_SIZE));
   const userPages = Math.max(1, Math.ceil(userTotal / PAGE_SIZE));
   const reportPages = Math.max(1, Math.ceil(reportTotal / PAGE_SIZE));
+  const isListingTab = tab === "ilanlar" || tab === "bekleyen" || tab === "aktif" || tab === "satilan";
+
+  const listingTabInfo: Record<string, { title: string; desc: string }> = {
+    ilanlar: { title: "İlan Yönetimi", desc: `${listingTotal} ilan · onayla, reddet, düzenle veya sil` },
+    bekleyen: { title: "Onay Bekleyen İlanlar", desc: `${listingTotal} ilan onay bekliyor` },
+    aktif: { title: "Aktif İlanlar", desc: `${listingTotal} ilan yayında` },
+    satilan: { title: "Satılmış İlanlar", desc: `${listingTotal} ilan satıldı` },
+  };
 
   return (
-    <main className="pn-page">
-      <header className="pn-top">
-        <div className="pn-top-inner">
-          <Link href="/" className="msj-home"><ChevronLeft size={16} /> Ana sayfa</Link>
-          <div className="msj-title"><ShieldCheck size={19} /> Yönetim Paneli</div>
-          <div className="pn-user">
+    <main className="adm-page">
+      <header className="adm-top">
+        <div className="adm-top-inner">
+          <Link href="/" className="adm-back"><ChevronLeft size={16} /> Ana sayfa</Link>
+          <div className="adm-brand">
+            <span className="adm-brand-mark">M</span>
+            <span className="adm-brand-text">Motomototo <small>Yönetim Paneli</small></span>
+          </div>
+          <div className="adm-user">
             <span>{email}</span>
-            <button type="button" className="pn-logout" onClick={handleLogout}>Çıkış yap</button>
+            <button type="button" className="adm-logout" onClick={handleLogout}>Çıkış yap</button>
           </div>
         </div>
       </header>
 
-      <div className="wrap pn-shell">
-        <aside className="pn-side" aria-label="Yönetim bölümleri">
+      <div className="adm-shell">
+        <aside className="adm-side" aria-label="Yönetim bölümleri">
+          <div className="adm-side-title">Yönetim</div>
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
-              className={`pn-tab${tab === t.id ? " active" : ""}`}
-              onClick={() => setTab(t.id)}
+              className={`adm-tab${tab === t.id ? " active" : ""}`}
+              onClick={() => { setTab(t.id); setListingPage(0); setUserPage(0); setReportPage(0); setMsg(null); setQueryError(null); }}
             >
               {t.icon}
               <span>{t.label}</span>
               {typeof t.badge === "number" && t.badge > 0 && (
-                <span className="pn-tab-badge">{t.badge}</span>
+                <span className={`adm-tab-badge${t.alert ? " alert" : ""}`}>{t.badge}</span>
               )}
             </button>
           ))}
         </aside>
 
-        <section className="pn-main">
+        <section className="adm-main">
           {msg && <div className={`pn-alert ${msg.type}`} style={{ marginBottom: 12 }}>{msg.text}</div>}
           {queryError && <div className="pn-alert err" style={{ marginBottom: 12 }}>{queryError}</div>}
 
           {tab === "ozet" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Genel bakış</h2>
-                  <p>Platformdaki güncel sayılar.</p>
+            <>
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Genel Bakış</h2>
+                    <p>Platformdaki güncel durum ve sayılar.</p>
+                  </div>
+                </div>
+                <div className="adm-stats">
+                  <div className="adm-stat"><span>Toplam İlan</span><b>{counts.total}</b></div>
+                  <div className="adm-stat"><span>Aktif İlan</span><b>{counts.active}</b></div>
+                  <div className="adm-stat"><span>Onay Bekleyen</span><b>{counts.draft}</b></div>
+                  <div className="adm-stat"><span>Pasif İlan</span><b>{counts.passive}</b></div>
+                  <div className="adm-stat"><span>Satılmış İlan</span><b>{counts.sold}</b></div>
+                  <div className="adm-stat"><span>Reddedilen İlan</span><b>{counts.rejected}</b></div>
+                  <div className="adm-stat"><span>Vitrindeki İlan</span><b>{counts.featured}</b></div>
+                  <div className="adm-stat"><span>Kullanıcı</span><b>{counts.users}</b></div>
+                  <div className="adm-stat"><span>Açık Şikâyet</span><b>{counts.pendingReports}</b></div>
+                  <div className="adm-stat"><span>Mağaza</span><b>{counts.organizations}</b></div>
                 </div>
               </div>
-              <div className="pn-stats-grid">
-                <div className="pn-stat"><b>{counts.total}</b><span>Toplam ilan</span></div>
-                <div className="pn-stat"><b>{counts.active}</b><span>Yayındaki ilan</span></div>
-                <div className="pn-stat"><b>{counts.draft}</b><span>Bekleyen ilan</span></div>
-                <div className="pn-stat"><b>{counts.rejected}</b><span>Reddedilen ilan</span></div>
-                <div className="pn-stat"><b>{counts.users}</b><span>Kullanıcı</span></div>
-                <div className="pn-stat"><b>{counts.pendingReports}</b><span>Açık şikayet</span></div>
-                <div className="pn-stat"><b>{counts.featured}</b><span>Vitrindeki ilan</span></div>
-                <div className="pn-stat"><b>{counts.organizations}</b><span>Mağaza</span></div>
+
+              <div className="adm-two-col">
+                <div className="adm-card">
+                  <div className="adm-card-head">
+                    <div>
+                      <h2>İstatistikler</h2>
+                      <p>Son hareketlilik ve dağılımlar.</p>
+                    </div>
+                  </div>
+                  <div className="adm-stats adm-stats-sm">
+                    <div className="adm-stat"><span>Son 24 saat ilan</span><b>{stats.dailyListings}</b></div>
+                    <div className="adm-stat"><span>Son 30 gün ilan</span><b>{stats.monthlyListings}</b></div>
+                    <div className="adm-stat"><span>Son 30 gün üye</span><b>{stats.newUsers}</b></div>
+                  </div>
+                  <h3 className="adm-sub">Şehir dağılımı</h3>
+                  {stats.topCities.length === 0 ? (
+                    <p className="pn-note">Veri yok.</p>
+                  ) : (
+                    <div className="adm-mini-list">
+                      {stats.topCities.map(([name, count]) => (
+                        <div key={name}><span>{name}</span><strong>{count}</strong></div>
+                      ))}
+                    </div>
+                  )}
+                  <h3 className="adm-sub">Marka dağılımı</h3>
+                  {stats.topBrands.length === 0 ? (
+                    <p className="pn-note">Veri yok.</p>
+                  ) : (
+                    <div className="adm-mini-list">
+                      {stats.topBrands.map(([name, count]) => (
+                        <div key={name}><span>{name}</span><strong>{count}</strong></div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="adm-card">
+                  <div className="adm-card-head">
+                    <div>
+                      <h2>Vitrin ve Görüntülenme</h2>
+                      <p>Vitrindeki {counts.featured} ilan · {stats.featuredViews} görüntülenme</p>
+                    </div>
+                  </div>
+                  <h3 className="adm-sub">En çok görüntülenen araçlar</h3>
+                  {stats.topViewed.length === 0 ? (
+                    <p className="pn-note">Henüz görüntülenme kaydı yok.</p>
+                  ) : (
+                    <div className="adm-mini-list">
+                      {stats.topViewed.map(({ listing, views }) => (
+                        <div key={listing.id}>
+                          <a href={`/ilan/${listing.id}`}>{listingTitle(listing)}</a>
+                          <strong>{views}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <h3 className="adm-sub">Vitrin performansı</h3>
+                  {stats.featuredTop.length === 0 ? (
+                    <p className="pn-note">Vitrinde ilan yok.</p>
+                  ) : (
+                    <div className="adm-mini-list">
+                      {stats.featuredTop.map(({ listing, views }) => (
+                        <div key={listing.id}>
+                          <a href={`/ilan/${listing.id}`}>{listingTitle(listing)}</a>
+                          <strong>{views}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="pn-note">
+                    Güvenlik: Yönetici yetkisi Supabase RLS ile sunucu tarafında denetlenir ve yalnızca SQL ile verilir.
+                  </p>
+                </div>
               </div>
-              <p className="pn-note">
-                Güvenlik notu: Yönetici yetkisi Supabase RLS ile sunucu tarafında kontrol edilir. Bu sayfayı gizlemek tek başına yeterli değildir.
-              </p>
-            </div>
+            </>
           )}
 
-          {tab === "ilanlar" && (
-            <div className="pn-card">
-              <div className="pn-head">
+          {isListingTab && (
+            <div className="adm-card">
+              <div className="adm-card-head">
                 <div>
-                  <h2>İlan yönetimi</h2>
-                  <p>{listingTotal} ilan · sayfa {listingPage + 1} / {listingPages}</p>
+                  <h2>{listingTabInfo[tab].title}</h2>
+                  <p>{listingTabInfo[tab].desc} · sayfa {listingPage + 1} / {listingPages}</p>
                 </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <input type="search" placeholder="Marka, model, şehir" value={listingQuery} onChange={(e) => { setListingQuery(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }} />
-                  <input type="search" placeholder="Marka" value={listingBrand} onChange={(e) => { setListingBrand(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 110 }} />
-                  <input type="search" placeholder="Şehir" value={listingCity} onChange={(e) => { setListingCity(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 110 }} />
-                  <input type="number" placeholder="Min fiyat" value={priceMin} onChange={(e) => { setPriceMin(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 95 }} />
-                  <input type="number" placeholder="Max fiyat" value={priceMax} onChange={(e) => { setPriceMax(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13, width: 95 }} />
-                  <select value={listingStatus} onChange={(e) => { setListingStatus(e.target.value); setListingPage(0); }} style={{ height: 36, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }}>
-                    <option value="all">Tüm durumlar</option>
-                    <option value="draft">Taslak</option>
-                    <option value="active">Yayında</option>
-                    <option value="passive">Pasif</option>
-                    <option value="sold">Satıldı</option>
-                    <option value="rejected">Reddedildi</option>
-                  </select>
+                <div className="adm-filters">
+                  <input type="search" placeholder="Marka, model, şehir" value={listingQuery} onChange={(e) => { setListingQuery(e.target.value); setListingPage(0); }} />
+                  <input type="search" placeholder="Marka" value={listingBrand} onChange={(e) => { setListingBrand(e.target.value); setListingPage(0); }} />
+                  <input type="search" placeholder="Şehir" value={listingCity} onChange={(e) => { setListingCity(e.target.value); setListingPage(0); }} />
+                  <input type="number" placeholder="Min fiyat" value={priceMin} onChange={(e) => { setPriceMin(e.target.value); setListingPage(0); }} />
+                  <input type="number" placeholder="Max fiyat" value={priceMax} onChange={(e) => { setPriceMax(e.target.value); setListingPage(0); }} />
+                  {tab === "ilanlar" && (
+                    <select value={listingStatus} onChange={(e) => { setListingStatus(e.target.value); setListingPage(0); }}>
+                      <option value="all">Tüm durumlar</option>
+                      <option value="draft">Onay bekleyen</option>
+                      <option value="active">Yayında</option>
+                      <option value="passive">Pasif</option>
+                      <option value="sold">Satıldı</option>
+                      <option value="rejected">Reddedildi</option>
+                    </select>
+                  )}
                 </div>
               </div>
 
               {listings.length === 0 ? (
-                <div className="pn-empty"><b>İlan bulunamadı.</b></div>
+                <div className="pn-empty">
+                  <b>{tab === "bekleyen" ? "Onay bekleyen ilan yok." : tab === "aktif" ? "Aktif ilan yok." : tab === "satilan" ? "Satılmış ilan yok." : "İlan bulunamadı."}</b>
+                </div>
               ) : (
-                <div className="pn-list">
+                <div className="adm-table">
+                  <div className="adm-row adm-row-head">
+                    <span>İlan</span>
+                    <span>Satıcı</span>
+                    <span>Fiyat</span>
+                    <span>Durum</span>
+                    <span>İşlemler</span>
+                  </div>
                   {listings.map((l) => (
-                    <article key={l.id} className="pn-row">
-                      <a href={`/ilan/${l.id}`} className="pn-thumb" aria-label={listingTitle(l)}>
-                        <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={96} height={68} loading="lazy" />
-                      </a>
-                      <div className="pn-row-info">
-                        <a href={`/ilan/${l.id}`} className="pn-row-title">{listingTitle(l)}</a>
-                        <div className="pn-row-meta">
-                          <span>Sahip: {l.profiles?.full_name || owners[l.user_id]?.full_name || shortId(l.user_id)}{l.profiles?.phone || owners[l.user_id]?.phone ? ` · ${l.profiles?.phone || owners[l.user_id]?.phone}` : ""}</span>
-                          <span>{parseCity(l.city).province || l.city || "Türkiye"}</span>
-                          <span>{formatPrice(l.price, l.currency || "TL")}</span>
-                          <span>{l.is_featured ? "Vitrinde" : "Normal"}</span>
-                          <span>ID: {shortId(l.id)}</span>
+                    <article key={l.id} className="adm-row">
+                      <div className="adm-cell adm-cell-listing">
+                        <a href={`/ilan/${l.id}`} className="adm-thumb" aria-label={listingTitle(l)}>
+                          <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={92} height={66} loading="lazy" />
+                        </a>
+                        <div className="adm-listing-info">
+                          <a href={`/ilan/${l.id}`} className="adm-row-title">{listingTitle(l)}</a>
+                          <div className="adm-row-meta">
+                            <span>{parseCity(l.city).province || l.city || "Türkiye"}</span>
+                            <span>ID: {shortId(l.id)}</span>
+                            {l.is_featured && <span className="adm-tag">Vitrin</span>}
+                          </div>
                         </div>
                       </div>
-                      <div className="pn-row-right">
-                        <span className={`pn-pill${l.status === "active" ? "" : " off"}`}>{statusLabel(l.status)}</span>
-                        <div className="pn-status-actions">
-                          {l.status !== "active" && <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "active")}>Onayla / Yayına al</button>}
-                          {l.status !== "rejected" && <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "rejected")}>Reddet</button>}
-                          {l.status !== "passive" && <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "passive")}>Pasif yap</button>}
-                          {l.status !== "sold" && <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "sold")}>Satıldı</button>}
-                          <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleFeatured(l.id, !l.is_featured)}>{l.is_featured ? "Vitrinden çıkar" : "Vitrine al"}</button>
-                          <button type="button" className="pn-status-btn" onClick={() => openEdit(l)}>Düzenle</button>
-                          <button type="button" className="pn-status-btn" disabled={busyId === l.id} onClick={() => handleDelete(l.id)}>Sil</button>
-                          <a href={`/ilan/${l.id}`} className="pn-link">İlanı aç →</a>
-                        </div>
+                      <div className="adm-cell adm-seller">{l.profiles?.full_name || owners[l.user_id]?.full_name || shortId(l.user_id)}</div>
+                      <div className="adm-cell adm-price">{formatPrice(l.price, l.currency || "TL")}</div>
+                      <div className="adm-cell">
+                        <span className={`adm-pill ${l.status === "active" ? "ok" : l.status === "sold" ? "sold" : l.status === "rejected" ? "bad" : "wait"}`}>
+                          {statusLabel(l.status)}
+                        </span>
+                      </div>
+                      <div className="adm-cell adm-actions">
+                        {l.status !== "active" && (
+                          <button type="button" className="adm-btn primary" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "active")}>
+                            {tab === "bekleyen" ? "Onayla" : "Yayına al"}
+                          </button>
+                        )}
+                        {l.status !== "rejected" && (
+                          <button type="button" className="adm-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "rejected")}>Reddet</button>
+                        )}
+                        {l.status !== "passive" && (
+                          <button type="button" className="adm-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "passive")}>Pasif</button>
+                        )}
+                        {l.status !== "sold" && (
+                          <button type="button" className="adm-btn" disabled={busyId === l.id} onClick={() => handleStatus(l.id, "sold")}>Satıldı</button>
+                        )}
+                        <button type="button" className="adm-btn" onClick={() => openEdit(l)}>Düzenle</button>
+                        <button type="button" className="adm-btn danger" disabled={busyId === l.id} onClick={() => handleDelete(l.id)}>Sil</button>
                       </div>
                     </article>
                   ))}
                 </div>
               )}
               {listingPages > 1 && (
-                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
-                  <button type="button" className="pn-btn secondary" disabled={listingPage === 0} onClick={() => setListingPage((p) => Math.max(0, p - 1))}>Önceki</button>
-                  <span style={{ alignSelf: "center", fontSize: 13 }}>{listingPage + 1} / {listingPages}</span>
-                  <button type="button" className="pn-btn secondary" disabled={listingPage + 1 >= listingPages} onClick={() => setListingPage((p) => p + 1)}>Sonraki</button>
+                <div className="adm-pager">
+                  <button type="button" className="adm-btn" disabled={listingPage === 0} onClick={() => setListingPage((p) => Math.max(0, p - 1))}>Önceki</button>
+                  <span>{listingPage + 1} / {listingPages}</span>
+                  <button type="button" className="adm-btn" disabled={listingPage + 1 >= listingPages} onClick={() => setListingPage((p) => p + 1)}>Sonraki</button>
                 </div>
               )}
             </div>
           )}
 
           {tab === "kullanicilar" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Üye yönetimi</h2>
-                  <p>{userTotal} kullanıcı · sayfa {userPage + 1} / {userPages}</p>
+            <>
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Kullanıcılar</h2>
+                    <p>{userTotal} kullanıcı · onay, engelleme ve işaretleme · sayfa {userPage + 1} / {userPages}</p>
+                  </div>
+                  <div className="adm-filters">
+                    <input type="search" placeholder="Ad, telefon" value={userQuery} onChange={(e) => { setUserQuery(e.target.value); setUserPage(0); }} />
+                  </div>
                 </div>
-                <input type="search" placeholder="Ad, telefon" value={userQuery} onChange={(e) => { setUserQuery(e.target.value); setUserPage(0); }} style={{ height: 36, padding: "0 12px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 13 }} />
+                <p className="pn-note" style={{ marginTop: 0 }}>Yönetici yetkisi yalnızca Supabase SQL ile verilir. Bu ekranda yönetici yetkisi değiştirilmez.</p>
+                {profiles.length === 0 ? (
+                  <div className="pn-empty"><b>Kullanıcı bulunamadı.</b></div>
+                ) : (
+                  <div className="adm-table">
+                    <div className="adm-row adm-row-user adm-row-head">
+                      <span>Kullanıcı</span>
+                      <span>Durum</span>
+                      <span>İşlemler</span>
+                    </div>
+                    {profiles.map((p) => {
+                      const banned = Boolean(p.is_banned);
+                      const approved = p.is_approved !== false;
+                      return (
+                        <article key={p.id} className="adm-row adm-row-user">
+                          <div className="adm-cell">
+                            <div className="adm-row-title">{p.full_name || "İsimsiz kullanıcı"}</div>
+                            <div className="adm-row-meta">
+                              <span>ID: {shortId(p.id)}</span>
+                              {p.phone && <span>{p.phone}</span>}
+                              {p.created_at && <span>{new Date(p.created_at).toLocaleDateString("tr-TR")}</span>}
+                            </div>
+                          </div>
+                          <div className="adm-cell adm-flags">
+                            {p.is_admin && <span className="adm-pill info">Yönetici</span>}
+                            {banned ? <span className="adm-pill bad">Engelli</span> : !approved ? <span className="adm-pill wait">Onay bekliyor</span> : <span className="adm-pill ok">Aktif</span>}
+                            {p.is_suspicious && <span className="adm-pill wait">Şüpheli</span>}
+                            {banned && p.banned_until && (
+                              <span className="adm-row-meta"><span>{new Date(p.banned_until).toLocaleDateString("tr-TR")} tarihine kadar</span></span>
+                            )}
+                          </div>
+                          <div className="adm-cell adm-actions">
+                            {!p.is_admin && (
+                              <>
+                                <button type="button" className={`adm-btn${approved ? "" : " primary"}`} disabled={busyId === p.id} onClick={() => handleApprove(p.id, !approved)}>
+                                  {approved ? "Onayı kaldır" : "Üyeliği onayla"}
+                                </button>
+                                {!banned && (
+                                  <select
+                                    className="adm-select"
+                                    value={banDays[p.id] || "0"}
+                                    onChange={(e) => setBanDays((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                                  >
+                                    <option value="0">Süresiz</option>
+                                    <option value="1">1 gün</option>
+                                    <option value="7">7 gün</option>
+                                    <option value="30">30 gün</option>
+                                  </select>
+                                )}
+                                <button type="button" className={`adm-btn${banned ? "" : " danger"}`} disabled={busyId === p.id} onClick={() => handleBan(p.id, !banned)}>
+                                  {banned ? "Engeli kaldır" : "Engelle"}
+                                </button>
+                                <button type="button" className="adm-btn" disabled={busyId === p.id} onClick={() => handleSuspicious(p.id, !p.is_suspicious)}>
+                                  {p.is_suspicious ? "Şüpheliyi kaldır" : "Şüpheli işaretle"}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+                {userPages > 1 && (
+                  <div className="adm-pager">
+                    <button type="button" className="adm-btn" disabled={userPage === 0} onClick={() => setUserPage((p) => Math.max(0, p - 1))}>Önceki</button>
+                    <span>{userPage + 1} / {userPages}</span>
+                    <button type="button" className="adm-btn" disabled={userPage + 1 >= userPages} onClick={() => setUserPage((p) => p + 1)}>Sonraki</button>
+                  </div>
+                )}
               </div>
-              <p className="pn-note">Yönetici yetkisi yalnızca Supabase SQL ile verilir. Bu ekranda yönetici yetkisi değiştirilmez.</p>
-              {profiles.length === 0 ? (
-                <div className="pn-empty"><b>Kullanıcı bulunamadı.</b></div>
-              ) : (
-                <div className="pn-list">
-                  {profiles.map((p) => {
-                    const banned = Boolean(p.is_banned);
-                    const approved = p.is_approved !== false;
-                    return (
-                      <article key={p.id} className="pn-row" style={{ alignItems: "flex-start" }}>
-                        <div className="pn-row-info">
-                          <div className="pn-row-title">{p.full_name || "İsimsiz kullanıcı"}</div>
-                          <div className="pn-row-meta">
-                            <span>ID: {shortId(p.id)}</span>
-                            {p.phone && <span>{p.phone}</span>}
-                            {p.is_admin && <span>Yönetici</span>}
-                            {!approved && <span>Onay bekliyor</span>}
-                            {banned && <span>Engelli{p.banned_until ? ` (${new Date(p.banned_until).toLocaleDateString("tr-TR")} tarihine kadar)` : ""}</span>}
-                            {p.is_suspicious && <span>Şüpheli</span>}
+
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Mağaza Onayı</h2>
+                    <p>{organizations.length} mağaza başvurusu · {pendingOrgs} bekleyen</p>
+                  </div>
+                </div>
+                {organizations.length === 0 ? (
+                  <div className="pn-empty"><b>Mağaza başvurusu yok.</b></div>
+                ) : (
+                  <div className="adm-table">
+                    {organizations.map((o) => (
+                      <article key={o.id} className="adm-row adm-row-org">
+                        <div className="adm-cell">
+                          <div className="adm-row-title"><Building2 size={15} /> {o.name || "İsimsiz mağaza"}</div>
+                          <div className="adm-row-meta">
+                            <span>{o.city || "Şehir yok"}{o.country_code ? ` · ${o.country_code}` : ""}</span>
+                            {o.tax_number && <span>Vergi No: {o.tax_number}</span>}
+                            {o.tax_office && <span>Vergi Dairesi: {o.tax_office}</span>}
+                            {o.trade_license_no && <span>Yetki Belgesi: {o.trade_license_no}</span>}
                           </div>
                         </div>
-                        <div className="pn-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-                          <span className={`pn-pill${banned || !approved ? " off" : ""}`}>{banned ? "Engelli" : !approved ? "Onay bekliyor" : (p.is_admin ? "Yönetici" : "Kullanıcı")}</span>
-                          {!p.is_admin && (
-                            <>
-                              <button type="button" className={`pn-btn ${approved ? "secondary" : "primary"}`} disabled={busyId === p.id} onClick={() => handleApprove(p.id, !approved)}>
-                                {approved ? "Onayı kaldır" : "Üyeliği onayla"}
-                              </button>
-                              {!banned && (
-                                <select
-                                  value={banDays[p.id] || "0"}
-                                  onChange={(e) => setBanDays((prev) => ({ ...prev, [p.id]: e.target.value }))}
-                                  style={{ height: 32, padding: "0 8px", border: "1px solid #d9e0e8", borderRadius: 8, fontSize: 12 }}
-                                >
-                                  <option value="0">Süresiz</option>
-                                  <option value="1">1 gün</option>
-                                  <option value="7">7 gün</option>
-                                  <option value="30">30 gün</option>
-                                </select>
-                              )}
-                              <button type="button" className={`pn-btn ${banned ? "secondary" : "danger"}`} disabled={busyId === p.id} onClick={() => handleBan(p.id, !banned)}>
-                                {banned ? "Engeli kaldır" : "Engelle"}
-                              </button>
-                              <button type="button" className="pn-btn secondary" disabled={busyId === p.id} onClick={() => handleSuspicious(p.id, !p.is_suspicious)}>
-                                {p.is_suspicious ? "Şüpheli işaretini kaldır" : "Şüpheli işaretle"}
-                              </button>
-                            </>
+                        <div className="adm-cell adm-flags">
+                          <span className={`adm-pill ${o.verification_status === "approved" ? "ok" : o.verification_status === "rejected" ? "bad" : "wait"}`}>
+                            {o.verification_status === "approved" ? "Onaylı" : o.verification_status === "rejected" ? "Reddedildi" : "Bekliyor"}
+                          </span>
+                        </div>
+                        <div className="adm-cell adm-actions">
+                          {o.verification_status !== "approved" && (
+                            <button type="button" className="adm-btn primary" disabled={busyId === o.id} onClick={() => handleOrgStatus(o.id, "approved")}>Onayla</button>
+                          )}
+                          {o.verification_status !== "rejected" && (
+                            <button type="button" className="adm-btn danger" disabled={busyId === o.id} onClick={() => handleOrgStatus(o.id, "rejected")}>Reddet</button>
                           )}
                         </div>
                       </article>
-                    );
-                  })}
-                </div>
-              )}
-              {userPages > 1 && (
-                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
-                  <button type="button" className="pn-btn secondary" disabled={userPage === 0} onClick={() => setUserPage((p) => Math.max(0, p - 1))}>Önceki</button>
-                  <span style={{ alignSelf: "center", fontSize: 13 }}>{userPage + 1} / {userPages}</span>
-                  <button type="button" className="pn-btn secondary" disabled={userPage + 1 >= userPages} onClick={() => setUserPage((p) => p + 1)}>Sonraki</button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {tab === "sikayetler" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Şikâyet yönetimi</h2>
-                  <p>{reportTotal} şikayet · {counts.pendingReports} açık · sayfa {reportPage + 1} / {reportPages}</p>
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              {reports.length === 0 ? (
-                <div className="pn-empty"><b>Şikayet yok.</b></div>
-              ) : (
-                <div className="pn-list">
-                  {reports.map((r) => (
-                    <article key={r.id} className="pn-row">
-                      <div className="pn-row-info">
-                        <div className="pn-row-title">İlan {shortId(r.listing_id)} · {r.reason}</div>
-                        <div className="pn-row-meta">
-                          <span>{new Date(r.created_at).toLocaleString("tr-TR")}</span>
-                          <span>{r.reporter_id ? `Bildiren: ${shortId(r.reporter_id)}` : "Anonim"}</span>
-                          <span>{r.status === "resolved" ? "Sonuçlandı" : "Açık"}</span>
-                        </div>
-                        {r.details && <div className="pn-row-meta"><span>Detay: {r.details}</span></div>}
-                        {r.resolved_at && <div className="pn-row-meta"><span>Sonuçlanma: {new Date(r.resolved_at).toLocaleString("tr-TR")}{r.resolved_by ? ` · ${shortId(r.resolved_by)}` : ""}</span></div>}
-                        {logs.filter((lg) => lg.target_type === "report" && lg.target_id === String(r.id)).slice(0, 3).map((lg) => (
-                          <div key={lg.id} className="pn-row-meta"><span>İşlem: {lg.action} · {new Date(lg.created_at).toLocaleString("tr-TR")}</span></div>
-                        ))}
-                      </div>
-                      <div className="pn-row-right">
-                        {r.status !== "resolved" && (
-                          <button type="button" className="pn-btn primary" disabled={busyId === String(r.id)} onClick={() => handleResolveReport(r.id)}>
-                            <Check size={14} /> Sonuçlandır
-                          </button>
-                        )}
-                        <a href={`/ilan/${r.listing_id}`} className="pn-link">İlanı aç →</a>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-              {reportPages > 1 && (
-                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
-                  <button type="button" className="pn-btn secondary" disabled={reportPage === 0} onClick={() => setReportPage((p) => Math.max(0, p - 1))}>Önceki</button>
-                  <span style={{ alignSelf: "center", fontSize: 13 }}>{reportPage + 1} / {reportPages}</span>
-                  <button type="button" className="pn-btn secondary" disabled={reportPage + 1 >= reportPages} onClick={() => setReportPage((p) => p + 1)}>Sonraki</button>
-                </div>
-              )}
-            </div>
+            </>
           )}
 
           {tab === "vitrin" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Vitrin yönetimi</h2>
-                  <p>{counts.featured} ilan vitrinde.</p>
+            <>
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Ana Vitrin Yönetimi</h2>
+                    <p>{featuredListings.length} ilan ana vitrinde.</p>
+                  </div>
+                  <div className="adm-filters">
+                    <input type="search" placeholder="Vitrine almak için ilan ara (marka, model, şehir)" value={vitrinQuery} onChange={(e) => setVitrinQuery(e.target.value)} style={{ width: 320 }} />
+                  </div>
                 </div>
-              </div>
-              {listings.filter((l) => l.is_featured).length === 0 ? (
-                <div className="pn-empty"><b>Bu sayfada vitrinde ilan yok.</b><p>İlan yönetimi bölümünden vitrine alın.</p></div>
-              ) : (
-                <div className="pn-list">
-                  {listings.filter((l) => l.is_featured).map((l) => (
-                    <article key={l.id} className="pn-row">
-                      <a href={`/ilan/${l.id}`} className="pn-thumb" aria-label={listingTitle(l)}>
-                        <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={96} height={68} loading="lazy" />
-                      </a>
-                      <div className="pn-row-info">
-                        <a href={`/ilan/${l.id}`} className="pn-row-title">{listingTitle(l)}</a>
-                        <div className="pn-row-meta">
-                          <span>{parseCity(l.city).province || l.city || "Türkiye"}</span>
-                          <span>{formatPrice(l.price, l.currency || "TL")}</span>
-                          <span>{statusLabel(l.status)}</span>
+                {vitrinQuery.trim().length >= 2 && (
+                  <div className="adm-vitrin-pick">
+                    <h3 className="adm-sub">Vitrine alınabilecek ilanlar</h3>
+                    {vitrinCandidates.length === 0 ? (
+                      <p className="pn-note">Uygun aktif ilan bulunamadı.</p>
+                    ) : (
+                      <div className="adm-mini-list">
+                        {vitrinCandidates.map((l) => (
+                          <div key={l.id}>
+                            <a href={`/ilan/${l.id}`}>{listingTitle(l)} · {formatPrice(l.price, l.currency || "TL")}</a>
+                            <button type="button" className="adm-btn primary" disabled={busyId === l.id} onClick={() => handleFeatured(l.id, true)}>Vitrine al</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                {featuredListings.length === 0 ? (
+                  <div className="pn-empty"><b>Ana vitrinde ilan yok.</b><p>Yukarıdan ilan arayıp vitrine ekleyin.</p></div>
+                ) : (
+                  <div className="adm-table">
+                    <div className="adm-row adm-row-head">
+                      <span>İlan</span>
+                      <span>Satıcı</span>
+                      <span>Fiyat</span>
+                      <span>Durum</span>
+                      <span>İşlemler</span>
+                    </div>
+                    {featuredListings.map((l) => (
+                      <article key={l.id} className="adm-row">
+                        <div className="adm-cell adm-cell-listing">
+                          <a href={`/ilan/${l.id}`} className="adm-thumb" aria-label={listingTitle(l)}>
+                            <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={92} height={66} loading="lazy" />
+                          </a>
+                          <div className="adm-listing-info">
+                            <a href={`/ilan/${l.id}`} className="adm-row-title">{listingTitle(l)}</a>
+                            <div className="adm-row-meta">
+                              <span>{parseCity(l.city).province || l.city || "Türkiye"}</span>
+                              <span>ID: {shortId(l.id)}</span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="pn-row-right">
-                        <button type="button" className="pn-btn danger" disabled={busyId === l.id} onClick={() => handleFeatured(l.id, false)}>Vitrinden çıkar</button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
+                        <div className="adm-cell adm-seller">{l.profiles?.full_name || owners[l.user_id]?.full_name || shortId(l.user_id)}</div>
+                        <div className="adm-cell adm-price">{formatPrice(l.price, l.currency || "TL")}</div>
+                        <div className="adm-cell">
+                          <span className={`adm-pill ${l.status === "active" ? "ok" : "wait"}`}>{statusLabel(l.status)}</span>
+                        </div>
+                        <div className="adm-cell adm-actions">
+                          <button type="button" className="adm-btn danger" disabled={busyId === l.id} onClick={() => handleFeatured(l.id, false)}>Vitrinden çıkar</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
-          {tab === "magaza" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Mağaza onayı</h2>
-                  <p>{organizations.length} mağaza başvurusu.</p>
+          {tab === "raporlar" && (
+            <>
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Şikâyet Raporları</h2>
+                    <p>{reportTotal} şikâyet · {counts.pendingReports} açık · sayfa {reportPage + 1} / {reportPages}</p>
+                  </div>
                 </div>
-              </div>
-              {organizations.length === 0 ? (
-                <div className="pn-empty"><b>Mağaza başvurusu yok.</b></div>
-              ) : (
-                <div className="pn-list">
-                  {organizations.map((o) => (
-                    <article key={o.id} className="pn-row" style={{ alignItems: "flex-start" }}>
-                      <div className="pn-row-info">
-                        <div className="pn-row-title">{o.name || "İsimsiz mağaza"}</div>
-                        <div className="pn-row-meta">
-                          <span>{o.city || "Şehir yok"}{o.country_code ? ` · ${o.country_code}` : ""}</span>
-                          {o.tax_number && <span>Vergi No: {o.tax_number}</span>}
-                          {o.tax_office && <span>Vergi Dairesi: {o.tax_office}</span>}
-                          {o.trade_license_no && <span>Yetki Belgesi: {o.trade_license_no}</span>}
-                          <span>{o.verification_status === "approved" ? "Onaylı" : o.verification_status === "rejected" ? "Reddedildi" : "Bekliyor"}</span>
-                        </div>
-                        {(o.tax_doc_path || o.license_doc_path) && (
-                          <div className="pn-row-meta">
-                            {o.tax_doc_path && <span>Vergi levhası yüklü</span>}
-                            {o.license_doc_path && <span>Yetki belgesi yüklü</span>}
+                {reports.length === 0 ? (
+                  <div className="pn-empty"><b>Şikâyet yok.</b></div>
+                ) : (
+                  <div className="adm-table">
+                    {reports.map((r) => (
+                      <article key={r.id} className="adm-row adm-row-report">
+                        <div className="adm-cell">
+                          <div className="adm-row-title">İlan {shortId(r.listing_id)} · {r.reason}</div>
+                          <div className="adm-row-meta">
+                            <span>{new Date(r.created_at).toLocaleString("tr-TR")}</span>
+                            <span>{r.reporter_id ? `Bildiren: ${shortId(r.reporter_id)}` : "Anonim"}</span>
+                            <span>{r.status === "resolved" ? "Sonuçlandı" : "Açık"}</span>
                           </div>
-                        )}
-                      </div>
-                      <div className="pn-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-                        <span className={`pn-pill${o.verification_status === "approved" ? "" : " off"}`}>
-                          {o.verification_status === "approved" ? "Onaylı" : o.verification_status === "rejected" ? "Reddedildi" : "Bekliyor"}
-                        </span>
-                        {o.verification_status !== "approved" && (
-                          <button type="button" className="pn-btn primary" disabled={busyId === o.id} onClick={() => handleOrgStatus(o.id, "approved")}>Onayla</button>
-                        )}
-                        {o.verification_status !== "rejected" && (
-                          <button type="button" className="pn-btn danger" disabled={busyId === o.id} onClick={() => handleOrgStatus(o.id, "rejected")}>Reddet</button>
-                        )}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {tab === "mesajlar" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Mesaj denetimi</h2>
-                  <p>Yalnızca şikâyet edilen ilanların konuşmaları (salt okunur).</p>
-                </div>
-              </div>
-              <p className="pn-note">KVKK gereği özel mesajlar yalnızca şikâyet incelemesi için açılır. Bu durum KVKK aydınlatma metninde belirtilmelidir.</p>
-              {reportedListingIds.length === 0 ? (
-                <div className="pn-empty"><b>Şikâyet edilen ilan yok.</b><p>Mesaj denetimi için şikâyet bulunmalıdır.</p></div>
-              ) : conversations.length === 0 ? (
-                <div className="pn-empty"><b>Şikâyet edilen ilanlarda sohbet yok.</b></div>
-              ) : (
-                <div className="pn-list">
-                  {conversations.map((c) => {
-                    const convMsgs = messages.filter((m) => m.conversation_id === c.id).slice(0, 5);
-                    return (
-                      <article key={c.id} className="pn-row" style={{ alignItems: "flex-start" }}>
-                        <div className="pn-row-info">
-                          <div className="pn-row-title">İlan {shortId(c.listing_id)}</div>
-                          <div className="pn-row-meta">
-                            <span>Alıcı: {shortId(c.buyer_id)}</span>
-                            <span>Satıcı: {shortId(c.seller_id)}</span>
-                            {c.last_message_at && <span>{new Date(c.last_message_at).toLocaleString("tr-TR")}</span>}
-                          </div>
-                          {convMsgs.length > 0 && (
-                            <div className="pn-row-meta" style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                              {convMsgs.map((m) => (
-                                <span key={m.id}>{shortId(m.sender_id)}: {m.content}</span>
-                              ))}
+                          {r.details && <div className="adm-row-meta"><span>Detay: {r.details}</span></div>}
+                          {r.resolved_at && (
+                            <div className="adm-row-meta">
+                              <span>Sonuçlanma: {new Date(r.resolved_at).toLocaleString("tr-TR")}{r.resolved_by ? ` · ${shortId(r.resolved_by)}` : ""}</span>
                             </div>
                           )}
                         </div>
+                        <div className="adm-cell adm-flags">
+                          <span className={`adm-pill ${r.status === "resolved" ? "ok" : "bad"}`}>{r.status === "resolved" ? "Sonuçlandı" : "Açık"}</span>
+                        </div>
+                        <div className="adm-cell adm-actions">
+                          {r.status !== "resolved" && (
+                            <button type="button" className="adm-btn primary" disabled={busyId === String(r.id)} onClick={() => handleResolveReport(r.id)}>
+                              <Check size={14} /> Sonuçlandır
+                            </button>
+                          )}
+                          <a href={`/ilan/${r.listing_id}`} className="adm-link">İlanı aç →</a>
+                        </div>
                       </article>
-                    );
-                  })}
+                    ))}
+                  </div>
+                )}
+                {reportPages > 1 && (
+                  <div className="adm-pager">
+                    <button type="button" className="adm-btn" disabled={reportPage === 0} onClick={() => setReportPage((p) => Math.max(0, p - 1))}>Önceki</button>
+                    <span>{reportPage + 1} / {reportPages}</span>
+                    <button type="button" className="adm-btn" disabled={reportPage + 1 >= reportPages} onClick={() => setReportPage((p) => p + 1)}>Sonraki</button>
+                  </div>
+                )}
+              </div>
+
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Mesaj Denetimi</h2>
+                    <p>Yalnızca şikâyet edilen ilanların konuşmaları (salt okunur).</p>
+                  </div>
                 </div>
-              )}
-            </div>
+                <p className="pn-note" style={{ marginTop: 0 }}>KVKK gereği özel mesajlar yalnızca şikâyet incelemesi için açılır.</p>
+                {reportedListingIds.length === 0 ? (
+                  <div className="pn-empty"><b>Şikâyet edilen ilan yok.</b><p>Mesaj denetimi için şikâyet bulunmalıdır.</p></div>
+                ) : conversations.length === 0 ? (
+                  <div className="pn-empty"><b>Şikâyet edilen ilanlarda sohbet yok.</b></div>
+                ) : (
+                  <div className="adm-table">
+                    {conversations.map((c) => {
+                      const convMsgs = messages.filter((m) => m.conversation_id === c.id).slice(0, 5);
+                      return (
+                        <article key={c.id} className="adm-row adm-row-report">
+                          <div className="adm-cell">
+                            <div className="adm-row-title"><MessageSquare size={15} /> İlan {shortId(c.listing_id)}</div>
+                            <div className="adm-row-meta">
+                              <span>Alıcı: {shortId(c.buyer_id)}</span>
+                              <span>Satıcı: {shortId(c.seller_id)}</span>
+                              {c.last_message_at && <span>{new Date(c.last_message_at).toLocaleString("tr-TR")}</span>}
+                            </div>
+                            {convMsgs.length > 0 && (
+                              <div className="adm-row-meta" style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                                {convMsgs.map((m) => (
+                                  <span key={m.id}>{shortId(m.sender_id)}: {m.content}</span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="adm-cell adm-actions">
+                            <a href={`/ilan/${c.listing_id}`} className="adm-link">İlanı aç →</a>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
-          {tab === "istatistikler" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>İstatistikler</h2>
-                  <p>Platform özeti.</p>
-                </div>
-              </div>
-              <div className="pn-stats-grid">
-                <div className="pn-stat"><b>{stats.dailyListings}</b><span>Son 24 saat ilan (bu sayfa)</span></div>
-                <div className="pn-stat"><b>{stats.monthlyListings}</b><span>Son 30 gün ilan (bu sayfa)</span></div>
-                <div className="pn-stat"><b>{stats.newUsers}</b><span>Son 30 gün üye (bu sayfa)</span></div>
-                <div className="pn-stat"><b>{counts.active}</b><span>Yayında</span></div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginTop: 16 }}>
-                <div>
-                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Şehir dağılımı (bu sayfa)</h3>
-                  <div className="pn-list">
-                    {stats.topCities.map(([name, count]) => (
-                      <div key={name} className="pn-row-meta" style={{ justifyContent: "space-between" }}><span>{name}</span><strong>{count}</strong></div>
-                    ))}
+          {tab === "ayarlar" && (
+            <>
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Sistem Ayarları</h2>
+                    <p>Güvenlik kuralları ve yönetici işlem kayıtları.</p>
                   </div>
                 </div>
-                <div>
-                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Marka dağılımı (bu sayfa)</h3>
-                  <div className="pn-list">
-                    {stats.topBrands.map(([name, count]) => (
-                      <div key={name} className="pn-row-meta" style={{ justifyContent: "space-between" }}><span>{name}</span><strong>{count}</strong></div>
-                    ))}
+                <div className="adm-info-grid">
+                  <div className="adm-info"><b>Yönetici yetkisi</b><span>Yalnızca Supabase SQL ile verilir. Panelden değiştirilemez.</span></div>
+                  <div className="adm-info"><b>Üyelik onayı</b><span>Yeni üyeler onaysız başlar. Onaylanana kadar ilan ve mesaj yazamaz.</span></div>
+                  <div className="adm-info"><b>Güvenlik</b><span>Erişim Supabase RLS ve <code>is_admin()</code> ile sunucu tarafında denetlenir.</span></div>
+                  <div className="adm-info"><b>İşlem kaydı</b><span>Her yönetici işlemi <code>admin_logs</code> tablosuna yazılır.</span></div>
+                </div>
+              </div>
+
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Yönetici Kayıtları</h2>
+                    <p>Son {logs.length} yönetici işlemi.</p>
                   </div>
                 </div>
-                <div>
-                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>En çok görüntülenen araçlar</h3>
-                  {stats.topViewed.length === 0 ? (
-                    <p className="pn-note">Henüz görüntülenme kaydı yok.</p>
-                  ) : (
-                    <div className="pn-list">
-                      {stats.topViewed.map(({ listing, views }) => (
-                        <div key={listing.id} className="pn-row-meta" style={{ justifyContent: "space-between" }}>
-                          <a href={`/ilan/${listing.id}`} className="pn-link">{listingTitle(listing)}</a>
-                          <strong>{views}</strong>
-                        </div>
-                      ))}
+                {logs.length === 0 ? (
+                  <div className="pn-empty"><b>Kayıt yok.</b><p>Yönetici işlemleri burada görünecek.</p></div>
+                ) : (
+                  <div className="adm-table">
+                    <div className="adm-row adm-row-log adm-row-head">
+                      <span>İşlem</span>
+                      <span>Hedef</span>
+                      <span>Tarih</span>
                     </div>
-                  )}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: 14, marginBottom: 8 }}>Vitrin performansı</h3>
-                  <p className="pn-note">Vitrindeki {counts.featured} ilan · bu sayfada {stats.featuredViews} görüntülenme</p>
-                  <div className="pn-list">
-                    {stats.featuredTop.map(({ listing, views }) => (
-                      <div key={listing.id} className="pn-row-meta" style={{ justifyContent: "space-between" }}>
-                        <a href={`/ilan/${listing.id}`} className="pn-link">{listingTitle(listing)}</a>
-                        <strong>{views}</strong>
-                      </div>
+                    {logs.map((log) => (
+                      <article key={log.id} className="adm-row adm-row-log">
+                        <div className="adm-cell">
+                          <div className="adm-row-title"><ScrollText size={15} /> {LOG_ACTION_LABELS[log.action] || log.action}</div>
+                          <div className="adm-row-meta">
+                            <span>Yönetici: {shortId(log.admin_id)}</span>
+                            {log.details && Object.keys(log.details).length > 0 && <span>{JSON.stringify(log.details)}</span>}
+                          </div>
+                        </div>
+                        <div className="adm-cell adm-seller">{log.target_type || "-"}{log.target_id ? ` · ${shortId(log.target_id)}` : ""}</div>
+                        <div className="adm-cell adm-seller">{new Date(log.created_at).toLocaleString("tr-TR")}</div>
+                      </article>
                     ))}
                   </div>
-                </div>
+                )}
               </div>
-            </div>
-          )}
-
-          {tab === "kayitlar" && (
-            <div className="pn-card">
-              <div className="pn-head">
-                <div>
-                  <h2>Yönetici kayıtları</h2>
-                  <p>Son yönetici işlemleri.</p>
-                </div>
-              </div>
-              {logs.length === 0 ? (
-                <div className="pn-empty"><b>Kayıt yok.</b><p>Yönetici işlemleri burada görünecek.</p></div>
-              ) : (
-                <div className="pn-list">
-                  {logs.map((log) => (
-                    <article key={log.id} className="pn-row">
-                      <div className="pn-row-info">
-                        <div className="pn-row-title">{log.action}</div>
-                        <div className="pn-row-meta">
-                          <span>{new Date(log.created_at).toLocaleString("tr-TR")}</span>
-                          <span>Yönetici: {shortId(log.admin_id)}</span>
-                          {log.target_type && <span>Hedef: {log.target_type}</span>}
-                          {log.target_id && <span>{shortId(log.target_id)}</span>}
-                        </div>
-                        {log.details && <div className="pn-row-meta"><span>{JSON.stringify(log.details)}</span></div>}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
+            </>
           )}
         </section>
       </div>
@@ -1264,50 +1539,47 @@ export default function AdminPage() {
           role="dialog"
           aria-modal="true"
           aria-label="İlanı düzenle"
-          style={{ position: "fixed", inset: 0, background: "rgba(16,24,40,.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}
+          className="adm-modal-overlay"
           onClick={() => setEditListing(null)}
         >
-          <div
-            style={{ background: "#fff", borderRadius: 14, padding: 20, width: "100%", maxWidth: 720, maxHeight: "90vh", overflowY: "auto" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h2 style={{ fontSize: 18, margin: 0 }}>İlanı düzenle</h2>
-              <button type="button" className="pn-btn secondary" onClick={() => setEditListing(null)}>Kapat</button>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head">
+              <h2>İlanı düzenle</h2>
+              <button type="button" className="adm-btn" onClick={() => setEditListing(null)}>Kapat</button>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-              <label className="pn-field"><span>Marka</span><input value={editForm.brand} onChange={(e) => setEditForm((p) => ({ ...p, brand: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }} /></label>
-              <label className="pn-field"><span>Model</span><input value={editForm.model} onChange={(e) => setEditForm((p) => ({ ...p, model: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }} /></label>
-              <label className="pn-field"><span>Yıl</span><input type="number" value={editForm.year} onChange={(e) => setEditForm((p) => ({ ...p, year: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }} /></label>
-              <label className="pn-field"><span>Fiyat</span><input type="number" value={editForm.price} onChange={(e) => setEditForm((p) => ({ ...p, price: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }} /></label>
-              <label className="pn-field"><span>Para birimi</span><select value={editForm.currency} onChange={(e) => setEditForm((p) => ({ ...p, currency: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }}><option value="TL">TL</option><option value="EUR">EUR</option></select></label>
-              <label className="pn-field"><span>Şehir</span><input value={editForm.city} onChange={(e) => setEditForm((p) => ({ ...p, city: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }} /></label>
-              <label className="pn-field"><span>Durum</span><select value={editForm.status} onChange={(e) => setEditForm((p) => ({ ...p, status: e.target.value }))} style={{ height: 38, padding: "0 10px", border: "1px solid #d9e0e8", borderRadius: 8 }}><option value="draft">Taslak</option><option value="active">Yayında</option><option value="passive">Pasif</option><option value="sold">Satıldı</option><option value="rejected">Reddedildi</option></select></label>
+            <div className="adm-edit-grid">
+              <label className="adm-field"><span>Marka</span><input value={editForm.brand} onChange={(e) => setEditForm((p) => ({ ...p, brand: e.target.value }))} /></label>
+              <label className="adm-field"><span>Model</span><input value={editForm.model} onChange={(e) => setEditForm((p) => ({ ...p, model: e.target.value }))} /></label>
+              <label className="adm-field"><span>Yıl</span><input type="number" value={editForm.year} onChange={(e) => setEditForm((p) => ({ ...p, year: e.target.value }))} /></label>
+              <label className="adm-field"><span>Fiyat</span><input type="number" value={editForm.price} onChange={(e) => setEditForm((p) => ({ ...p, price: e.target.value }))} /></label>
+              <label className="adm-field"><span>Para birimi</span><select value={editForm.currency} onChange={(e) => setEditForm((p) => ({ ...p, currency: e.target.value }))}><option value="TL">TL</option><option value="EUR">EUR</option></select></label>
+              <label className="adm-field"><span>Şehir</span><input value={editForm.city} onChange={(e) => setEditForm((p) => ({ ...p, city: e.target.value }))} /></label>
+              <label className="adm-field"><span>Durum</span><select value={editForm.status} onChange={(e) => setEditForm((p) => ({ ...p, status: e.target.value }))}><option value="draft">Onay bekleyen</option><option value="active">Yayında</option><option value="passive">Pasif</option><option value="sold">Satıldı</option><option value="rejected">Reddedildi</option></select></label>
             </div>
-            <label className="pn-field" style={{ display: "block", marginTop: 10 }}>
+            <label className="adm-field" style={{ marginTop: 10 }}>
               <span>Açıklama</span>
-              <textarea value={editForm.description} onChange={(e) => setEditForm((p) => ({ ...p, description: e.target.value }))} rows={4} style={{ width: "100%", padding: 10, border: "1px solid #d9e0e8", borderRadius: 8, marginTop: 4 }} />
+              <textarea value={editForm.description} onChange={(e) => setEditForm((p) => ({ ...p, description: e.target.value }))} rows={4} />
             </label>
             <div style={{ marginTop: 14 }}>
-              <h3 style={{ fontSize: 14, marginBottom: 8 }}>Fotoğraflar ({editMedia.length})</h3>
+              <h3 className="adm-sub">Fotoğraflar ({editMedia.length})</h3>
               {editMedia.length === 0 ? (
                 <p className="pn-note">Bu ilanda fotoğraf yok.</p>
               ) : (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <div className="adm-edit-media">
                   {editMedia.map((m) => {
                     const url = supabase.storage.from("listing-images").getPublicUrl(m.storage_key).data.publicUrl;
                     return (
-                      <a key={m.id} href={url} target="_blank" rel="noreferrer" style={{ display: "block", border: "1px solid #e6eaf0", borderRadius: 8, overflow: "hidden" }}>
-                        <Image src={url} alt="İlan fotoğrafı" width={120} height={90} style={{ objectFit: "cover" }} />
+                      <a key={m.id} href={url} target="_blank" rel="noreferrer">
+                        <Image src={url} alt="İlan fotoğrafı" width={120} height={90} />
                       </a>
                     );
                   })}
                 </div>
               )}
             </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
-              <button type="button" className="pn-btn secondary" onClick={() => setEditListing(null)}>Vazgeç</button>
-              <button type="button" className="pn-btn primary" disabled={editBusy} onClick={saveEdit}>{editBusy ? "Kaydediliyor..." : "Kaydet"}</button>
+            <div className="adm-modal-foot">
+              <button type="button" className="adm-btn" onClick={() => setEditListing(null)}>Vazgeç</button>
+              <button type="button" className="adm-btn primary" disabled={editBusy} onClick={saveEdit}>{editBusy ? "Kaydediliyor..." : "Kaydet"}</button>
             </div>
           </div>
         </div>

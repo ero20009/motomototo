@@ -54,9 +54,12 @@ export default function LoginPage() {
       } else {
         const uid = authData.user?.id;
         const { data: prof } = uid
-          ? await supabase.from("profiles").select("is_approved").eq("id", uid).maybeSingle()
+          ? await supabase.from("profiles").select("is_approved, is_banned, ban_reason, banned_until").eq("id", uid).maybeSingle()
           : { data: null };
-        if (prof && prof.is_approved === false) {
+        if (prof && prof.is_banned) {
+          await supabase.auth.signOut();
+          setMsg({ type: "err", text: "Hesabınız engellenmiştir" + (prof.ban_reason ? ": " + prof.ban_reason : ".") });
+        } else if (prof && prof.is_approved === false) {
           await supabase.auth.signOut();
           setMsg({ type: "err", text: "Hesabınız yönetici onayı bekliyor. Onaylandıktan sonra giriş yapabilirsiniz." });
         } else {
