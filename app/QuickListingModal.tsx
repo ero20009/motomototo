@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import "./QuickListingModal.css";
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";

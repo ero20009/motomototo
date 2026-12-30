@@ -1,4 +1,3 @@
-import { supabase } from "@/lib/supabase";
 import type { ListingCard } from "@/lib/listings";
 
 /** Ana sayfa vitrini: sayfa başına ilan sayısı ve çekilecek alanlar. */
@@ -33,6 +32,8 @@ type HomeRow = {
  * Yalnızca kart için gereken alanlar seçilir; tüm tablo çekilmez.
  */
 export async function fetchHomeListings(from: number, to: number): Promise<ListingCard[]> {
+  /* Supabase istemcisi yalnızca sorgu anında yüklenir; ana sayfanın ilk paketine girmez. */
+  const { supabase } = await import("@/lib/supabase");
   const { data, error } = await supabase
     .from("listings")
     .select(HOME_LISTING_COLUMNS)

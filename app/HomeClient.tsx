@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
-import { supabase } from "@/lib/supabase";
 import {
   ArrowRight,
   Bookmark,
@@ -25,7 +25,6 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import QuickListingModal from "./QuickListingModal";
 import HeroBanner from "./components/HeroBanner";
 import SpotlightCard from "./components/SpotlightCard";
 import HomeAnimations from "./components/HomeAnimations";
@@ -47,6 +46,9 @@ import {
   parseCity,
   type ListingCard,
 } from "@/lib/listings";
+
+/* Hızlı İlan modalı yalnızca girişli kullanıcıda ve sayfa açıldıktan sonra yüklenir. */
+const QuickListingModal = dynamic(() => import("./QuickListingModal"), { ssr: false });
 
 function uniqueSorted(values: string[]): string[] {
   return Array.from(new Set(values.filter(Boolean))).sort((a, b) =>
@@ -108,15 +110,48 @@ export default function HomeClient({
   /* ── Giriş durumu: üst menüde "Panelim" yalnızca girişliyken görünür ── */
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) setLoggedIn(!!data.session);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setLoggedIn(!!session);
-    });
+    let sub: { subscription: { unsubscribe: () => void } } | null = null;
+    let idleId: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    /* Tarayıcıda kayıtlı oturum yoksa Supabase istemcisi hiç indirilmez. */
+    const hasStoredSession = () => {
+      try {
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const key = window.localStorage.key(i);
+          if (key && key.startsWith("sb-") && key.includes("-auth-token")) return true;
+        }
+      } catch {
+        /* depolama kapalıysa oturum yok sayılır */
+      }
+      return false;
+    };
+    if (!hasStoredSession()) return;
+
+    const start = async () => {
+      const { supabase } = await import("@/lib/supabase");
+      if (!active) return;
+      supabase.auth.getSession().then(({ data }) => {
+        if (active) setLoggedIn(!!data.session);
+      });
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        setLoggedIn(!!session);
+      });
+      sub = data;
+    };
+
+    /* Supabase istemcisi sayfanın ilk yüklemesini bekletmesin: boşta kalınca yüklenir. */
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(() => void start(), { timeout: 2000 });
+    } else {
+      timer = setTimeout(() => void start(), 800);
+    }
+
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timer) clearTimeout(timer);
+      sub?.subscription.unsubscribe();
     };
   }, []);
 
