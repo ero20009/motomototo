@@ -137,6 +137,7 @@ export default function HeroBanner({
         aria-hidden="true"
         width={1493}
         height={640}
+        quality={90}
         priority
         sizes="100vw"
       />

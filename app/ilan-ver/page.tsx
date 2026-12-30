@@ -44,7 +44,7 @@ async function encodeImage(file: File): Promise<{ blob: Blob; ext: string; conte
     i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
     i.src = URL.createObjectURL(file);
   });
-  const maxWidth = 1400;
+  const maxWidth = 2400;
   const scale = img.width > maxWidth ? maxWidth / img.width : 1;
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(img.width * scale);
@@ -55,7 +55,7 @@ async function encodeImage(file: File): Promise<{ blob: Blob; ext: string; conte
   URL.revokeObjectURL(img.src);
 
   const toBlob = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
 
   const webp = await toBlob("image/webp");
   if (webp) return { blob: webp, ext: "webp", contentType: "image/webp" };

@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    /* Yüksek kaliteli görsel sunumu için izin verilen kalite değerleri */
+    qualities: [75, 85, 90, 95],
     remotePatterns: [
       {
         protocol: "https",

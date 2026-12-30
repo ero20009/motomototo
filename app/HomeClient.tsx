@@ -788,7 +788,8 @@ export default function HomeClient({
                           src={i.image || "/placeholder-car.svg"}
                           alt={`${i.year} ${i.brand} ${i.model}`}
                           fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
+                          quality={90}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                           onError={onImgError}
                         />
                       </a>
