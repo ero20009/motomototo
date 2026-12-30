@@ -33,9 +33,12 @@ export default function SafeShoppingPage() {
         .gs-hero-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
         .gs-eyebrow { font-size: 12px; letter-spacing: 1.4px; font-weight: 700; color: #9db4cb; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
         .gs-eyebrow::before { content: ""; width: 22px; height: 2px; background: #DB3000; flex-shrink: 0; }
-        .gs-hero h1 { font-family: var(--font-display), var(--font-body), system-ui, sans-serif; font-size: clamp(30px, 4vw, 46px); font-weight: 800; color: #ffffff; margin: 0 0 16px; letter-spacing: -0.8px; line-height: 1.15; }
+        .gs-hero h1 { font-family: var(--font-display), var(--font-body), system-ui, sans-serif; font-size: clamp(26px, 3.5vw, 42px); font-weight: 800; color: #ffffff; margin: 0 0 16px; letter-spacing: -0.8px; line-height: 1.15; white-space: nowrap; }
         .gs-hero h1 em { font-style: normal; color: #8fb8f5; }
         .gs-hero p { font-size: 17px; color: #c9d6e3; max-width: 580px; line-height: 1.7; margin: 0 0 32px; }
+        @media (min-width: 900px) {
+          .gs-hero p { max-width: none; white-space: nowrap; }
+        }
         .gs-hero-stats { display: flex; gap: 40px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid rgba(255,255,255,0.12); }
         .gs-stat strong { font-family: var(--font-display), var(--font-body), system-ui, sans-serif; font-size: 24px; font-weight: 800; color: #fff; display: block; }
         .gs-stat span { font-size: 13px; color: #9db4cb; margin-top: 4px; display: block; }
@@ -76,6 +79,7 @@ export default function SafeShoppingPage() {
         /* ── Responsive ── */
         @media (max-width: 768px) {
           .gs-rules { grid-template-columns: 1fr; }
+          .gs-hero h1 { white-space: normal; font-size: clamp(26px, 6.4vw, 34px); }
           .gs-hero { padding: 44px 0 36px; }
           .gs-hero-stats { gap: 24px; }
           .gs-contact { flex-direction: column; align-items: flex-start; }
