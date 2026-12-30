@@ -135,8 +135,8 @@ export default function HeroBanner({
         src="/images/motomototo-showroom.webp"
         alt=""
         aria-hidden="true"
-        width={1493}
-        height={640}
+        width={2800}
+        height={1200}
         quality={90}
         priority
         sizes="100vw"
