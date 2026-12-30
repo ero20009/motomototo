@@ -136,7 +136,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
       i.src = URL.createObjectURL(file);
     });
-    const max = 2400;
+    const max = 3000;
     const scale = img.width > max ? max / img.width : 1;
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(img.width * scale);
@@ -146,7 +146,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     URL.revokeObjectURL(img.src);
     const toBlob = (type: string) =>
-      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.92));
     const webp = await toBlob("image/webp");
     if (webp) return { blob: webp, ext: "webp", contentType: "image/webp" };
     const jpg = await toBlob("image/jpeg");
