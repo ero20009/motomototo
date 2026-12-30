@@ -124,42 +124,42 @@ export default function SafeShoppingPage() {
               <div className="gs-rule-num">01</div>
               <div className="gs-rule-icon"><ShieldAlert size={22} /></div>
               <h2>Ön ödeme ve kapora göndermeyin</h2>
-              <p>Aracı görmeden, ruhsat ve şasi numarasını doğrulamadan kapora veya ayırtma bedeli göndermeyin. Ödemeyi noter devri tamamlanırken yapın.</p>
+              <p>Aracı görmeden, ruhsat ve şasi numarasını doğrulamadan satıcıya kapora veya ayırtma bedeli göndermeyin. Tüm ödemeleri noter devriyle eş zamanlı yapın.</p>
             </div>
 
             <div className="gs-rule-card">
               <div className="gs-rule-num">02</div>
               <div className="gs-rule-icon"><BadgeCheck size={22} /></div>
-              <h2>Onaylı galerileri tercih edin</h2>
-              <p>Vergi levhası ve Ticaret Bakanlığı yetki belgesi doğrulanmış{" "}<strong>&quot;Onaylı Galeri&quot;</strong> rozetli kurumsal mağazaları tercih edin. Rozeti olmayan ilanlarda ek doğrulama yapın.</p>
+              <h2>Onaylı kurumsal galeri rozetini tercih edin</h2>
+              <p>Ticaret Bakanlığı yetki belgesi ve vergi levhası doğrulanmış <strong>&quot;✓ Onaylı Galeri&quot;</strong> rozetli kurumsal mağazaları tercih edin. Rozetsiz ilanlarda ek doğrulama yapın.</p>
             </div>
 
             <div className="gs-rule-card">
               <div className="gs-rule-num">03</div>
               <div className="gs-rule-icon"><FileSearch size={22} /></div>
-              <h2>Bağımsız ekspertiz yaptırın</h2>
-              <p>Satın almadan önce TSE hizmet yeterlilik belgeli bağımsız bir merkezde ekspertiz yaptırın. TRAMER ve kilometre kayıtlarını bu rapordan doğrulayın.</p>
+              <h2>TSE belgeli ekspertiz yaptırın</h2>
+              <p>Satın almadan önce bağımsız ve TSE hizmet yeterlilik belgeli merkezlerde ekspertiz yaptırın. TRAMER ve kilometre kayıtlarını doğrulayın.</p>
             </div>
 
             <div className="gs-rule-card">
               <div className="gs-rule-num">04</div>
               <div className="gs-rule-icon"><Lock size={22} /></div>
               <h2>Güvenli ödeme sistemini kullanın</h2>
-              <p>Araç bedelini elden nakit ödemeyin veya üçüncü bir kişinin hesabına göndermeyin. Noter devriyle eş zamanlı çalışan banka güvenli ödeme sistemini kullanın.</p>
+              <p>Araç bedelini elden nakit ödemeyin veya şahıs hesaplarına göndermeyin. Ödemeyi noter devriyle eş zamanlı çalışan banka Güvenli Ödeme Sistemi üzerinden yapın.</p>
             </div>
 
             <div className="gs-rule-card">
               <div className="gs-rule-num">05</div>
               <div className="gs-rule-icon"><Building2 size={22} /></div>
               <h2>Resmi belgeleri kontrol edin</h2>
-              <p>Ruhsat, sigorta poliçesi ve muayene belgelerini satın almadan önce inceleyin. Sahte belge şüphesinde işlemi durdurup bize bildirin.</p>
+              <p>Araç ruhsatı, sigorta poliçesi ve muayene belgelerini satın almadan önce mutlaka inceleyin. Sahte belge şüphesinde işlemi durdurun ve bize bildirin.</p>
             </div>
 
             <div className="gs-rule-card">
               <div className="gs-rule-num">06</div>
               <div className="gs-rule-icon"><HandshakeIcon size={22} /></div>
-              <h2>Güvenli bir yerde buluşun</h2>
-              <p>Araç teslimini noter, banka şubesi veya galeri gibi kalabalık ve güvenli bir yerde yapın. Issız ve bilmediğiniz yerlerden kaçının.</p>
+              <h2>Güvenli buluşma noktaları</h2>
+              <p>Araç teslimi için noter önü, banka şubesi veya resmi galeri alanı gibi kalabalık ve güvenli yerleri tercih edin. Issız ve tanımadığınız yerlerde buluşmaktan kaçının.</p>
             </div>
 
           </div>
