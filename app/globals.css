@@ -332,26 +332,6 @@ h1 { font-size: 42px; letter-spacing: -1.2px; }
 }
 .vsearch-chip:hover { border-color: #c9ced6; background: #f7f9fb; }
 .vsearch-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-.vsearch-chip.soon { display: inline-flex; align-items: center; gap: 6px; }
-.vsearch-chip.soon:not(.active) {
-  background: #f7f9fb;
-  border-style: dashed;
-  border-color: #dbe3ec;
-  color: #8a95a5;
-  cursor: default;
-}
-.vsearch-chip.soon:not(.active):hover { border-color: #dbe3ec; background: #f7f9fb; }
-.vsearch-soon {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: transparent;
-  color: #9aa6b5;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .2px;
-  text-transform: none;
-  line-height: 1.5;
-}
 .vsearch-toggle {
   display: inline-flex;
   align-items: center;

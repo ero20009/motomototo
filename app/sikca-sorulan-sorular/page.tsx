@@ -41,7 +41,7 @@ export default function FaqPage() {
         </div>
         <div className="lp-faq">
           <h3>İlanım ne zaman yayınlanır?</h3>
-          <p>Form eksiksiz doldurulduğunda ilanınız anında vitrine eklenir. Kurallara aykırı ilanlar inceleme sonrası yayından kaldırılabilir.</p>
+          <p>Hesabınız yönetici onayıyla aktifleşir. Form eksiksiz doldurulduğunda ilanınız anında vitrine eklenir. Kurallara aykırı ilanlar inceleme sonrası yayından kaldırılabilir.</p>
         </div>
         <div className="lp-faq">
           <h3>Onaylı kurumsal satıcı ne demek?</h3>
@@ -61,7 +61,7 @@ export default function FaqPage() {
         </div>
         <div className="lp-faq">
           <h3>İlanımı nasıl kaldırırım?</h3>
-          <p>Hesabınızdaki panelden ilanınızı düzenleyebilir veya yayından kaldırabilirsiniz. Sorun yaşarsanız destek ekibine yazabilirsiniz.</p>
+          <p>Hesabınızdaki panelden ilanınızı yayından kaldırabilir (pasife alabilir) veya kalıcı olarak silebilirsiniz. Sorun yaşarsanız destek ekibine yazabilirsiniz.</p>
         </div>
         <div className="lp-faq">
           <h3>Kurala aykırı bir ilanı nasıl bildiririm?</h3>

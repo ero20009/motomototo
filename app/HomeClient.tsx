@@ -470,21 +470,16 @@ export default function HomeClient({
             <div className="vsearch-top">
               <div className="vsearch-cats" role="group" aria-label="Araç türü">
                 {["Tümü", ...CATEGORY_OPTIONS].map((c) => {
-                  const soon =
-                    c !== "Tümü" && !liveListings.some((i) => i.category === c);
                   const isActive = category === c;
                   return (
                     <button
                       key={c}
                       type="button"
-                      className={`vsearch-chip${isActive ? " active" : ""}${soon ? " soon" : ""}`}
+                      className={`vsearch-chip${isActive ? " active" : ""}`}
                       aria-pressed={isActive}
-                      disabled={soon && !isActive}
-                      title={soon ? `${c}: yakında` : undefined}
                       onClick={() => setCategory(c)}
                     >
                       {c}
-                      {soon && <span className="vsearch-soon">Yakında</span>}
                     </button>
                   );
                 })}

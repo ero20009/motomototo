@@ -16,7 +16,7 @@ export default function LegalShell({ eyebrow, title, intro, children }: Props) {
         .lp-header { background: #fff; border-bottom: 1px solid #D5DAE0; }
         .lp-header-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; justify-content: space-between; }
         .lp-logo { display: flex; align-items: center; gap: 10px; color: #14141A; font-size: 18px; font-weight: 800; letter-spacing: -.5px; text-decoration: none; }
-        .lp-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #FA3C00; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
+        .lp-logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #DB3000; color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 800; font-style: italic; flex-shrink: 0; }
         .lp-logo small { display: block; font-size: 8px; letter-spacing: 2px; color: #6b7280; font-weight: 700; margin-top: 1px; }
         .lp-back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; background: #fff; border: 1px solid #D5DAE0; color: #14141A; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
         .lp-back:hover { border-color: #AD2300; color: #DB3000; }
@@ -59,11 +59,11 @@ export default function LegalShell({ eyebrow, title, intro, children }: Props) {
             <Link href="/" className="lp-logo" aria-label="Motomototo ana sayfa">
               <span className="lp-logo-mark">M</span>
               <span>
-                MOTOMOT<span style={{ color: "#FA3C00" }}>OTO</span>
+                MOTOMOT<span style={{ color: "#DB3000" }}>OTO</span>
                 <small>ARAÇ PAZARYERİ</small>
               </span>
             </Link>
-            <Link href="/" className="lp-back">← Ana Sayfa</Link>
+            <Link href="/" className="lp-back">← Ana sayfa</Link>
           </div>
         </header>
 
