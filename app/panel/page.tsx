@@ -342,15 +342,15 @@ export default function PanelPage() {
           setDeleteMsg({ type: "err", text: `İlan silinemedi: ${error.message}` });
           return;
         }
-        if (keys.length > 0) {
-          await supabase.storage.from("listing-images").remove(keys);
-        }
         if (!data || data.length === 0) {
           setDeleteMsg({
             type: "err",
             text: "İlan silinemedi. Supabase'de ilan sahibine silme izni (DELETE policy) tanımlı olmalı.",
           });
           return;
+        }
+        if (keys.length > 0) {
+          await supabase.storage.from("listing-images").remove(keys);
         }
         setMyListings((prev) => prev.filter((x) => x.id !== l.id));
         setDeleteMsg({ type: "ok", text: "İlan silindi." });

@@ -31,7 +31,7 @@ begin
   end if;
   return new;
 end;
-$$ language plpgsql;
+$$;
 
 drop trigger if exists limit_listing_views on public.listing_views;
 create trigger limit_listing_views
@@ -52,7 +52,7 @@ begin
   end if;
   return new;
 end;
-$$ language plpgsql;
+$$;
 
 drop trigger if exists limit_listing_reports on public.listing_reports;
 create trigger limit_listing_reports
@@ -111,7 +111,7 @@ begin
   end if;
 
   -- İçerik değiştiyse yayındaki ilanı yeniden onaya düşür
-  if old.status = 'active' and (
+  if old.status in ('active', 'sold', 'passive') and (
     new.category is distinct from old.category or
     new.brand is distinct from old.brand or
     new.model is distinct from old.model or
@@ -154,7 +154,7 @@ begin
     update public.listings
        set status = 'draft'
      where id = v_listing_id
-       and status = 'active';
+       and status in ('active', 'sold', 'passive');
   end if;
   return coalesce(new, old);
 end;

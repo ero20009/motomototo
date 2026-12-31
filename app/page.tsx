@@ -10,7 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const listings = await fetchHomeListings(0, HOME_PAGE_SIZE - 1);
+  let listings: Awaited<ReturnType<typeof fetchHomeListings>> = [];
+  try {
+    listings = await fetchHomeListings(0, HOME_PAGE_SIZE - 1);
+  } catch {
+    listings = [];
+  }
   /* Yalnızca gerçek yayın ilanları gösterilir; örnek/demo ilan yoktur. */
   return (
     <Suspense fallback={null}>

@@ -75,6 +75,7 @@ export default function HomeClient({
   /* ── Filtre durumu ── */
   const [category, setCategory] = useState(() => pick("category") || "Tümü");
   const [q, setQ] = useState(() => pick("q"));
+  const [qDebounced, setQDebounced] = useState(() => pick("q"));
   const [brand, setBrand] = useState(() => pick("brand"));
   const [model, setModel] = useState(() => pick("model"));
   const [province, setProvince] = useState(() => pick("province"));
@@ -163,7 +164,8 @@ export default function HomeClient({
       model,
       province,
       district,
-      q,
+      q: qDebounced,
+      ids: onlyFavs ? favs : undefined,
       currency: currencyFilter,
       priceMin,
       priceMax,
@@ -175,8 +177,14 @@ export default function HomeClient({
       gear,
       seller,
     }),
-    [category, brand, model, province, district, q, currencyFilter, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]
+    [category, brand, model, province, district, qDebounced, favs, onlyFavs, currencyFilter, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]
   );
+
+  /* Arama metnini kısa bir gecikmeyle uygula; her tuş vuruşunda sorgu gitmesin. */
+  useEffect(() => {
+    const t = setTimeout(() => setQDebounced(q), 350);
+    return () => clearTimeout(t);
+  }, [q]);
 
   const handleListingAdded = useCallback(
     (newListing: ListingCard) => {
@@ -342,10 +350,7 @@ export default function HomeClient({
     saveTimer.current = setTimeout(() => setSaveNotice(null), 2600);
   };
 
-  const list = useMemo(() => {
-    if (!onlyFavs) return liveListings;
-    return liveListings.filter((i) => favs.includes(i.id));
-  }, [liveListings, onlyFavs, favs]);
+  const list = liveListings;
 
   const reset = () => {
     setCategory("Tümü");
@@ -751,7 +756,18 @@ export default function HomeClient({
             </div>
           </div>
 
-          {list.length === 0 ? (
+          {loadMoreError ? (
+            <div className="vit-empty">
+              <div className="vit-empty-icon"><Car size={34} /></div>
+              <b>Arama şu an yapılamadı</b>
+              <p>{loadMoreError}</p>
+              <div className="vit-empty-actions">
+                <button type="button" className="vit-empty-clear" onClick={reset}>
+                  <RotateCcw size={14} /> Filtreleri temizle
+                </button>
+              </div>
+            </div>
+          ) : list.length === 0 ? (
             liveListings.length === 0 ? (
               <div className="vit-empty vit-empty-first">
                 <div className="vit-empty-icon"><Car size={34} /></div>

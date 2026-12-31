@@ -10,6 +10,7 @@ export type HomeFilters = {
   province?: string;
   district?: string;
   q?: string;
+  ids?: string[];
   currency?: string;
   priceMin?: string;
   priceMax?: string;
@@ -72,6 +73,11 @@ export async function fetchHomeListings(
     .select(HOME_LISTING_COLUMNS)
     .in("status", ["active", "sold"]);
 
+  if (filters.ids) {
+    if (filters.ids.length === 0) return [];
+    q = q.in("id", filters.ids);
+  }
+
   if (filters.category && filters.category !== "Tümü") q = q.eq("category", filters.category);
   if (filters.brand) q = q.eq("brand", filters.brand);
   if (filters.model) q = q.eq("model", filters.model);
@@ -98,10 +104,18 @@ export async function fetchHomeListings(
 
   const needle = filters.q?.trim();
   if (needle) {
-    const safe = needle.replace(/,/g, " ");
-    const parts = [`brand.ilike.%${safe}%`, `model.ilike.%${safe}%`, `city.ilike.%${safe}%`, `category.ilike.%${safe}%`, `fuel_type.ilike.%${safe}%`, `transmission.ilike.%${safe}%`];
-    if (/^\d+$/.test(safe)) parts.push(`year.eq.${safe}`);
-    q = q.or(parts.join(","));
+    const safe = needle.replace(/[,()]/g, " ").replace(/\s+/g, " ").trim();
+    if (safe) {
+      const parts = [`brand.ilike.%${safe}%`, `model.ilike.%${safe}%`, `city.ilike.%${safe}%`, `category.ilike.%${safe}%`, `fuel_type.ilike.%${safe}%`, `transmission.ilike.%${safe}%`];
+      if (/^\d+$/.test(safe)) {
+        parts.push(`year.eq.${safe}`);
+        parts.push(`listing_no.eq.${safe}`);
+      }
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safe)) {
+        parts.push(`id.eq.${safe}`);
+      }
+      q = q.or(parts.join(","));
+    }
   }
 
   if (sort === "price_asc") q = q.order("price", { ascending: true });
@@ -116,8 +130,11 @@ export async function fetchHomeListings(
 
   const { data, error } = await q.range(from, to);
 
-  if (error) console.error("listings sorgusu başarısız:", error.message);
-  if (error || !data) return [];
+  if (error) {
+    console.error("listings sorgusu başarısız:", error.message);
+    throw new Error(error.message);
+  }
+  if (!data) return [];
 
   const rows = data as unknown as HomeRow[];
   const ids = rows.map((r) => r.id);

@@ -4,7 +4,9 @@ grant usage on schema public to anon, authenticated;
 grant select on public.listings to anon, authenticated;
 grant select on public.listing_media to anon, authenticated;
 grant select on public.listing_vehicle_info to anon, authenticated;
-grant select on public.organizations to anon, authenticated;
+revoke select on public.organizations from anon;
+grant select (id, name, verification_status) on public.organizations to anon;
+grant select on public.organizations to authenticated;
 grant select on public.organization_members to anon, authenticated;
 
 grant insert on public.listing_views to anon, authenticated;
