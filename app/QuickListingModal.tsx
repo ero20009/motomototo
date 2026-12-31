@@ -208,6 +208,19 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       const { data: { user }, error: authErr } = await supabase.auth.getUser();
       if (authErr || !user) throw new Error("İlan verebilmek için giriş yapmalısınız.");
 
+      /* Hesap onayı: onaysız üye ilan kaydedemez */
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("is_admin, is_approved")
+        .eq("id", user.id)
+        .maybeSingle();
+      const profRow = prof as { is_admin?: boolean; is_approved?: boolean } | null;
+      if (profRow && !profRow.is_admin && profRow.is_approved === false) {
+        throw new Error(
+          "Hesabınız henüz yönetici onaylı değil. Onaylanmadan ilan veremezsiniz. Yönetici hesabıyla Panel → Kullanıcılar bölümünden üyeliğinizi onaylayın."
+        );
+      }
+
       /* Kurumsal hesap kontrolü */
       let orgId: string | null = null;
       let orgName: string | null = null;
@@ -383,6 +396,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       }
       const message = describeError(err);
       setError(message || "Beklenmeyen bir hata oluştu.");
+      document.getElementById("hizli-ilan")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } finally {
       setLoading(false);
     }

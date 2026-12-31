@@ -181,6 +181,18 @@ export default function CreateListingPage() {
     let keepListing = false;
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
+      /* Hesap onayı: onaysız üye ilan kaydedemez */
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("is_admin, is_approved")
+        .eq("id", user.id)
+        .maybeSingle();
+      const profRow = prof as { is_admin?: boolean; is_approved?: boolean } | null;
+      if (profRow && !profRow.is_admin && profRow.is_approved === false) {
+        throw new Error(
+          "Hesabınız henüz yönetici onaylı değil. Onaylanmadan ilan veremezsiniz. Yönetici hesabıyla Panel → Kullanıcılar bölümünden üyeliğinizi onaylayın."
+        );
+      }
       if (!finalBrand) throw new Error("Lütfen marka seçin.");
       if (!finalModel) throw new Error("Lütfen model seçin.");
       if (!province.trim()) throw new Error("Lütfen il seçin.");
@@ -283,6 +295,7 @@ export default function CreateListingPage() {
       }
       const message = describeError(err);
       setErrorMsg(message || "İlan eklenirken bir hata oluştu.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } finally { setLoading(false); }
   };
 

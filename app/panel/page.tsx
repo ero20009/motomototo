@@ -137,6 +137,7 @@ export default function PanelPage() {
   );
 
   const [isAdmin, setIsAdmin] = useState(false);
+  const [notApproved, setNotApproved] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -217,8 +218,9 @@ export default function PanelPage() {
       );
 
       if (profRes.data) {
-        const p = profRes.data as { full_name?: string; phone?: string; address?: string } | null;
+        const p = profRes.data as { full_name?: string; phone?: string; address?: string; is_approved?: boolean; is_admin?: boolean } | null;
         if (!p) return;
+        setNotApproved(p.is_approved === false && !p.is_admin);
         if (p.full_name) setFullName(p.full_name);
         if (p.phone) setPhone(p.phone);
         if (p.address) setAddress(p.address);
@@ -610,6 +612,12 @@ export default function PanelPage() {
                 </div>
                 <a href="/ilan-ver" className="pn-btn primary"><Plus size={14} /> Yeni ilan ver</a>
               </div>
+
+              {notApproved && (
+                <div className="pn-alert err" style={{ marginBottom: 12 }}>
+                  Hesabınız henüz yönetici onaylı değil. Onaylanmadan ilan veremez ve mesaj yazamazsınız. Yönetici hesabıyla Panel → Kullanıcılar bölümünden üyeliğinizi onaylayın.
+                </div>
+              )}
 
               {deleteMsg && (
                 <div className={`pn-alert ${deleteMsg.type}`} style={{ marginBottom: 12 }}>
