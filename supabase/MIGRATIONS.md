@@ -19,5 +19,14 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 15. `migrations/0015_listing_status_fix.sql`
 16. `migrations/0016_restore_grants.sql`
 17. `migrations/0017_storage_policies.sql` (Storage tablosu sahipliği nedeniyle SQL Editor'de çalışmayabilir; Supabase Dashboard → Storage → Policies üzerinden uygulayın)
+18. `migrations/0018_admin_user_emails.sql`
+19. `migrations/0019_fix_enforce_moderation.sql`
+20. `migrations/0020_restore_listing_grants.sql`
+21. `migrations/0021_listing_approval.sql`
+22. `migrations/0022_fix_service_role_check.sql`
+23. `migrations/0023_security_fixes.sql`
 
-Supabase CLI kullanarak bu dosyaları tek bir migration geçmişine taşımanız önerilir.
+Notlar:
+- Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0023'ü çalıştırın.
+- 0014 artık onay bekleyen üyeleri otomatik onaylamaz.
+- Supabase CLI kullanarak bu dosyaları tek bir migration geçmişine taşımanız önerilir.

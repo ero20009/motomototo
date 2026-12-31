@@ -332,9 +332,6 @@ export default function PanelPage() {
           .select("storage_key")
           .eq("listing_id", l.id);
         const keys = (mediaRows || []).map((m) => m.storage_key).filter(Boolean);
-        if (keys.length > 0) {
-          await supabase.storage.from("listing-images").remove(keys);
-        }
         const { data, error } = await supabase
           .from("listings")
           .delete()
@@ -344,6 +341,9 @@ export default function PanelPage() {
         if (error) {
           setDeleteMsg({ type: "err", text: `İlan silinemedi: ${error.message}` });
           return;
+        }
+        if (keys.length > 0) {
+          await supabase.storage.from("listing-images").remove(keys);
         }
         if (!data || data.length === 0) {
           setDeleteMsg({

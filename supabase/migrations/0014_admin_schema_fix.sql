@@ -85,7 +85,7 @@ select u.id,
        true
 from auth.users u
 where not exists (select 1 from public.profiles p where p.id = u.id);
-update public.profiles set is_approved = true where is_approved = false;
+-- Onay bekleyen üyeler otomatik onaylanmaz; yönetici panelinden onaylanmalıdır.
 
 -- 8) Yeni uyeler icin public.profiles satiri olustur (onaysiz baslar)
 create or replace function public.handle_new_user_profile()
