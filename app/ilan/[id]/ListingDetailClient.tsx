@@ -101,7 +101,6 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
-  const [zoom, setZoom] = useState(false);
 
   const [showPhone, setShowPhone] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
@@ -135,14 +134,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
   const next = useCallback(
     () => {
-      setZoom(false);
       setActive((i) => (i + 1) % images.length);
     },
     [images.length]
   );
   const prev = useCallback(
     () => {
-      setZoom(false);
       setActive((i) => (i - 1 + images.length) % images.length);
     },
     [images.length]
@@ -238,7 +235,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setZoom(false); setLightbox(false); }
+      if (e.key === "Escape") setLightbox(false);
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -386,9 +383,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                       key={m.id}
                       type="button"
                       className={`vd-thumb${i === active ? " active" : ""}`}
-                      aria-label={`Fotoğraf ${i + 1}`}
+                      aria-label={`Fotoğraf ${i + 1} büyüt`}
                       aria-current={i === active}
-                      onClick={() => setActive(i)}
+                      onClick={() => {
+                        setActive(i);
+                        setLightbox(true);
+                      }}
                     >
                       <Image src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} width={104} height={70} quality={95} loading="lazy" />
                     </button>
@@ -783,12 +783,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
           aria-modal="true"
           aria-label={`${title} fotoğraf görüntüleyici`}
           data-lenis-prevent
-          onClick={() => { setZoom(false); setLightbox(false); }}
+          onClick={() => setLightbox(false)}
         >
           <button
             type="button"
             className="vd-lb-close"
-            onClick={() => { setZoom(false); setLightbox(false); }}
+            onClick={() => setLightbox(false)}
             aria-label="Kapat"
           >
             <X size={24} />
@@ -805,10 +805,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             </button>
           )}
 
-          <div
-            className={`vd-lb-stage${zoom ? " zoomed" : ""}`}
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="vd-lb-stage" onClick={(e) => e.stopPropagation()}>
             <Image
               key={images[active].url}
               className="vd-lb-img"
@@ -817,13 +814,9 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               width={1200}
               height={800}
               quality={95}
-              sizes={zoom ? "3000px" : "100vw"}
-              style={
-                zoom
-                  ? { width: "auto", height: "auto", maxWidth: "none", maxHeight: "none", cursor: "zoom-out" }
-                  : { width: "auto", height: "auto", maxWidth: "100%", maxHeight: "88vh", cursor: "zoom-in" }
-              }
-              onClick={() => setZoom((z) => !z)}
+              sizes="100vw"
+              style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "88vh", cursor: "pointer" }}
+              onClick={next}
             />
           </div>
 
