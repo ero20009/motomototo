@@ -77,6 +77,7 @@ type ProfileRow = {
   id: string;
   full_name: string | null;
   phone: string | null;
+  email?: string | null;
   is_admin: boolean;
   is_banned?: boolean;
   banned_until?: string | null;
@@ -204,6 +205,7 @@ export default function AdminPage() {
   const [vitrinCandidates, setVitrinCandidates] = useState<ListingRow[]>([]);
 
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
+  const [userEmails, setUserEmails] = useState<Record<string, string>>({});
   const [userTotal, setUserTotal] = useState(0);
   const [userPage, setUserPage] = useState(0);
   const [userQuery, setUserQuery] = useState("");
@@ -509,6 +511,14 @@ export default function AdminPage() {
       if (error) setQueryError("Üye sorgusu: " + error.message);
       setProfiles((data as ProfileRow[]) || []);
       setUserTotal(count || 0);
+      const { data: mailRows } = await supabase.rpc("admin_user_emails");
+      if (!cancelled && Array.isArray(mailRows)) {
+        const map: Record<string, string> = {};
+        (mailRows as { id: string; email: string | null }[]).forEach((r) => {
+          if (r.email) map[r.id] = r.email;
+        });
+        setUserEmails(map);
+      }
     }
     load();
     return () => {
@@ -1215,6 +1225,7 @@ export default function AdminPage() {
                           <div className="adm-cell">
                             <div className="adm-row-title">{p.full_name || "İsimsiz kullanıcı"}</div>
                             <div className="adm-row-meta">
+                              {userEmails[p.id] && <span>{userEmails[p.id]}</span>}
                               <span>ID: {shortId(p.id)}</span>
                               {p.phone && <span>{p.phone}</span>}
                               {p.created_at && <span>{new Date(p.created_at).toLocaleDateString("tr-TR")}</span>}
