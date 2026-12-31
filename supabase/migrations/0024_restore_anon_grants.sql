@@ -5,6 +5,7 @@ grant select on public.listings to anon, authenticated;
 grant select on public.listing_media to anon, authenticated;
 grant select on public.listing_vehicle_info to anon, authenticated;
 grant select on public.organizations to anon, authenticated;
+grant select on public.organization_members to anon, authenticated;
 
 grant insert on public.listing_views to anon, authenticated;
 grant usage, select on sequence public.listing_views_id_seq to anon, authenticated;
