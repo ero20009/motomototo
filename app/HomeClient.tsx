@@ -161,9 +161,14 @@ export default function HomeClient({
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const nextOffset = useRef(initialListings.length);
 
-  const handleListingAdded = useCallback((newListing: ListingCard) => {
-    setLiveListings((prev) => [newListing, ...prev]);
-  }, []);
+  const handleListingAdded = useCallback(
+    (newListing: ListingCard) => {
+      setLiveListings((prev) => [newListing, ...prev]);
+      /* Sunucudaki önbelleği de yenile ki ilan sayfa yenilenince kaybolmasın. */
+      router.refresh();
+    },
+    [router]
+  );
 
   const loadMore = async () => {
     if (loadingMore) return;

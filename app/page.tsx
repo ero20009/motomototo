@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import HomeClient from "./HomeClient";
 import { fetchHomeListings, HOME_PAGE_SIZE } from "@/lib/homeListings";
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },

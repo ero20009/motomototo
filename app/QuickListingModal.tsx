@@ -202,6 +202,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
     const cityValue = composeCity(province, district);
     const uploadedKeys: string[] = [];
     let inserted: { id: string } | null = null;
+    let keepListing = false;
 
     try {
       const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -351,11 +352,19 @@ export default function QuickListingModal({ onListingAdded }: Props) {
         sellerType: orgId ? "Galeri" : "Bireysel",
       };
 
-      const { error: activateErr } = await supabase
+      /* Bu adımdan sonra ilan silinmez; yayına alınamazsa taslak olarak panelde kalır. */
+      keepListing = true;
+      const { data: activated, error: activateErr } = await supabase
         .from("listings")
         .update({ status: "active" })
-        .eq("id", inserted!.id);
+        .eq("id", inserted!.id)
+        .select("id, status");
       if (activateErr) throw activateErr;
+      if (!activated || activated.length === 0) {
+        throw new Error(
+          "İlanınız kaydedildi ama yayına alınamadı. Paneldeki 'İlanlarım' bölümünden 'Yayına al' düğmesine basın."
+        );
+      }
 
       /* State güncellemesi — sayfa yenilenmez */
       newListing.status = "active";
@@ -364,7 +373,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       reset();
       setDone(true);
     } catch (err: unknown) {
-      if (inserted?.id) {
+      if (inserted?.id && !keepListing) {
         await supabase.from("listing_media").delete().eq("listing_id", inserted.id);
         await supabase.from("listing_vehicle_info").delete().eq("listing_id", inserted.id);
         await supabase.from("listings").delete().eq("id", inserted.id);

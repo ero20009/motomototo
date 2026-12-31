@@ -178,6 +178,7 @@ export default function CreateListingPage() {
     e.preventDefault(); setLoading(true); setErrorMsg(null);
     const uploadedKeys: string[] = [];
     let inserted: { id: string } | null = null;
+    let keepListing = false;
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
       if (!finalBrand) throw new Error("Lütfen marka seçin.");
@@ -254,16 +255,25 @@ export default function CreateListingPage() {
         if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
 
-      const { error: activateErr } = await supabase
+      /* Bu adımdan sonra ilan silinmez; yayına alınamazsa taslak olarak panelde kalır. */
+      keepListing = true;
+      const { data: activated, error: activateErr } = await supabase
         .from("listings")
         .update({ status: "active" })
-        .eq("id", inserted!.id);
+        .eq("id", inserted!.id)
+        .select("id, status");
       if (activateErr) throw activateErr;
+      if (!activated || activated.length === 0) {
+        throw new Error(
+          "İlanınız kaydedildi ama yayına alınamadı. Paneldeki 'İlanlarım' bölümünden 'Yayına al' düğmesine basın."
+        );
+      }
 
       setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
-      setTimeout(() => router.push("/"), 1500);
+      router.refresh();
+      setTimeout(() => router.push("/#ilanlar"), 1500);
     } catch (err: unknown) {
-      if (inserted?.id) {
+      if (inserted?.id && !keepListing) {
         await supabase.from("listing_media").delete().eq("listing_id", inserted.id);
         await supabase.from("listing_vehicle_info").delete().eq("listing_id", inserted.id);
         await supabase.from("listings").delete().eq("id", inserted.id);
