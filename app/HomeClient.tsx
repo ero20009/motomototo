@@ -794,14 +794,16 @@ export default function HomeClient({
             <div className="vit-grid">
               {list.map((i) => {
                 const saved = favs.includes(i.id);
-                const badge = i.isFeatured
+                const badge = i.status === "sold"
+                  ? null
+                  : i.isFeatured
                   ? { cls: "feat", label: "Öne çıkan" }
                   : i.isCorporateVerified
                   ? { cls: "corp", label: "Onaylı Galeri" }
                   : null;
                 const loc = parseCity(i.city);
                 return (
-                  <article key={i.id} className="vit-card">
+                  <article key={i.id} className={`vit-card${i.status === "sold" ? " is-sold" : ""}`}>
                     <div className="vit-media">
                       <a
                         href={`/ilan/${i.id}`}
@@ -821,6 +823,7 @@ export default function HomeClient({
                           <i /> {badge.label}
                         </span>
                       )}
+                      {i.status === "sold" && <span className="vit-sold-ribbon">SATILDI</span>}
                       <button
                         type="button"
                         className={saved ? "fav saved" : "fav"}

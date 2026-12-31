@@ -229,8 +229,6 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
       /* Kurumsal hesap kontrolü */
       let orgId: string | null = null;
-      let orgName: string | null = null;
-      let isCorporateVerified = false;
 
       if (sellerType === "kurumsal") {
         const { data: mem } = await supabase
@@ -245,11 +243,6 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           );
         }
         orgId = mem.organization_id;
-        const org = Array.isArray(mem.organizations)
-          ? mem.organizations[0]
-          : mem.organizations;
-        orgName = org?.name || "Kurumsal Mağaza";
-        isCorporateVerified = org?.verification_status === "approved";
       }
 
       const wantsCondition = hasVehicleCondition(condition);

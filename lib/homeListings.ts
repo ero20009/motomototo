@@ -70,7 +70,7 @@ export async function fetchHomeListings(
   let q = supabase
     .from("listings")
     .select(HOME_LISTING_COLUMNS)
-    .eq("status", "active");
+    .in("status", ["active", "sold"]);
 
   if (filters.category && filters.category !== "Tümü") q = q.eq("category", filters.category);
   if (filters.brand) q = q.eq("brand", filters.brand);
