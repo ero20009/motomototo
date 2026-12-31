@@ -431,16 +431,17 @@ export default function AdminPage() {
         if (max !== null && !Number.isNaN(max)) q = q.lte("price", max);
         return q;
       };
-      let { data, count, error } = await build(true);
-      if (error && /relationship|embed|schema cache/i.test(error.message || "")) {
-        ({ data, count, error } = await build(false));
+      type Res = { data: unknown; count: number | null; error: { message: string } | null };
+      let res = (await build(true)) as unknown as Res;
+      if (res.error && /relationship|embed|schema cache/i.test(res.error.message || "")) {
+        res = (await build(false)) as unknown as Res;
       }
       if (cancelled) return;
-      if (error) setQueryError("İlan sorgusu: " + error.message);
+      if (res.error) setQueryError("İlan sorgusu: " + res.error.message);
       else setQueryError(null);
-      const rows = (data as ListingRow[]) || [];
+      const rows = (res.data as ListingRow[]) || [];
       setListings(rows);
-      setListingTotal(count || 0);
+      setListingTotal(res.count || 0);
       loadCovers(rows.map((l) => l.id));
       loadOwners(rows);
     }
