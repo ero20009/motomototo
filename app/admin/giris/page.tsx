@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Script from "next/script";
 import { ArrowLeft, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
+
+/* Turnstile token'ı tek kullanımlıktır; tekrar denemede süresi dolmuş sayılır. */
+function friendlyAuthError(message: string): string {
+  if (message.includes("timeout-or-duplicate")) {
+    return "Güvenlik doğrulaması geçersiz veya süresi doldu. Lütfen tekrar deneyin.";
+  }
+  return message;
+}
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -15,12 +23,42 @@ export default function AdminLoginPage() {
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+  const turnstileWrapRef = useRef<HTMLDivElement>(null);
+  const turnstileIdRef = useRef<string | null>(null);
+
+  /* Turnstile: açık render; token tek kullanımlık olduğu için her denemeden sonra sıfırlanır. */
+  const renderTurnstile = useCallback(() => {
+    const w = window as unknown as {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: {
+            sitekey: string;
+            callback: (t: string) => void;
+            "expired-callback": () => void;
+            "error-callback": () => void;
+          }
+        ) => string;
+      };
+    };
+    if (!turnstileSiteKey || !w.turnstile || !turnstileWrapRef.current || turnstileIdRef.current) return;
+    turnstileIdRef.current = w.turnstile.render(turnstileWrapRef.current, {
+      sitekey: turnstileSiteKey,
+      callback: (t) => setTurnstileToken(t),
+      "expired-callback": () => setTurnstileToken(null),
+      "error-callback": () => setTurnstileToken(null),
+    });
+  }, [turnstileSiteKey]);
+
+  const resetTurnstile = () => {
+    setTurnstileToken(null);
+    const w = window as unknown as { turnstile?: { reset: (id: string) => void } };
+    if (w.turnstile && turnstileIdRef.current) w.turnstile.reset(turnstileIdRef.current);
+  };
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      (window as unknown as { onTurnstileSuccess?: (t: string) => void }).onTurnstileSuccess = (t: string) => setTurnstileToken(t);
-    }
-  }, []);
+    renderTurnstile();
+  }, [renderTurnstile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,8 +75,9 @@ export default function AdminLoginPage() {
       password,
       options: captchaOptions,
     });
+    resetTurnstile();
     if (error) {
-      setMsg({ type: "err", text: "Giriş başarısız: " + error.message });
+      setMsg({ type: "err", text: "Giriş başarısız: " + friendlyAuthError(error.message) });
       setLoading(false);
       return;
     }
@@ -131,8 +170,12 @@ export default function AdminLoginPage() {
               </div>
               {turnstileSiteKey && (
                 <div style={{ display: "flex", justifyContent: "center" }}>
-                  <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
-                  <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-callback="onTurnstileSuccess"></div>
+                  <Script
+                    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                    strategy="afterInteractive"
+                    onLoad={renderTurnstile}
+                  />
+                  <div ref={turnstileWrapRef} />
                 </div>
               )}
 
