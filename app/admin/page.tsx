@@ -1227,7 +1227,7 @@ export default function AdminPage() {
                 </div>
                 <p className="pn-note" style={{ marginTop: 0 }}>Yönetici yetkisi yalnızca Supabase SQL ile verilir. Bu ekranda yönetici yetkisi değiştirilmez.</p>
                 {emailsUnavailable && (
-                  <p className="pn-note" style={{ marginTop: 0, color: "#b91c1c" }}>E-posta adresleri şu an okunamıyor. Supabase SQL Editor'de <b>0018_admin_user_emails.sql</b> dosyasını çalıştırın.</p>
+                  <p className="pn-note" style={{ marginTop: 0, color: "#b91c1c" }}>E-posta adresleri şu an okunamıyor. Supabase SQL Editor ortamında <b>0018_admin_user_emails.sql</b> dosyasını çalıştırın.</p>
                 )}
                 {profiles.length === 0 ? (
                   <div className="pn-empty"><b>Kullanıcı bulunamadı.</b></div>
