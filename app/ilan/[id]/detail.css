@@ -506,6 +506,20 @@
   padding: 40px 70px;
   backdrop-filter: blur(3px);
 }
+.vd-lb-stage {
+  max-width: 100%;
+  max-height: 88vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.vd-lb-stage.zoomed {
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: auto;
+  cursor: zoom-out;
+}
 .vd-lb-img {
   max-width: 100%;
   max-height: 88vh;

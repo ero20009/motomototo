@@ -101,6 +101,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
 
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  const [zoom, setZoom] = useState(false);
 
   const [showPhone, setShowPhone] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
@@ -133,11 +134,17 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             : status;
 
   const next = useCallback(
-    () => setActive((i) => (i + 1) % images.length),
+    () => {
+      setZoom(false);
+      setActive((i) => (i + 1) % images.length);
+    },
     [images.length]
   );
   const prev = useCallback(
-    () => setActive((i) => (i - 1 + images.length) % images.length),
+    () => {
+      setZoom(false);
+      setActive((i) => (i - 1 + images.length) % images.length);
+    },
     [images.length]
   );
 
@@ -231,7 +238,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "Escape") { setZoom(false); setLightbox(false); }
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -776,12 +783,12 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
           aria-modal="true"
           aria-label={`${title} fotoğraf görüntüleyici`}
           data-lenis-prevent
-          onClick={() => setLightbox(false)}
+          onClick={() => { setZoom(false); setLightbox(false); }}
         >
           <button
             type="button"
             className="vd-lb-close"
-            onClick={() => setLightbox(false)}
+            onClick={() => { setZoom(false); setLightbox(false); }}
             aria-label="Kapat"
           >
             <X size={24} />
@@ -798,17 +805,27 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             </button>
           )}
 
-          <Image
-            key={images[active].url}
-            className="vd-lb-img"
-            src={images[active].url}
-            alt={`${title} fotoğraf ${active + 1}`}
-            width={1200}
-            height={800}
-            quality={95}
-            style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "88vh" }}
+          <div
+            className={`vd-lb-stage${zoom ? " zoomed" : ""}`}
             onClick={(e) => e.stopPropagation()}
-          />
+          >
+            <Image
+              key={images[active].url}
+              className="vd-lb-img"
+              src={images[active].url}
+              alt={`${title} fotoğraf ${active + 1}`}
+              width={1200}
+              height={800}
+              quality={95}
+              sizes={zoom ? "3000px" : "100vw"}
+              style={
+                zoom
+                  ? { width: "auto", height: "auto", maxWidth: "none", maxHeight: "none", cursor: "zoom-out" }
+                  : { width: "auto", height: "auto", maxWidth: "100%", maxHeight: "88vh", cursor: "zoom-in" }
+              }
+              onClick={() => setZoom((z) => !z)}
+            />
+          </div>
 
           {images.length > 1 && (
             <button

@@ -36,6 +36,11 @@ import VehicleFeaturesFields from "../VehicleFeaturesFields";
 /* Bir ilanın yayına alınabilmesi için zorunlu en az fotoğraf sayısı */
 const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 15;
+/* Yükleme sınırları: çok büyük dosyalar tarayıcıda donmaya yol açmasın */
+const MAX_FILE_MB = 25;
+const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+const MAX_PIXELS = 60_000_000;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 async function encodeImage(file: File): Promise<{ blob: Blob; ext: string; contentType: string }> {
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -44,6 +49,8 @@ async function encodeImage(file: File): Promise<{ blob: Blob; ext: string; conte
     i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
     i.src = URL.createObjectURL(file);
   });
+  if (!img.width || !img.height) throw new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin.");
+  if (img.width * img.height > MAX_PIXELS) throw new Error("Fotoğraf çözünürlüğü çok yüksek. Lütfen daha küçük bir fotoğraf seçin.");
   const maxWidth = 3000;
   const scale = img.width > maxWidth ? maxWidth / img.width : 1;
   const canvas = document.createElement("canvas");
@@ -117,8 +124,23 @@ export default function CreateListingPage() {
       setErrorMsg(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.`);
       return;
     }
-    const accepted = incoming.slice(0, room);
-    setErrorMsg(null);
+    const valid: File[] = [];
+    let rejected = 0;
+    for (const f of incoming) {
+      if (!ALLOWED_IMAGE_TYPES.includes(f.type) || f.size === 0 || f.size > MAX_FILE_BYTES) {
+        rejected += 1;
+        continue;
+      }
+      valid.push(f);
+    }
+    if (valid.length === 0) {
+      setErrorMsg(`Fotoğraf eklenemedi. Yalnızca JPG, PNG veya WebP ve en fazla ${MAX_FILE_MB} MB dosyalar kabul edilir.`);
+      return;
+    }
+    const accepted = valid.slice(0, room);
+    if (rejected > 0) setErrorMsg(`${rejected} fotoğraf eklenmedi. Yalnızca JPG, PNG veya WebP ve en fazla ${MAX_FILE_MB} MB dosyalar kabul edilir.`);
+    else if (valid.length > room) setErrorMsg(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.`);
+    else setErrorMsg(null);
     setFiles((prev) => [...prev, ...accepted]);
     setPreviews((prev) => [...prev, ...accepted.map((f) => URL.createObjectURL(f))]);
   };
@@ -210,7 +232,7 @@ export default function CreateListingPage() {
       if (insertError) throw insertError;
       inserted = data as { id: string };
 
-      setStatusText("Fotoğraflar WebP formatına dönüştürülüp CDN'e yükleniyor…");
+      setStatusText("Fotoğraflar optimize edilip CDN'e yükleniyor…");
       for (let i = 0; i < files.length; i++) {
         const storageKey = await compressAndUploadWebP(files[i], user.id, inserted!.id);
         uploadedKeys.push(storageKey);
@@ -401,7 +423,7 @@ export default function CreateListingPage() {
               {orgId ? <><Building2 size={13} /> Kurumsal Mağaza: {orgName} · Sınırsız İlan</> : <><User size={13} /> Bireysel Hesap · 1 Ücretsiz İlan Hakkı</>}
             </div>
             <h1>Araç İlanı<br /><em>Yayınla</em></h1>
-            <p>Araç bilgilerini eksiksiz doldurun. Fotoğraflarınız otomatik olarak WebP formatına optimize edilir ve CDN&apos;e yüklenir.</p>
+            <p>Araç bilgilerini eksiksiz doldurun. Fotoğraflarınız otomatik olarak optimize edilir ve CDN&apos;e yüklenir.</p>
           </div>
         </div>
 
@@ -731,7 +753,7 @@ export default function CreateListingPage() {
                         ? files.length >= MIN_PHOTOS
                           ? <div className="iv-upload-ok">✓ {files.length} fotoğraf seçildi · İlk fotoğraf vitrin kapağı olacak</div>
                           : <div className="iv-upload-warn">{files.length} fotoğraf seçildi · En az {MIN_PHOTOS} fotoğraf gerekli</div>
-                        : <div className="iv-upload-desc">En az {MIN_PHOTOS}, en fazla {MAX_PHOTOS} adet · JPG, PNG, WebP · Otomatik WebP optimize</div>}
+                        : <div className="iv-upload-desc">En az {MIN_PHOTOS}, en fazla {MAX_PHOTOS} adet · JPG, PNG, WebP · Otomatik optimize · en fazla 25 MB</div>}
                     </div>
                     <span className="iv-upload-count">{files.length} / {MAX_PHOTOS}</span>
                   </div>
@@ -741,7 +763,7 @@ export default function CreateListingPage() {
                   <div className="iv-thumbs">
                     {previews.map((url, i) => (
                       <div className="iv-thumb" key={url}>
-                        <Image src={url} alt={`Araç fotoğrafı ${i + 1}`} fill sizes="96px" />
+                        <Image src={url} alt={`Araç fotoğrafı ${i + 1}`} fill sizes="96px" quality={95} />
                         <span className="iv-thumb-no">{i + 1}</span>
                         {i === 0 && <span className="iv-thumb-cover">Kapak</span>}
                         <button type="button" className="iv-thumb-del" onClick={() => removeFile(i)} aria-label={`${i + 1}. fotoğrafı kaldır`}>

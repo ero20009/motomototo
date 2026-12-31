@@ -47,6 +47,11 @@ interface Props {
 /* Bir ilanın yayına alınabilmesi için zorunlu en az fotoğraf sayısı */
 const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 10;
+/* Yükleme sınırları: çok büyük dosyalar tarayıcıda donmaya yol açmasın */
+const MAX_FILE_MB = 25;
+const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+const MAX_PIXELS = 60_000_000;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const FUELS = ["Benzin", "Dizel", "Hibrit", "Elektrik", "LPG"];
 const GEARS = ["Otomatik", "Manuel"];
@@ -96,8 +101,23 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       setError(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.`);
       return;
     }
-    const accepted = incoming.slice(0, room);
-    setError(null);
+    const valid: File[] = [];
+    let rejected = 0;
+    for (const f of incoming) {
+      if (!ALLOWED_IMAGE_TYPES.includes(f.type) || f.size === 0 || f.size > MAX_FILE_BYTES) {
+        rejected += 1;
+        continue;
+      }
+      valid.push(f);
+    }
+    if (valid.length === 0) {
+      setError(`Fotoğraf eklenemedi. Yalnızca JPG, PNG veya WebP ve en fazla ${MAX_FILE_MB} MB dosyalar kabul edilir.`);
+      return;
+    }
+    const accepted = valid.slice(0, room);
+    if (rejected > 0) setError(`${rejected} fotoğraf eklenmedi. Yalnızca JPG, PNG veya WebP ve en fazla ${MAX_FILE_MB} MB dosyalar kabul edilir.`);
+    else if (valid.length > room) setError(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.`);
+    else setError(null);
     setFiles((prev) => [...prev, ...accepted]);
     setPreviews((prev) => [...prev, ...accepted.map((f) => URL.createObjectURL(f))]);
   };
@@ -136,6 +156,8 @@ export default function QuickListingModal({ onListingAdded }: Props) {
       i.onerror = () => reject(new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin."));
       i.src = URL.createObjectURL(file);
     });
+    if (!img.width || !img.height) throw new Error("Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP bir fotoğraf seçin.");
+    if (img.width * img.height > MAX_PIXELS) throw new Error("Fotoğraf çözünürlüğü çok yüksek. Lütfen daha küçük bir fotoğraf seçin.");
     const max = 3000;
     const scale = img.width > max ? max / img.width : 1;
     const canvas = document.createElement("canvas");
@@ -795,7 +817,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
 
           {/* Fotoğraf */}
           <div className="qlm-upload">
-            <span className="qlm-upload-label">Araç Fotoğrafları (en az {MIN_PHOTOS} zorunlu · WebP · CDN)</span>
+            <span className="qlm-upload-label">Araç Fotoğrafları (en az {MIN_PHOTOS} zorunlu · en fazla 25 MB · otomatik optimize)</span>
             <label className="qlm-upload-box">
               <input
                 type="file"
@@ -814,7 +836,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
               <div className="qlm-thumbs">
                 {previews.map((url, i) => (
                   <div className="qlm-thumb" key={url}>
-                    <Image src={url} alt={`Araç fotoğrafı ${i + 1}`} fill sizes="96px" />
+                    <Image src={url} alt={`Araç fotoğrafı ${i + 1}`} fill sizes="96px" quality={95} />
                     <span className="qlm-thumb-no">{i + 1}</span>
                     {i === 0 && <span className="qlm-thumb-cover">Kapak</span>}
                     <button type="button" className="qlm-thumb-del" onClick={() => removeFile(i)} aria-label={`${i + 1}. fotoğrafı kaldır`}>

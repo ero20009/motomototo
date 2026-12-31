@@ -1135,7 +1135,7 @@ export default function AdminPage() {
                     <article key={l.id} className="adm-row">
                       <div className="adm-cell adm-cell-listing">
                         <a href={`/ilan/${l.id}`} className="adm-thumb" aria-label={listingTitle(l)}>
-                          <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={92} height={66} loading="lazy" />
+                          <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={92} height={66} quality={95} loading="lazy" />
                         </a>
                         <div className="adm-listing-info">
                           <a href={`/ilan/${l.id}`} className="adm-row-title">{listingTitle(l)}</a>
@@ -1356,7 +1356,7 @@ export default function AdminPage() {
                       <article key={l.id} className="adm-row">
                         <div className="adm-cell adm-cell-listing">
                           <a href={`/ilan/${l.id}`} className="adm-thumb" aria-label={listingTitle(l)}>
-                            <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={92} height={66} loading="lazy" />
+                            <Image src={coverUrl(l.id)} alt={listingTitle(l)} width={92} height={66} quality={95} loading="lazy" />
                           </a>
                           <div className="adm-listing-info">
                             <a href={`/ilan/${l.id}`} className="adm-row-title">{listingTitle(l)}</a>
@@ -1570,7 +1570,7 @@ export default function AdminPage() {
                     const url = supabase.storage.from("listing-images").getPublicUrl(m.storage_key).data.publicUrl;
                     return (
                       <a key={m.id} href={url} target="_blank" rel="noreferrer">
-                        <Image src={url} alt="İlan fotoğrafı" width={120} height={90} />
+                        <Image src={url} alt="İlan fotoğrafı" width={120} height={90} quality={95} />
                       </a>
                     );
                   })}
