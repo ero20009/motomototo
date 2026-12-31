@@ -32,7 +32,7 @@ import CountUp from "./components/CountUp";
 import { scrollToId } from "@/lib/scroll";
 import { useFavorites } from "@/lib/favorites";
 import { saveSearch } from "@/lib/savedSearches";
-import { fetchHomeListings, HOME_PAGE_SIZE } from "@/lib/homeListings";
+import { fetchHomeListings, HOME_PAGE_SIZE, type HomeFilters, type HomeSort } from "@/lib/homeListings";
 import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { DISTRICTS_BY_PROVINCE } from "@/lib/districts";
 import {
@@ -64,11 +64,6 @@ function onImgError(e: SyntheticEvent<HTMLImageElement>) {
   }
 }
 
-function toNumberOrNull(value: string): number | null {
-  if (value.trim() === "") return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 export default function HomeClient({
   initialListings = [],
 }: {
@@ -161,6 +156,28 @@ export default function HomeClient({
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const nextOffset = useRef(initialListings.length);
 
+  const filters: HomeFilters = useMemo(
+    () => ({
+      category,
+      brand,
+      model,
+      province,
+      district,
+      q,
+      currency: currencyFilter,
+      priceMin,
+      priceMax,
+      yearMin,
+      yearMax,
+      kmMin,
+      kmMax,
+      fuel,
+      gear,
+      seller,
+    }),
+    [category, brand, model, province, district, q, currencyFilter, priceMin, priceMax, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller]
+  );
+
   const handleListingAdded = useCallback(
     (newListing: ListingCard) => {
       setLiveListings((prev) => [newListing, ...prev]);
@@ -170,13 +187,36 @@ export default function HomeClient({
     [router]
   );
 
-  const loadMore = async () => {
+  /* Filtre veya sıralama değişince ilk sayfayı sunucudan yeniden çek. */
+  useEffect(() => {
+    let cancelled = false;
+    async function run() {
+      setLoadingMore(true);
+      setLoadMoreError(null);
+      try {
+        const next = await fetchHomeListings(0, HOME_PAGE_SIZE - 1, filters, sort as HomeSort);
+        if (cancelled) return;
+        setLiveListings(next);
+        nextOffset.current = next.length;
+        setHasMore(next.length === HOME_PAGE_SIZE);
+      } catch {
+        if (!cancelled) setLoadMoreError("İlanlar şu an yüklenemedi. Lütfen tekrar deneyin.");
+      }
+      if (!cancelled) setLoadingMore(false);
+    }
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, sort]);
+
+  const loadMore = useCallback(async () => {
     if (loadingMore) return;
     setLoadingMore(true);
     setLoadMoreError(null);
     try {
       const from = nextOffset.current;
-      const next = await fetchHomeListings(from, from + HOME_PAGE_SIZE - 1);
+      const next = await fetchHomeListings(from, from + HOME_PAGE_SIZE - 1, filters, sort as HomeSort);
       nextOffset.current = from + next.length;
       setLiveListings((prev) => {
         const seen = new Set(prev.map((p) => p.id));
@@ -187,7 +227,7 @@ export default function HomeClient({
       setLoadMoreError("İlanlar şu an yüklenemedi. Lütfen tekrar deneyin.");
     }
     setLoadingMore(false);
-  };
+  }, [loadingMore, filters, sort]);
 
   useEffect(() => {
     if (!loggedIn) return;
@@ -303,61 +343,9 @@ export default function HomeClient({
   };
 
   const list = useMemo(() => {
-    const needle = q.trim().toLocaleLowerCase("tr-TR");
-    const districtNeedle = district.trim().toLocaleLowerCase("tr-TR");
-    const pMin = toNumberOrNull(priceMin);
-    const pMax = toNumberOrNull(priceMax);
-    const yMin = toNumberOrNull(yearMin);
-    const yMax = toNumberOrNull(yearMax);
-    const kMin = toNumberOrNull(kmMin);
-    const kMax = toNumberOrNull(kmMax);
-
-    const out = liveListings.filter((i) => {
-      if (category !== "Tümü" && i.category !== category) return false;
-      if (brand && i.brand !== brand) return false;
-      if (model && i.model !== model) return false;
-
-      const loc = parseCity(i.city);
-      if (province && loc.province !== province) return false;
-      if (
-        districtNeedle &&
-        !`${loc.district} ${i.city}`.toLocaleLowerCase("tr-TR").includes(districtNeedle)
-      )
-        return false;
-
-      if (needle) {
-        const hay = `${i.brand} ${i.model} ${i.year} ${i.city} ${i.category} ${i.fuel} ${i.gear} ${i.id}`.toLocaleLowerCase("tr-TR");
-        if (!hay.includes(needle)) return false;
-      }
-
-      const price = Number(i.price) || 0;
-      if (currencyFilter && i.currency !== currencyFilter) return false;
-      if (pMin !== null && price < pMin) return false;
-      if (pMax !== null && price > pMax) return false;
-
-      if (yMin !== null && i.year < yMin) return false;
-      if (yMax !== null && i.year > yMax) return false;
-
-      if (kMin !== null && i.mileage < kMin) return false;
-      if (kMax !== null && i.mileage > kMax) return false;
-
-      if (fuel && i.fuel !== fuel) return false;
-      if (gear && i.gear !== gear) return false;
-      if (seller && i.sellerType !== seller) return false;
-      if (onlyFavs && !favs.includes(i.id)) return false;
-      return true;
-    });
-
-    const price = (x: ListingCard) => Number(x.price) || 0;
-    const time = (x: ListingCard) => (x.createdAt ? new Date(x.createdAt).getTime() : 0);
-    if (sort === "price_asc") out.sort((a, b) => price(a) - price(b));
-    if (sort === "price_desc") out.sort((a, b) => price(b) - price(a));
-    if (sort === "year_desc") out.sort((a, b) => b.year - a.year);
-    if (sort === "year_asc") out.sort((a, b) => a.year - b.year);
-    if (sort === "km_asc") out.sort((a, b) => a.mileage - b.mileage);
-    if (sort === "newest") out.sort((a, b) => time(b) - time(a));
-    return out;
-  }, [liveListings, category, q, brand, model, province, district, priceMin, priceMax, currencyFilter, yearMin, yearMax, kmMin, kmMax, fuel, gear, seller, sort, onlyFavs, favs]);
+    if (!onlyFavs) return liveListings;
+    return liveListings.filter((i) => favs.includes(i.id));
+  }, [liveListings, onlyFavs, favs]);
 
   const reset = () => {
     setCategory("Tümü");

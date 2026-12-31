@@ -3,6 +3,34 @@ import type { ListingCard } from "@/lib/listings";
 /** Ana sayfa vitrini: sayfa başına ilan sayısı ve çekilecek alanlar. */
 export const HOME_PAGE_SIZE = 24;
 
+export type HomeFilters = {
+  category?: string;
+  brand?: string;
+  model?: string;
+  province?: string;
+  district?: string;
+  q?: string;
+  currency?: string;
+  priceMin?: string;
+  priceMax?: string;
+  yearMin?: string;
+  yearMax?: string;
+  kmMin?: string;
+  kmMax?: string;
+  fuel?: string;
+  gear?: string;
+  seller?: string;
+};
+
+export type HomeSort =
+  | "default"
+  | "price_asc"
+  | "price_desc"
+  | "year_desc"
+  | "year_asc"
+  | "km_asc"
+  | "newest";
+
 export const HOME_LISTING_COLUMNS =
   "id, listing_no, category, brand, model, year, mileage, fuel_type, transmission, price, currency, city, created_at, status, is_featured, featured_until, boost_score, organization_id";
 
@@ -31,17 +59,62 @@ type HomeRow = {
  * Ana sayfa ilanlarını verilen aralıkta getirir.
  * Yalnızca kart için gereken alanlar seçilir; tüm tablo çekilmez.
  */
-export async function fetchHomeListings(from: number, to: number): Promise<ListingCard[]> {
+export async function fetchHomeListings(
+  from: number,
+  to: number,
+  filters: HomeFilters = {},
+  sort: HomeSort = "default"
+): Promise<ListingCard[]> {
   /* Supabase istemcisi yalnızca sorgu anında yüklenir; ana sayfanın ilk paketine girmez. */
   const { supabase } = await import("@/lib/supabase");
-  const { data, error } = await supabase
+  let q = supabase
     .from("listings")
     .select(HOME_LISTING_COLUMNS)
-    .eq("status", "active")
-    .order("is_featured", { ascending: false })
-    .order("boost_score", { ascending: false })
-    .order("created_at", { ascending: false })
-    .range(from, to);
+    .eq("status", "active");
+
+  if (filters.category && filters.category !== "Tümü") q = q.eq("category", filters.category);
+  if (filters.brand) q = q.eq("brand", filters.brand);
+  if (filters.model) q = q.eq("model", filters.model);
+  if (filters.province) q = q.ilike("city", `${filters.province}%`);
+  if (filters.district) q = q.ilike("city", `%${filters.district}%`);
+  if (filters.currency) q = q.eq("currency", filters.currency);
+  if (filters.fuel) q = q.eq("fuel_type", filters.fuel);
+  if (filters.gear) q = q.eq("transmission", filters.gear);
+  if (filters.seller === "Galeri") q = q.not("organization_id", "is", null);
+  if (filters.seller === "Bireysel") q = q.is("organization_id", null);
+
+  const pMin = filters.priceMin?.trim() ? Number(filters.priceMin) : null;
+  const pMax = filters.priceMax?.trim() ? Number(filters.priceMax) : null;
+  if (pMin !== null && Number.isFinite(pMin)) q = q.gte("price", pMin);
+  if (pMax !== null && Number.isFinite(pMax)) q = q.lte("price", pMax);
+  const yMin = filters.yearMin?.trim() ? Number(filters.yearMin) : null;
+  const yMax = filters.yearMax?.trim() ? Number(filters.yearMax) : null;
+  if (yMin !== null && Number.isFinite(yMin)) q = q.gte("year", yMin);
+  if (yMax !== null && Number.isFinite(yMax)) q = q.lte("year", yMax);
+  const kMin = filters.kmMin?.trim() ? Number(filters.kmMin) : null;
+  const kMax = filters.kmMax?.trim() ? Number(filters.kmMax) : null;
+  if (kMin !== null && Number.isFinite(kMin)) q = q.gte("mileage", kMin);
+  if (kMax !== null && Number.isFinite(kMax)) q = q.lte("mileage", kMax);
+
+  const needle = filters.q?.trim();
+  if (needle) {
+    const safe = needle.replace(/,/g, " ");
+    const parts = [`brand.ilike.%${safe}%`, `model.ilike.%${safe}%`, `city.ilike.%${safe}%`, `category.ilike.%${safe}%`, `fuel_type.ilike.%${safe}%`, `transmission.ilike.%${safe}%`];
+    if (/^\d+$/.test(safe)) parts.push(`year.eq.${safe}`);
+    q = q.or(parts.join(","));
+  }
+
+  if (sort === "price_asc") q = q.order("price", { ascending: true });
+  else if (sort === "price_desc") q = q.order("price", { ascending: false });
+  else if (sort === "year_desc") q = q.order("year", { ascending: false });
+  else if (sort === "year_asc") q = q.order("year", { ascending: true });
+  else if (sort === "km_asc") q = q.order("mileage", { ascending: true });
+  else if (sort === "newest") q = q.order("created_at", { ascending: false });
+  else {
+    q = q.order("is_featured", { ascending: false }).order("boost_score", { ascending: false }).order("created_at", { ascending: false });
+  }
+
+  const { data, error } = await q.range(from, to);
 
   if (error) console.error("listings sorgusu başarısız:", error.message);
   if (error || !data) return [];
