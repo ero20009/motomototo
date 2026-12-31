@@ -43,7 +43,12 @@ type ListingResult =
   | { status: "not_found" }
   | { status: "error"; message: string };
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const getListing = cache(async (id: string): Promise<ListingResult> => {
+  /* Geçersiz kimlik veritabanı hatası vermesin; ilan yok sayılır (404). */
+  if (!UUID_RE.test(id)) return { status: "not_found" };
+
   const first = await supabase
     .from("listings")
     .select(SELECT_WITH_DESCRIPTION)

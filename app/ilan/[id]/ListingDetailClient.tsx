@@ -343,6 +343,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                     fill
                     priority
                     fetchPriority="high"
+                    quality={95}
                     sizes="(max-width: 768px) 100vw, 942px"
                   />
                 </button>
@@ -382,7 +383,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                       aria-current={i === active}
                       onClick={() => setActive(i)}
                     >
-                      <Image src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} width={104} height={70} loading="lazy" />
+                      <Image src={m.url} alt={`${listing.brand} ${listing.model} önizleme ${i + 1}`} width={104} height={70} quality={95} loading="lazy" />
                     </button>
                   ))}
                 </div>
@@ -621,7 +622,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               {similar.map((s) => (
                 <a key={s.id} className="vd-sim-card" href={`/ilan/${s.id}`}>
                   <div className="vd-sim-media">
-                    <Image src={s.image} alt={`${s.year} ${s.brand} ${s.model}`} fill sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" />
+                    <Image src={s.image} alt={`${s.year} ${s.brand} ${s.model}`} fill quality={95} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" />
                   </div>
                   <div className="vd-sim-body">
                     <h3>{s.brand} {s.model}</h3>
@@ -804,6 +805,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
             alt={`${title} fotoğraf ${active + 1}`}
             width={1200}
             height={800}
+            quality={95}
             style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "88vh" }}
             onClick={(e) => e.stopPropagation()}
           />
