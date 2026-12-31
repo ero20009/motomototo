@@ -206,6 +206,7 @@ export default function AdminPage() {
 
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [userEmails, setUserEmails] = useState<Record<string, string>>({});
+  const [emailsUnavailable, setEmailsUnavailable] = useState(false);
   const [userTotal, setUserTotal] = useState(0);
   const [userPage, setUserPage] = useState(0);
   const [userQuery, setUserQuery] = useState("");
@@ -497,13 +498,38 @@ export default function AdminPage() {
     if (!isAdmin) return;
     let cancelled = false;
     async function load() {
+      const { data: mailRows, error: mailError } = await supabase.rpc("admin_user_emails");
+      if (cancelled) return;
+      setEmailsUnavailable(Boolean(mailError));
+      const map: Record<string, string> = {};
+      if (Array.isArray(mailRows)) {
+        (mailRows as { id: string; email: string | null }[]).forEach((r) => {
+          if (r.email) map[r.id] = r.email;
+        });
+      }
+      setUserEmails(map);
+      const term = userQuery.trim();
+      if (term.includes("@") && Array.isArray(mailRows)) {
+        const ids = Object.entries(map).filter(([, m]) => m.toLowerCase().includes(term.toLowerCase())).map(([id]) => id);
+        let eq = supabase
+          .from("profiles")
+          .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, is_approved, created_at", { count: "exact" })
+          .order("created_at", { ascending: false })
+          .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
+        eq = ids.length ? eq.in("id", ids) : eq.eq("id", "00000000-0000-0000-0000-000000000000");
+        const { data: eData, count: eCount, error: eError } = await eq;
+        if (cancelled) return;
+        if (eError) setQueryError("Üye sorgusu: " + eError.message);
+        setProfiles((eData as ProfileRow[]) || []);
+        setUserTotal(eCount || 0);
+        return;
+      }
       let q = supabase
         .from("profiles")
         .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, is_approved, created_at", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
-      if (userQuery.trim()) {
-        const term = userQuery.trim();
+      if (term) {
         q = q.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
       }
       const { data, count, error } = await q;
@@ -511,14 +537,6 @@ export default function AdminPage() {
       if (error) setQueryError("Üye sorgusu: " + error.message);
       setProfiles((data as ProfileRow[]) || []);
       setUserTotal(count || 0);
-      const { data: mailRows } = await supabase.rpc("admin_user_emails");
-      if (!cancelled && Array.isArray(mailRows)) {
-        const map: Record<string, string> = {};
-        (mailRows as { id: string; email: string | null }[]).forEach((r) => {
-          if (r.email) map[r.id] = r.email;
-        });
-        setUserEmails(map);
-      }
     }
     load();
     return () => {
@@ -1204,10 +1222,13 @@ export default function AdminPage() {
                     <p>{userTotal} kullanıcı · onay, engelleme ve işaretleme · sayfa {userPage + 1} / {userPages}</p>
                   </div>
                   <div className="adm-filters">
-                    <input type="search" placeholder="Ad, telefon" value={userQuery} onChange={(e) => { setUserQuery(e.target.value); setUserPage(0); }} />
+                    <input type="search" placeholder="Ad, e-posta, telefon" value={userQuery} onChange={(e) => { setUserQuery(e.target.value); setUserPage(0); }} />
                   </div>
                 </div>
                 <p className="pn-note" style={{ marginTop: 0 }}>Yönetici yetkisi yalnızca Supabase SQL ile verilir. Bu ekranda yönetici yetkisi değiştirilmez.</p>
+                {emailsUnavailable && (
+                  <p className="pn-note" style={{ marginTop: 0, color: "#b91c1c" }}>E-posta adresleri şu an okunamıyor. Supabase SQL Editor'de <b>0018_admin_user_emails.sql</b> dosyasını çalıştırın.</p>
+                )}
                 {profiles.length === 0 ? (
                   <div className="pn-empty"><b>Kullanıcı bulunamadı.</b></div>
                 ) : (
@@ -1223,9 +1244,9 @@ export default function AdminPage() {
                       return (
                         <article key={p.id} className="adm-row adm-row-user">
                           <div className="adm-cell">
-                            <div className="adm-row-title">{p.full_name || "İsimsiz kullanıcı"}</div>
+                            <div className="adm-row-title">{p.full_name || userEmails[p.id] || "İsimsiz kullanıcı"}</div>
                             <div className="adm-row-meta">
-                              {userEmails[p.id] && <span>{userEmails[p.id]}</span>}
+                              <span><b>E-posta:</b> {userEmails[p.id] || "—"}</span>
                               <span>ID: {shortId(p.id)}</span>
                               {p.phone && <span>{p.phone}</span>}
                               {p.created_at && <span>{new Date(p.created_at).toLocaleDateString("tr-TR")}</span>}
