@@ -138,6 +138,7 @@ export default function PanelPage() {
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [notApproved, setNotApproved] = useState(false);
+  const [listingsError, setListingsError] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -226,6 +227,11 @@ export default function PanelPage() {
         if (p.address) setAddress(p.address);
       }
 
+      if (listRes.error) {
+        setListingsError(listRes.error.message || "İlanlar okunamadı.");
+      } else {
+        setListingsError(null);
+      }
       const my = (listRes.data as ListingRow[]) || [];
       setMyListings(my);
       const myIds = my.map((l) => l.id);
@@ -616,6 +622,12 @@ export default function PanelPage() {
               {notApproved && (
                 <div className="pn-alert err" style={{ marginBottom: 12 }}>
                   Hesabınız henüz yönetici onaylı değil. Onaylanmadan ilan veremez ve mesaj yazamazsınız. Yönetici hesabıyla Panel → Kullanıcılar bölümünden üyeliğinizi onaylayın.
+                </div>
+              )}
+
+              {listingsError && (
+                <div className="pn-alert err" style={{ marginBottom: 12 }}>
+                  İlanlarınız okunamadı: {listingsError}
                 </div>
               )}
 

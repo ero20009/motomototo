@@ -409,25 +409,35 @@ export default function AdminPage() {
     if (!isAdmin) return;
     let cancelled = false;
     async function load() {
-      let q = supabase
-        .from("listings")
-        .select("id, user_id, brand, model, year, price, currency, city, description, status, is_featured, created_at, profiles(full_name, phone)", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(listingPage * PAGE_SIZE, listingPage * PAGE_SIZE + PAGE_SIZE - 1);
-      if (effectiveStatus !== "all") q = q.eq("status", effectiveStatus);
-      if (listingBrand.trim()) q = q.ilike("brand", `%${listingBrand.trim()}%`);
-      if (listingCity.trim()) q = q.ilike("city", `%${listingCity.trim()}%`);
-      if (listingQuery.trim()) {
-        const term = listingQuery.trim();
-        q = q.or(`brand.ilike.%${term}%,model.ilike.%${term}%,city.ilike.%${term}%`);
+      const build = (withProfile: boolean) => {
+        const cols = withProfile
+          ? "id, user_id, brand, model, year, price, currency, city, description, status, is_featured, created_at, profiles(full_name, phone)"
+          : "id, user_id, brand, model, year, price, currency, city, description, status, is_featured, created_at";
+        let q = supabase
+          .from("listings")
+          .select(cols, { count: "exact" })
+          .order("created_at", { ascending: false })
+          .range(listingPage * PAGE_SIZE, listingPage * PAGE_SIZE + PAGE_SIZE - 1);
+        if (effectiveStatus !== "all") q = q.eq("status", effectiveStatus);
+        if (listingBrand.trim()) q = q.ilike("brand", `%${listingBrand.trim()}%`);
+        if (listingCity.trim()) q = q.ilike("city", `%${listingCity.trim()}%`);
+        if (listingQuery.trim()) {
+          const term = listingQuery.trim();
+          q = q.or(`brand.ilike.%${term}%,model.ilike.%${term}%,city.ilike.%${term}%`);
+        }
+        const min = priceMin.trim() === "" ? null : Number(priceMin);
+        const max = priceMax.trim() === "" ? null : Number(priceMax);
+        if (min !== null && !Number.isNaN(min)) q = q.gte("price", min);
+        if (max !== null && !Number.isNaN(max)) q = q.lte("price", max);
+        return q;
+      };
+      let { data, count, error } = await build(true);
+      if (error && /relationship|embed|schema cache/i.test(error.message || "")) {
+        ({ data, count, error } = await build(false));
       }
-      const min = priceMin.trim() === "" ? null : Number(priceMin);
-      const max = priceMax.trim() === "" ? null : Number(priceMax);
-      if (min !== null && !Number.isNaN(min)) q = q.gte("price", min);
-      if (max !== null && !Number.isNaN(max)) q = q.lte("price", max);
-      const { data, count, error } = await q;
       if (cancelled) return;
       if (error) setQueryError("İlan sorgusu: " + error.message);
+      else setQueryError(null);
       const rows = (data as ListingRow[]) || [];
       setListings(rows);
       setListingTotal(count || 0);
