@@ -182,13 +182,19 @@ export default function CreateListingPage() {
     try {
       if (!user) throw new Error("İlan verebilmek için önce giriş yapmalısınız.");
       /* Hesap onayı: onaysız üye ilan kaydedemez */
-      const { data: prof } = await supabase
+      const { data: prof, error: profErr } = await supabase
         .from("profiles")
         .select("is_admin, is_approved")
         .eq("id", user.id)
         .maybeSingle();
+      if (profErr) {
+        throw new Error("Hesap bilgileri okunamadı: " + profErr.message);
+      }
       const profRow = prof as { is_admin?: boolean; is_approved?: boolean } | null;
-      if (profRow && !profRow.is_admin && profRow.is_approved === false) {
+      if (!profRow) {
+        throw new Error("Hesap bilgileri bulunamadı. Lütfen tekrar giriş yapın.");
+      }
+      if (!profRow.is_admin && profRow.is_approved === false) {
         throw new Error(
           "Hesabınız henüz yönetici onaylı değil. Onaylanmadan ilan veremezsiniz. Yönetici hesabıyla Panel → Kullanıcılar bölümünden üyeliğinizi onaylayın."
         );

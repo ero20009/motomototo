@@ -9,7 +9,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if current_user = 'service_role' then
+  if coalesce(auth.role(), '') = 'service_role' then
     return new;
   end if;
 
