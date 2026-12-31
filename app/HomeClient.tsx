@@ -833,9 +833,6 @@ export default function HomeClient({
                       >
                         <Heart size={18} fill={saved ? "currentColor" : "none"} />
                       </button>
-                      <a className="vit-hover" href={`/ilan/${i.id}`}>
-                        İlanı incele <ArrowRight size={14} />
-                      </a>
                     </div>
 
                     <div className="vit-body">
