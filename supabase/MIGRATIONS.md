@@ -25,6 +25,7 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 21. `migrations/0021_listing_approval.sql`
 22. `migrations/0022_fix_service_role_check.sql`
 23. `migrations/0023_security_fixes.sql`
+24. `migrations/0024_restore_anon_grants.sql`
 
 Notlar:
 - Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0023'ü çalıştırın.
