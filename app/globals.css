@@ -565,18 +565,21 @@ h1 { font-size: 42px; letter-spacing: -1.2px; }
 .vit-status.corp { background: #0f766e; }
 .vit-sold-ribbon {
   position: absolute;
-  top: 16px;
-  right: -38px;
+  top: 50%;
+  left: 50%;
   z-index: 4;
+  transform: translate(-50%, -50%) rotate(-10deg);
   background: #dc2626;
   color: #fff;
-  font-size: 12px;
+  font-size: 26px;
   font-weight: 900;
-  letter-spacing: .6px;
-  padding: 6px 46px;
-  transform: rotate(45deg);
-  box-shadow: 0 6px 14px rgba(220, 38, 38, .35);
+  letter-spacing: 2px;
+  padding: 10px 56px;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(220, 38, 38, .45);
   pointer-events: none;
+  white-space: nowrap;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .25);
 }
 .vit-card.is-sold .vit-media img { filter: grayscale(.4) brightness(.82); }
 .vit-card.is-sold { border-color: #fca5a5; }
