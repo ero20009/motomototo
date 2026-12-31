@@ -25,11 +25,6 @@
   filter: brightness(1.06) contrast(1.02) saturate(1.02);
 }
 
-/* Video: fotoğrafla aynı yerleşim; sessiz ve döngüde oynar. */
-.motomoto-video {
-  pointer-events: none;
-}
-
 /* Beyaz showroom ışığı: solda yazı zemini; üst/alt çizgiler kaldırıldı. */
 .motomoto-overlay {
   position: absolute;

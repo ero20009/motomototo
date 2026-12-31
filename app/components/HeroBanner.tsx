@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, Calendar, Car, MapPin, Search } from "lucide-react";
 import { MODELS_BY_BRAND } from "@/lib/carModels";
 import { PROVINCES } from "@/lib/listings";
@@ -98,6 +98,8 @@ const POPULAR_BRANDS: { name: string; icon: ReactNode }[] = [
  * altta arama çubuğu ile popüler markalar şeridi vardır.
  * Arama formu mevcut ana sayfa filtresine gider: /?q=...&brand=...&yearMin=...#ilanlar
  */
+import Image from "next/image";
+
 export default function HeroBanner({
   brands = [],
   brand = "",
@@ -111,16 +113,6 @@ export default function HeroBanner({
 }) {
   const [selectedBrand, setSelectedBrand] = useState(brand);
   const [selectedModel, setSelectedModel] = useState(model);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  /* Video yalnızca hareket azaltma kapalıysa oynar; değilse poster (fotoğraf) görünür. */
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    video.play().catch(() => {});
-  }, []);
 
   const modelOptions = useMemo(() => {
     if (!selectedBrand) return [];
@@ -138,21 +130,17 @@ export default function HeroBanner({
 
   return (
     <section className="motomoto-hero" aria-labelledby="hero-baslik">
-      <video
-        ref={videoRef}
-        className="motomoto-photo motomoto-video"
-        poster="/images/motomototo-showroom.webp"
-        width={1920}
-        height={822}
-        muted
-        loop
-        playsInline
-        preload="auto"
+      <Image
+        className="motomoto-photo"
+        src="/images/motomototo-showroom.webp"
+        alt=""
         aria-hidden="true"
-        tabIndex={-1}
-      >
-        <source src="/videos/hero-banner.mp4" type="video/mp4" />
-      </video>
+        width={3840}
+        height={1646}
+        quality={95}
+        priority
+        sizes="100vw"
+      />
       <div className="motomoto-overlay" aria-hidden="true" />
 
       <div className="motomoto-inner">
