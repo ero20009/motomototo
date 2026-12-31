@@ -213,10 +213,15 @@ export default function PanelPage() {
         supabase.schema("public").rpc("is_admin"),
       ]);
       if (cancelled) return;
-      setIsAdmin(
+      const adminFlag =
         Boolean((profRes.data as { is_admin?: boolean } | null)?.is_admin) ||
-          Boolean(adminRes.data)
-      );
+          Boolean(adminRes.data);
+      setIsAdmin(adminFlag);
+      /* Yönetici hesabı üye panelini görmeden doğrudan yönetim paneline gider. */
+      if (adminFlag) {
+        router.replace("/admin");
+        return;
+      }
 
       if (profRes.data) {
         const p = profRes.data as { full_name?: string; phone?: string; address?: string; is_approved?: boolean; is_admin?: boolean } | null;
@@ -291,7 +296,7 @@ export default function PanelPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadCovers]);
+  }, [loadCovers, router]);
 
   useEffect(() => {
     if (!userId) return;

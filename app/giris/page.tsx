@@ -59,7 +59,11 @@ export default function LoginPage() {
     if (w.turnstile && turnstileIdRef.current) w.turnstile.reset(turnstileIdRef.current);
   };
 
-  const goAfterLogin = () => {
+  const goAfterLogin = (isAdminAccount = false) => {
+    if (isAdminAccount) {
+      router.push("/admin");
+      return;
+    }
     const next = new URLSearchParams(window.location.search).get("next");
     if (next && next.startsWith("/") && !next.startsWith("//")) {
       router.push(next);
@@ -113,16 +117,17 @@ export default function LoginPage() {
       } else {
         const uid = authData.user?.id;
         const { data: prof } = uid
-          ? await supabase.from("profiles").select("is_approved, is_banned, ban_reason, banned_until").eq("id", uid).maybeSingle()
+          ? await supabase.from("profiles").select("is_admin, is_approved, is_banned, ban_reason, banned_until").eq("id", uid).maybeSingle()
           : { data: null };
+        const isAdminAccount = Boolean((prof as { is_admin?: boolean } | null)?.is_admin);
         if (prof && prof.is_banned) {
           await supabase.auth.signOut();
           setMsg({ type: "err", text: "Hesabınız engellenmiştir" + (prof.ban_reason ? ": " + prof.ban_reason : ".") });
-        } else if (prof && prof.is_approved === false) {
+        } else if (prof && prof.is_approved === false && !isAdminAccount) {
           await supabase.auth.signOut();
           setMsg({ type: "err", text: "Hesabınız yönetici onayı bekliyor. Onaylandıktan sonra giriş yapabilirsiniz." });
         } else {
-          goAfterLogin();
+          goAfterLogin(isAdminAccount);
         }
       }
     }
