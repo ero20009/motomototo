@@ -796,8 +796,6 @@ export default function HomeClient({
                 const saved = favs.includes(i.id);
                 const badge = i.status === "sold"
                   ? null
-                  : i.isFeatured
-                  ? { cls: "feat", label: "Öne çıkan" }
                   : i.isCorporateVerified
                   ? { cls: "corp", label: "Onaylı Galeri" }
                   : null;
