@@ -341,48 +341,10 @@ export default function QuickListingModal({ onListingAdded }: Props) {
         if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
 
-      /* State güncellemesi — sayfa yenilenmez */
-      const newListing: ListingCard = {
-        id: String(inserted.id),
-        category,
-        brand: finalBrand,
-        model: finalModel,
-        year: Number(year),
-        km: (Number(mileage) || 0).toLocaleString("tr-TR"),
-        mileage: Number(mileage) || 0,
-        unit: category === "Tarım traktörü" ? "saat" : "km",
-        fuel,
-        gear,
-        city: cityValue,
-        price: String(Number(price)),
-        currency: "TRY",
-        image: coverImage,
-        createdAt: new Date().toISOString(),
-        status: "active",
-        isFeatured: false,
-        isCorporateVerified,
-        orgName,
-        sellerType: orgId ? "Galeri" : "Bireysel",
-      };
-
-      /* Bu adımdan sonra ilan silinmez; yayına alınamazsa taslak olarak panelde kalır. */
+      /* İlan taslak olarak kalır; yönetici onaylayınca yayına girer. */
       keepListing = true;
-      const { data: activated, error: activateErr } = await supabase
-        .from("listings")
-        .update({ status: "active" })
-        .eq("id", inserted!.id)
-        .select("id, status");
-      if (activateErr) throw activateErr;
-      if (!activated || activated.length === 0) {
-        throw new Error(
-          "İlanınız kaydedildi ama yayına alınamadı. Paneldeki 'İlanlarım' bölümünden 'Yayına al' düğmesine basın."
-        );
-      }
-
-      /* State güncellemesi — sayfa yenilenmez */
-      newListing.status = "active";
-
-      onListingAdded(newListing);
+      void onListingAdded;
+      void coverImage;
       reset();
       setDone(true);
     } catch (err: unknown) {
@@ -455,7 +417,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           )}
           {done && (
             <div className="qlm-alert success">
-              ✓ İlanınız yayına alındı! Liste güncellendi.
+              ✓ İlanınız yönetici onayına gönderildi. Onaydan sonra yayına girer. Durumu Panel → İlanlarım bölümünden izleyebilirsiniz.
             </div>
           )}
 
@@ -875,7 +837,7 @@ export default function QuickListingModal({ onListingAdded }: Props) {
           </div>
 
           <button type="submit" className="qlm-submit" disabled={loading || done}>
-            {loading ? "Yayınlanıyor…" : done ? "✓ Yayında!" : "İlanı Yayınla"}
+            {loading ? "Gönderiliyor…" : done ? "✓ Onaya gönderildi" : "İlanı Yayınla"}
           </button>
         </form>
 

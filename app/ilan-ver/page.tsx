@@ -267,23 +267,12 @@ export default function CreateListingPage() {
         if (condErr) throw new Error("Araç özellikleri kaydedilemedi: " + condErr.message);
       }
 
-      /* Bu adımdan sonra ilan silinmez; yayına alınamazsa taslak olarak panelde kalır. */
+      /* İlan taslak olarak kalır; yönetici onaylayınca yayına girer. */
       keepListing = true;
-      const { data: activated, error: activateErr } = await supabase
-        .from("listings")
-        .update({ status: "active" })
-        .eq("id", inserted!.id)
-        .select("id, status");
-      if (activateErr) throw activateErr;
-      if (!activated || activated.length === 0) {
-        throw new Error(
-          "İlanınız kaydedildi ama yayına alınamadı. Paneldeki 'İlanlarım' bölümünden 'Yayına al' düğmesine basın."
-        );
-      }
 
-      setStatusText("İlanınız başarıyla yayınlandı! Yönlendiriliyorsunuz…");
+      setStatusText("İlanınız yönetici onayına gönderildi! Yönlendiriliyorsunuz…");
       router.refresh();
-      setTimeout(() => router.push("/#ilanlar"), 1500);
+      setTimeout(() => router.push("/panel"), 1500);
     } catch (err: unknown) {
       if (inserted?.id && !keepListing) {
         await supabase.from("listing_media").delete().eq("listing_id", inserted.id);

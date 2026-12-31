@@ -694,6 +694,10 @@ export default function PanelPage() {
                                 Pasif yap
                               </button>
                             </>
+                          ) : l.status === "draft" || !l.status ? (
+                            <span className="pn-pill off">Yönetici onayı bekliyor</span>
+                          ) : l.status === "rejected" ? (
+                            <span className="pn-pill off">Reddedildi</span>
                           ) : (
                             <button
                               type="button"
