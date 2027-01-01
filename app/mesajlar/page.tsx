@@ -294,6 +294,19 @@ function MessagesContent() {
     };
   }, [activeConv, markConvRead]);
 
+  /* Aktif sohbet değişince adres çubuğundaki listingId güncellensin */
+  useEffect(() => {
+    if (!activeConv) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("listingId") === activeConv.listing_id) return;
+      url.searchParams.set("listingId", activeConv.listing_id);
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      /* sessizce geç */
+    }
+  }, [activeConv]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [visibleMessages]);
