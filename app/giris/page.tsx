@@ -91,7 +91,11 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, phone }, ...captchaOptions },
+        options: {
+          data: { full_name: fullName, phone },
+          emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/giris` : undefined,
+          ...captchaOptions,
+        },
       });
       resetTurnstile();
       if (error) {
@@ -318,6 +322,13 @@ export default function LoginPage() {
                   <label>Şifre</label>
                   <input type="password" required minLength={6} aria-label="Şifre" autoComplete={isRegister ? "new-password" : "current-password"} placeholder="En az 6 karakter" value={password} onChange={e => setPassword(e.target.value)} />
                 </div>
+                {!isRegister && (
+                  <div style={{ textAlign: "right", marginTop: -6 }}>
+                    <Link href="/sifre-sifirla" style={{ fontSize: 12, color: "#DB3000", fontWeight: 700, textDecoration: "none" }}>
+                      Şifremi unuttum
+                    </Link>
+                  </div>
+                )}
 
                 {turnstileSiteKey && (
                   <div style={{ display: "flex", justifyContent: "center" }}>
