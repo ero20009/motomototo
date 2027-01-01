@@ -401,9 +401,11 @@ a.adm-row-title:hover { text-decoration: underline; }
   .adm-side {
     position: static;
     flex-direction: row;
-    flex-wrap: wrap;
-    overflow-x: hidden;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
   }
   .adm-side-title { display: none; }
   .adm-tab { width: auto; white-space: nowrap; padding: 9px 12px; }
