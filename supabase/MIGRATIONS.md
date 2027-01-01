@@ -38,6 +38,7 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 34. `migrations/0034_get_user_email.sql` (bildirim için kullanıcı e-postası RPC)
 35. `migrations/0035_user_blocks_and_message_reports.sql` (kullanıcı engelleme ve mesaj şikayeti tabloları)
 36. `migrations/0036_report_and_block_rpc.sql` (karşılıklı engelleme + mesaj şikayeti SECURITY DEFINER RPC)
+37. `migrations/0037_fix_grants.sql` (user_blocks ve message_reports tabloları için eksik GRANT'lar)
 
 Notlar:
 - Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0025 ve 0026'yı çalıştırın.
