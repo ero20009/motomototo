@@ -60,6 +60,7 @@ function MessagesContent() {
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const knownConvIds = useRef<Set<string>>(new Set());
 
   const loadListingBriefs = useCallback(async (list: Conversation[]) => {
     const ids = Array.from(new Set(list.map((c) => c.listing_id).filter(Boolean)));
@@ -74,6 +75,18 @@ function MessagesContent() {
       setListings(map);
     }
   }, []);
+
+  const reloadConversations = useCallback(async () => {
+    const { data } = await supabase
+      .from("conversations")
+      .select("*")
+      .order("last_message_at", { ascending: false, nullsFirst: false });
+    if (!data) return;
+    const list = data as Conversation[];
+    knownConvIds.current = new Set(list.map((c) => c.id));
+    setConversations(list);
+    await loadListingBriefs(list);
+  }, [loadListingBriefs]);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,6 +136,7 @@ function MessagesContent() {
       }
 
       const list = (convList as Conversation[]) || [];
+      knownConvIds.current = new Set(list.map((c) => c.id));
       setConversations(list);
       await loadListingBriefs(list);
 
@@ -139,6 +153,35 @@ function MessagesContent() {
     init();
     return () => { cancelled = true; };
   }, [targetListingId, loadListingBriefs]);
+
+  /* Karşı taraf yeni sohbet açınca veya başka sohbete mesaj yazınca listeyi canlı güncelle */
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel(`conv-list-${userId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => {
+          const incoming = payload.new as Message;
+          if (!knownConvIds.current.has(incoming.conversation_id)) {
+            reloadConversations();
+            return;
+          }
+          setConversations((prev) => {
+            const idx = prev.findIndex((c) => c.id === incoming.conversation_id);
+            if (idx === -1) return prev;
+            const updated = { ...prev[idx], last_message_at: incoming.created_at };
+            return [updated, ...prev.filter((_, i) => i !== idx)];
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [userId, reloadConversations]);
 
   /* Seçili sohbetin mesajlarını yükle + yeni mesajları canlı dinle */
   useEffect(() => {
