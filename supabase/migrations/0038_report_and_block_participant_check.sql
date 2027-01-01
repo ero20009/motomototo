@@ -17,6 +17,7 @@ declare
   v_conv_id uuid;
   v_buyer uuid;
   v_seller uuid;
+  v_sender uuid;
 begin
   if v_reporter is null then
     raise exception 'not authenticated';
@@ -26,8 +27,8 @@ begin
   end if;
 
   -- Mesajın var olduğunu ve konuşmasının katılımcılarını kontrol et
-  select m.conversation_id
-    into v_conv_id
+  select m.conversation_id, m.sender_id
+    into v_conv_id, v_sender
   from public.messages m
   where m.id = p_message_id;
 
@@ -42,6 +43,11 @@ begin
 
   if v_buyer is null then
     raise exception 'conversation not found';
+  end if;
+
+  -- Raporlanan kullanıcı mesajın göndereni olmalı
+  if p_reported_user_id <> v_sender then
+    raise exception 'reported user must be message sender';
   end if;
 
   -- Raporlayan kişi konuşmanın katılımcısı olmalı
