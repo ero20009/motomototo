@@ -85,6 +85,8 @@ type Props = {
   similar: SimilarListing[];
   condition?: VehicleConditionData | null;
   details?: ListingDetailsData | null;
+  sellerRating?: number | null;
+  sellerRatingCount?: number;
 };
 
 const REPORT_REASONS = [
@@ -95,7 +97,7 @@ const REPORT_REASONS = [
   "Diğer",
 ];
 
-export default function ListingDetailClient({ listing, media, seller, similar, condition, details }: Props) {
+export default function ListingDetailClient({ listing, media, seller, similar, condition, details, sellerRating, sellerRatingCount }: Props) {
   const { favs, toggle } = useFavorites();
   const images = media.length > 0 ? media : [{ id: "placeholder", url: "/placeholder-car.svg" }];
 
@@ -114,6 +116,11 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportSent, setReportSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [myRating, setMyRating] = useState(0);
+  const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratingMsg, setRatingMsg] = useState<string | null>(null);
+  const [ratingCount, setRatingCount] = useState(sellerRatingCount || 0);
+  const [ratingAvg, setRatingAvg] = useState<number | null>(sellerRating ?? null);
 
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
@@ -582,6 +589,18 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                 </div>
               </div>
 
+              {ratingCount > 0 && (
+                <div className="vd-rating-summary">
+                  <span className="vd-rating-stars" aria-label={`${ratingAvg} / 5`}>
+                    {"★".repeat(Math.round(ratingAvg || 0))}
+                    {"☆".repeat(5 - Math.round(ratingAvg || 0))}
+                  </span>
+                  <span className="vd-rating-text">
+                    {ratingAvg} / 5 · {ratingCount} değerlendirme
+                  </span>
+                </div>
+              )}
+
               <div className="vd-contact">
                 {isActive ? (
                   <>
@@ -636,6 +655,63 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                   {copied ? "Kopyalandı" : "Bağlantıyı kopyala"}
                 </button>
               </div>
+            </div>
+
+            <div className="vd-rating-form">
+              <div className="vd-rating-form-title">Satıcıyı değerlendir</div>
+              <div className="vd-rating-form-stars">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`vd-star-btn${myRating >= n ? " on" : ""}`}
+                    onClick={() => setMyRating(n)}
+                    aria-label={`${n} yıldız`}
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+              {ratingMsg && <div className="vd-rating-msg">{ratingMsg}</div>}
+              <button
+                type="button"
+                className="vd-btn secondary"
+                disabled={ratingBusy || myRating === 0}
+                onClick={async () => {
+                  setRatingBusy(true);
+                  setRatingMsg(null);
+                  const { data } = await supabase.auth.getSession();
+                  const uid = data.session?.user?.id;
+                  if (!uid) {
+                    setRatingMsg("Değerlendirme için giriş yapın.");
+                    setRatingBusy(false);
+                    return;
+                  }
+                  if (uid === listing.user_id) {
+                    setRatingMsg("Kendi ilanınızı değerlendiremezsiniz.");
+                    setRatingBusy(false);
+                    return;
+                  }
+                  const { error } = await supabase.from("seller_ratings").upsert(
+                    {
+                      seller_id: listing.user_id,
+                      rater_id: uid,
+                      listing_id: listing.id,
+                      score: myRating,
+                    },
+                    { onConflict: "seller_id,rater_id,listing_id" }
+                  );
+                  if (error) {
+                    setRatingMsg("Değerlendirme kaydedilemedi.");
+                  } else {
+                    setRatingMsg("Değerlendirmeniz kaydedildi.");
+                    setRatingCount((c) => c + 1);
+                  }
+                  setRatingBusy(false);
+                }}
+              >
+                {ratingBusy ? "Kaydediliyor..." : "Gönder"}
+              </button>
             </div>
 
             <button type="button" className="vd-report-btn" onClick={openReport}>

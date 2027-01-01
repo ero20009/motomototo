@@ -34,6 +34,7 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 30. `migrations/0030_user_favorites.sql` (favorilerin hesaba bağlı saklanması)
 31. `migrations/0031_listing_expiry.sql` (ilan süresi dolumu, 90 gün)
 32. `migrations/0032_rate_limit_listings.sql` (ilan oluşturma hız sınırlaması)
+33. `migrations/0033_seller_ratings.sql` (satıcı değerlendirme, 1-5 yıldız)
 
 Notlar:
 - Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0025 ve 0026'yı çalıştırın.

@@ -39,6 +39,8 @@ type ListingResult =
       similar: SimilarListing[];
       condition: VehicleConditionData | null;
       details: ListingDetailsData | null;
+      sellerRating: number | null;
+      sellerRatingCount: number;
     }
   | { status: "not_found" }
   | { status: "error"; message: string };
@@ -182,10 +184,23 @@ const getListing = cache(async (id: string): Promise<ListingResult> => {
     return { condition, details };
   };
 
-  const [seller, similar, condData] = await Promise.all([
+  const loadRating = async (): Promise<{ avg: number | null; count: number }> => {
+    if (!listing.user_id) return { avg: null, count: 0 };
+    const { data } = await supabase
+      .from("seller_ratings")
+      .select("score")
+      .eq("seller_id", listing.user_id);
+    const scores = (data || []).map((r: { score: number }) => r.score);
+    if (scores.length === 0) return { avg: null, count: 0 };
+    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+    return { avg: Math.round(avg * 10) / 10, count: scores.length };
+  };
+
+  const [seller, similar, condData, ratingData] = await Promise.all([
     loadSeller(),
     loadSimilar(),
     loadCondition(),
+    loadRating(),
   ]);
 
   return {
@@ -196,6 +211,8 @@ const getListing = cache(async (id: string): Promise<ListingResult> => {
     similar,
     condition: condData.condition,
     details: condData.details,
+    sellerRating: ratingData.avg,
+    sellerRatingCount: ratingData.count,
   };
 });
 
@@ -257,7 +274,7 @@ export default async function ListingPage({ params }: Props) {
   }
   if (result.status === "not_found") notFound();
 
-  const { listing, media, seller, similar, condition, details } = result;
+  const { listing, media, seller, similar, condition, details, sellerRating, sellerRatingCount } = result;
   const url = `${SITE_URL}/ilan/${listing.id}`;
   const isHours = listing.category === "Tarım traktörü";
   const price = Number(listing.price) || 0;
@@ -312,6 +329,8 @@ export default async function ListingPage({ params }: Props) {
         similar={similar}
         condition={condition}
         details={details}
+        sellerRating={sellerRating}
+        sellerRatingCount={sellerRatingCount}
       />
     </>
   );
