@@ -201,10 +201,20 @@ export async function fetchHomeListings(
     };
   });
 
-  mapped.sort(
-    (a, b) =>
-      Number(b.isFeatured) - Number(a.isFeatured) || b._boost - a._boost
-  );
+  if (sort === "price_asc" || sort === "price_desc") {
+    mapped.sort((a, b) => {
+      const pa = Number(a.price) || 0;
+      const pb = Number(b.price) || 0;
+      return sort === "price_asc" ? pa - pb : pb - pa;
+    });
+  } else if (sort === "newest") {
+    mapped.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  } else {
+    mapped.sort(
+      (a, b) =>
+        Number(b.isFeatured) - Number(a.isFeatured) || b._boost - a._boost
+    );
+  }
 
   return mapped.map(({ _boost, ...rest }) => {
     void _boost;

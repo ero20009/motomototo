@@ -401,7 +401,8 @@ a.adm-row-title:hover { text-decoration: underline; }
   .adm-side {
     position: static;
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow-x: hidden;
     padding: 6px;
   }
   .adm-side-title { display: none; }

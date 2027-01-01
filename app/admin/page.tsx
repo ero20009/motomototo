@@ -519,29 +519,20 @@ export default function AdminPage() {
         });
       }
       setUserEmails(map);
-      const term = userQuery.trim();
-      if (term.includes("@") && Array.isArray(mailRows)) {
-        const ids = Object.entries(map).filter(([, m]) => m.toLowerCase().includes(term.toLowerCase())).map(([id]) => id);
-        let eq = supabase
-          .from("profiles")
-          .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, is_approved, created_at", { count: "exact" })
-          .order("created_at", { ascending: false })
-          .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
-        eq = ids.length ? eq.in("id", ids) : eq.eq("id", "00000000-0000-0000-0000-000000000000");
-        const { data: eData, count: eCount, error: eError } = await eq;
-        if (cancelled) return;
-        if (eError) setQueryError("Üye sorgusu: " + eError.message);
-        setProfiles((eData as ProfileRow[]) || []);
-        setUserTotal(eCount || 0);
-        return;
-      }
+      const term = userQuery.trim().replace(/[,()]/g, " ").trim();
       let q = supabase
         .from("profiles")
         .select("id, full_name, phone, is_admin, is_banned, banned_until, ban_reason, is_suspicious, is_approved, created_at", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(userPage * PAGE_SIZE, userPage * PAGE_SIZE + PAGE_SIZE - 1);
       if (term) {
-        q = q.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
+        /* Ad, telefon ve e-posta (kısmi dahil) üzerinden ara */
+        const ids = Object.entries(map)
+          .filter(([, m]) => m.toLowerCase().includes(term.toLowerCase()))
+          .map(([id]) => id);
+        const parts = [`full_name.ilike.%${term}%`, `phone.ilike.%${term}%`];
+        if (ids.length > 0) parts.push(`id.in.(${ids.join(",")})`);
+        q = q.or(parts.join(","));
       }
       const { data, count, error } = await q;
       if (cancelled) return;

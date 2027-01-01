@@ -26,8 +26,11 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 22. `migrations/0022_fix_service_role_check.sql`
 23. `migrations/0023_security_fixes.sql`
 24. `migrations/0024_restore_anon_grants.sql`
+25. `migrations/0025_privacy_fixes.sql`
+26. `migrations/0026_restore_write_grants.sql
+0027_report_delete_grant.sql` (canlıda eksik yazma izinleri ve görüntülenme sayacı kolonu)
 
 Notlar:
-- Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0023'ü çalıştırın.
+- Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0025 ve 0026'yı çalıştırın.
 - 0014 artık onay bekleyen üyeleri otomatik onaylamaz.
 - Supabase CLI kullanarak bu dosyaları tek bir migration geçmişine taşımanız önerilir.

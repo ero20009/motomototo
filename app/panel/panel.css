@@ -296,7 +296,7 @@
 .pn-bar-fill { height: 100%; background: var(--red); border-radius: 999px; }
 .pn-bar-num { font-size: 12px; font-weight: 800; color: #455468; text-align: right; }
 @media (max-width: 860px) {.pn-shell { grid-template-columns: 1fr; padding-top: 14px; gap: 14px; }
-.pn-side { position: static; flex-direction: row; overflow-x: auto; padding: 6px; }
+.pn-side { position: static; flex-direction: row; flex-wrap: wrap; overflow-x: hidden; padding: 6px; }
 .pn-tab { width: auto; white-space: nowrap; padding: 9px 11px; }
 .pn-tab.active { box-shadow: inset 0 -3px 0 var(--red); }
 .pn-tab-badge { margin-left: 4px; }
