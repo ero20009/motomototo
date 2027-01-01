@@ -113,6 +113,7 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
   const [reportBusy, setReportBusy] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportSent, setReportSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const isHours = listing.category === "Tarım traktörü";
   const unit = isHours ? "saat" : "km";
@@ -608,6 +609,33 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
               <a href="/guvenli-alisveris" className="vd-safe">
                 <ShieldCheck size={14} /> Güvenli alım satım ipuçları
               </a>
+
+              <div className="vd-share">
+                <span className="vd-share-label">Paylaş:</span>
+                <a
+                  className="vd-share-btn"
+                  href={`https://wa.me/?text=${encodeURIComponent(`${title} - ${typeof window !== "undefined" ? window.location.href : ""}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp
+                </a>
+                <button
+                  type="button"
+                  className="vd-share-btn"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(window.location.href);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    } catch {
+                      /* sessizce geç */
+                    }
+                  }}
+                >
+                  {copied ? "Kopyalandı" : "Bağlantıyı kopyala"}
+                </button>
+              </div>
             </div>
 
             <button type="button" className="vd-report-btn" onClick={openReport}>

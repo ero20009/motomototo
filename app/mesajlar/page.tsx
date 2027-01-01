@@ -101,6 +101,20 @@ function MessagesContent() {
     return map;
   }, [allMessages, chatReadAt, userId, activeConv?.id]);
 
+  const totalUnread = useMemo(
+    () => Object.values(unreadByConv).reduce((a, b) => a + b, 0),
+    [unreadByConv]
+  );
+
+  /* Okunmamış mesaj sayısını sekme başlığında göster */
+  useEffect(() => {
+    const base = "Mesajlarım | Motomototo";
+    document.title = totalUnread > 0 ? `(${totalUnread}) ${base}` : base;
+    return () => {
+      document.title = base;
+    };
+  }, [totalUnread]);
+
   const loadListingBriefs = useCallback(async (list: Conversation[]) => {
     const ids = Array.from(new Set(list.map((c) => c.listing_id).filter(Boolean)));
     if (ids.length === 0) return;
