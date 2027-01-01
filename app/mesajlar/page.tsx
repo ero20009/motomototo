@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation";
 import {
@@ -50,7 +50,12 @@ function MessagesContent() {
   const [listings, setListings] = useState<Record<string, ListingBrief>>({});
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const visibleMessages = activeConv ? messages : [];
+  /* Sohbet değişince önceki sohbetin mesajları görünmesin */
+  const activeConvId = activeConv?.id;
+  const visibleMessages = useMemo(
+    () => (activeConvId ? messages.filter((m) => m.conversation_id === activeConvId) : []),
+    [messages, activeConvId]
+  );
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -93,7 +98,7 @@ function MessagesContent() {
           .maybeSingle();
 
         if (listing && listing.user_id !== user.id) {
-          const { error: convInsertErr } = await supabase.from("conversations").upsert(
+          await supabase.from("conversations").upsert(
             {
               listing_id: listing.id,
               buyer_id: user.id,
@@ -102,9 +107,6 @@ function MessagesContent() {
             },
             { onConflict: "listing_id,buyer_id" }
           );
-          if (convInsertErr) {
-            setNotice("Sohbet başlatılamadı. Lütfen tekrar deneyin.");
-          }
         }
       }
 
@@ -179,7 +181,7 @@ function MessagesContent() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [visibleMessages]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,6 +200,7 @@ function MessagesContent() {
       setNotice("Mesaj gönderilemedi. Lütfen tekrar deneyin.");
       setNewMessage(text);
     } else if (inserted) {
+      setNotice(null);
       setMessages((prev) =>
         prev.some((m) => m.id === inserted.id) ? prev : [...prev, inserted as Message]
       );

@@ -113,6 +113,18 @@ type AdminLogRow = {
   created_at: string;
 };
 
+type StatsListing = {
+  id: string;
+  brand: string;
+  model: string;
+  year: number;
+  price: number;
+  currency: string | null;
+  city: string | null;
+  is_featured: boolean | null;
+  created_at: string | null;
+};
+
 type OrgRow = {
   id: string;
   name: string | null;
@@ -225,7 +237,8 @@ export default function AdminPage() {
   const [covers, setCovers] = useState<Record<string, string>>({});
   const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
   const [owners, setOwners] = useState<Record<string, { full_name?: string | null; phone?: string | null }>>({});
-  const [statsListings, setStatsListings] = useState<{ brand: string | null; city: string | null }[]>([]);
+  const [statsListings, setStatsListings] = useState<StatsListing[]>([]);
+  const [statsUsers, setStatsUsers] = useState<{ created_at: string | null }[]>([]);
 
   const [editListing, setEditListing] = useState<ListingRow | null>(null);
   const [editMedia, setEditMedia] = useState<MediaRow[]>([]);
@@ -346,9 +359,16 @@ export default function AdminPage() {
   }, []);
 
   const loadStatsListings = useCallback(async () => {
-    const { data, error } = await supabase.from("listings").select("brand, city").limit(5000);
-    if (error) { setQueryError("İstatistik sorgusu: " + error.message); return; }
-    setStatsListings((data as { brand: string | null; city: string | null }[]) || []);
+    const [lRes, uRes] = await Promise.all([
+      supabase
+        .from("listings")
+        .select("id, brand, model, year, price, currency, city, is_featured, created_at")
+        .limit(5000),
+      supabase.from("profiles").select("created_at").limit(5000),
+    ]);
+    if (lRes.error) setQueryError("İstatistik sorgusu: " + lRes.error.message);
+    setStatsListings((lRes.data as StatsListing[]) || []);
+    setStatsUsers(((uRes.data as { created_at: string | null }[]) || []));
   }, []);
 
   useEffect(() => {
@@ -560,6 +580,12 @@ export default function AdminPage() {
       if (error) setQueryError("Şikâyet sorgusu: " + error.message);
       setReports((data as ReportRow[]) || []);
       setReportTotal(count || 0);
+      /* Açık şikâyet sayısını da tazele (sekme açılınca yeni gelen şikâyetler için) */
+      const { count: openCount } = await supabase
+        .from("listing_reports")
+        .select("id", { count: "exact", head: true })
+        .neq("status", "resolved");
+      if (!cancelled) setCounts((prev) => ({ ...prev, pendingReports: openCount || 0 }));
     }
     load();
     return () => {
@@ -620,9 +646,9 @@ export default function AdminPage() {
     const now = new Date();
     const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const dailyListings = listings.filter((l) => l.created_at && new Date(l.created_at) >= dayAgo).length;
-    const monthlyListings = listings.filter((l) => l.created_at && new Date(l.created_at) >= monthAgo).length;
-    const newUsers = profiles.filter((p) => p.created_at && new Date(p.created_at) >= monthAgo).length;
+    const dailyListings = statsListings.filter((l) => l.created_at && new Date(l.created_at) >= dayAgo).length;
+    const monthlyListings = statsListings.filter((l) => l.created_at && new Date(l.created_at) >= monthAgo).length;
+    const newUsers = statsUsers.filter((p) => p.created_at && new Date(p.created_at) >= monthAgo).length;
     const byCity: Record<string, number> = {};
     const byBrand: Record<string, number> = {};
     statsListings.forEach((l) => {
@@ -633,19 +659,19 @@ export default function AdminPage() {
     });
     const topCities = Object.entries(byCity).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const topBrands = Object.entries(byBrand).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    const topViewed = listings
+    const topViewed = statsListings
       .map((l) => ({ listing: l, views: viewCounts[l.id] || 0 }))
       .filter((x) => x.views > 0)
       .sort((a, b) => b.views - a.views)
       .slice(0, 8);
-    const featuredList = listings.filter((l) => l.is_featured);
+    const featuredList = statsListings.filter((l) => l.is_featured);
     const featuredViews = featuredList.reduce((sum, l) => sum + (viewCounts[l.id] || 0), 0);
     const featuredTop = featuredList
       .map((l) => ({ listing: l, views: viewCounts[l.id] || 0 }))
       .sort((a, b) => b.views - a.views)
       .slice(0, 5);
     return { dailyListings, monthlyListings, newUsers, topCities, topBrands, topViewed, featuredViews, featuredTop };
-  }, [listings, profiles, viewCounts, statsListings]);
+  }, [viewCounts, statsListings, statsUsers]);
 
   const handleStatus = useCallback(
     async (id: string, next: "active" | "sold" | "passive" | "draft" | "rejected") => {
