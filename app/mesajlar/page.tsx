@@ -62,6 +62,45 @@ function MessagesContent() {
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const knownConvIds = useRef<Set<string>>(new Set());
 
+  /* Okunmamış mesaj takibi (sohbet başına) */
+  const [allMessages, setAllMessages] = useState<Message[]>([]);
+  const [chatReadAt, setChatReadAt] = useState<Record<string, string>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const raw = window.localStorage.getItem("motomototo:chat-read");
+      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const markConvRead = useCallback((convId: string) => {
+    const now = new Date().toISOString();
+    setChatReadAt((prev) => {
+      const next = { ...prev, [convId]: now };
+      try {
+        window.localStorage.setItem("motomototo:chat-read", JSON.stringify(next));
+      } catch {
+        /* depolama kapalıysa sessizce geç */
+      }
+      return next;
+    });
+  }, []);
+
+  const unreadByConv = useMemo(() => {
+    const map: Record<string, number> = {};
+    allMessages.forEach((m) => {
+      if (m.sender_id === userId) return;
+      if (m.conversation_id === activeConv?.id) return;
+      const readAt = chatReadAt[m.conversation_id];
+      const readTime = readAt ? new Date(readAt).getTime() : 0;
+      if (new Date(m.created_at).getTime() > readTime) {
+        map[m.conversation_id] = (map[m.conversation_id] || 0) + 1;
+      }
+    });
+    return map;
+  }, [allMessages, chatReadAt, userId, activeConv?.id]);
+
   const loadListingBriefs = useCallback(async (list: Conversation[]) => {
     const ids = Array.from(new Set(list.map((c) => c.listing_id).filter(Boolean)));
     if (ids.length === 0) return;
@@ -86,6 +125,16 @@ function MessagesContent() {
     knownConvIds.current = new Set(list.map((c) => c.id));
     setConversations(list);
     await loadListingBriefs(list);
+    const ids = list.map((c) => c.id);
+    if (ids.length > 0) {
+      const { data: msgs } = await supabase
+        .from("messages")
+        .select("*")
+        .in("conversation_id", ids)
+        .order("created_at", { ascending: true })
+        .limit(500);
+      if (msgs) setAllMessages(msgs as Message[]);
+    }
   }, [loadListingBriefs]);
 
   useEffect(() => {
@@ -140,19 +189,33 @@ function MessagesContent() {
       setConversations(list);
       await loadListingBriefs(list);
 
+      const initConvIds = list.map((c) => c.id);
+      if (initConvIds.length > 0) {
+        const { data: initMsgs } = await supabase
+          .from("messages")
+          .select("*")
+          .in("conversation_id", initConvIds)
+          .order("created_at", { ascending: true })
+          .limit(500);
+        if (!cancelled && initMsgs) setAllMessages(initMsgs as Message[]);
+      }
+
       if (targetListingId) {
         const found = list.find((c) => c.listing_id === targetListingId);
-        if (found) setActiveConv(found);
-        else setNotice("Bu ilan için sohbet başlatılamadı.");
+        if (found) {
+          setActiveConv(found);
+          markConvRead(found.id);
+        } else setNotice("Bu ilan için sohbet başlatılamadı.");
       } else if (list.length > 0) {
-        setActiveConv((prev) => prev ?? list[0]);
+        setActiveConv(list[0]);
+        markConvRead(list[0].id);
       }
       setLoading(false);
     }
 
     init();
     return () => { cancelled = true; };
-  }, [targetListingId, loadListingBriefs]);
+  }, [targetListingId, loadListingBriefs, markConvRead]);
 
   /* Karşı taraf yeni sohbet açınca veya başka sohbete mesaj yazınca listeyi canlı güncelle */
   useEffect(() => {
@@ -164,6 +227,9 @@ function MessagesContent() {
         { event: "INSERT", schema: "public", table: "messages" },
         (payload) => {
           const incoming = payload.new as Message;
+          setAllMessages((prev) =>
+            prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+          );
           if (!knownConvIds.current.has(incoming.conversation_id)) {
             reloadConversations();
             return;
@@ -212,6 +278,12 @@ function MessagesContent() {
           setMessages((prev) =>
             prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
           );
+          setAllMessages((prev) =>
+            prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+          );
+          if (activeConv && incoming.conversation_id === activeConv.id) {
+            markConvRead(activeConv.id);
+          }
         }
       )
       .subscribe();
@@ -220,7 +292,7 @@ function MessagesContent() {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, [activeConv]);
+  }, [activeConv, markConvRead]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -247,6 +319,10 @@ function MessagesContent() {
       setMessages((prev) =>
         prev.some((m) => m.id === inserted.id) ? prev : [...prev, inserted as Message]
       );
+      setAllMessages((prev) =>
+        prev.some((m) => m.id === inserted.id) ? prev : [...prev, inserted as Message]
+      );
+      if (activeConv) markConvRead(activeConv.id);
       await supabase
         .from("conversations")
         .update({ last_message_at: new Date().toISOString() })
@@ -304,7 +380,10 @@ function MessagesContent() {
                   key={c.id}
                   type="button"
                   className={`msj-conv${activeConv?.id === c.id ? " active" : ""}`}
-                  onClick={() => setActiveConv(c)}
+                  onClick={() => {
+                    setActiveConv(c);
+                    markConvRead(c.id);
+                  }}
                 >
                   <span className="msj-conv-role">{isBuyer ? "Alıcı" : "Satıcı"}</span>
                   <strong>
@@ -313,6 +392,9 @@ function MessagesContent() {
                   <small>
                     {isBuyer ? "Satıcı" : "Alıcı"} · {l ? formatPrice(l.price, l.currency) : "-"}
                   </small>
+                  {(unreadByConv[c.id] || 0) > 0 && (
+                    <span className="msj-conv-badge">{unreadByConv[c.id]}</span>
+                  )}
                 </button>
               );
             })

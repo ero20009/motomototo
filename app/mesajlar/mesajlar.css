@@ -72,6 +72,24 @@
 }
 .msj-conv strong { font-size: 14px; color: var(--navy); }
 .msj-conv small { font-size: 12px; color: var(--muted); }
+.msj-conv { position: relative; }
+.msj-conv-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #DB3000;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
 .msj-chat { display: flex; flex-direction: column; min-width: 0; }
 .msj-chat-head {
   display: flex;
