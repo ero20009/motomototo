@@ -416,14 +416,18 @@ function MessagesContent() {
     if (!window.confirm("Bu kullanıcıyı engelleyip mesajı yöneticiye şikayet etmek istiyor musunuz?")) return;
     setBlocking(true);
     try {
-      await supabase.rpc("report_and_block", {
+      const { error } = await supabase.rpc("report_and_block", {
         p_message_id: messageId,
         p_reported_user_id: partnerId,
         p_reason: "profanity",
         p_details: "Kullanıcı tarafından engellendi ve şikayet edildi.",
       });
-      setBlocked(true);
-      setNotice("Kullanıcı engellendi ve mesaj yöneticiye şikayet edildi.");
+      if (error) {
+        setNotice("İşlem başarısız. Lütfen tekrar deneyin.");
+      } else {
+        setBlocked(true);
+        setNotice("Kullanıcı engellendi ve mesaj yöneticiye şikayet edildi.");
+      }
     } catch {
       setNotice("İşlem başarısız. Lütfen tekrar deneyin.");
     } finally {
