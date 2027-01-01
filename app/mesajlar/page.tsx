@@ -354,6 +354,27 @@ function MessagesContent() {
         .from("conversations")
         .update({ last_message_at: new Date().toISOString() })
         .eq("id", activeConv.id);
+
+      /* Alıcıya e-posta bildirimi (Resend) */
+      const recipientId =
+        activeConv.buyer_id === userId ? activeConv.seller_id : activeConv.buyer_id;
+      if (recipientId && recipientId !== userId) {
+        supabase
+          .rpc("get_user_email", { p_user_id: recipientId })
+          .then(({ data: email }) => {
+            if (typeof email === "string" && email) {
+              fetch("/api/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  to: email,
+                  subject: "Motomototo: Yeni mesajınız var",
+                  html: `<p>Merhaba,</p><p>Motomototo'da size yeni bir mesaj geldi:</p><blockquote>${text}</blockquote><p><a href="https://motomototo.com.tr/mesajlar">Mesajları görüntüle</a></p>`,
+                }),
+              }).catch(() => {});
+            }
+          });
+      }
     }
     setSending(false);
   };
