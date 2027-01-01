@@ -706,6 +706,11 @@ export default function ListingDetailClient({ listing, media, seller, similar, c
                   } else {
                     setRatingMsg("Değerlendirmeniz kaydedildi.");
                     setRatingCount((c) => c + 1);
+                    setRatingAvg((a) => {
+                      const old = a || 0;
+                      const n = ratingCount;
+                      return (old * n + myRating) / (n + 1);
+                    });
                   }
                   setRatingBusy(false);
                 }}
