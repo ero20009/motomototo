@@ -548,7 +548,7 @@ export default function AdminPage() {
 
   // Şikayet listesi: sayfalama veritabanında
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || tab !== "raporlar") return;
     let cancelled = false;
     async function load() {
       const { data, count, error } = await supabase
@@ -565,7 +565,7 @@ export default function AdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, reportPage, refreshKey]);
+  }, [isAdmin, tab, reportPage, refreshKey]);
 
   // Mesaj denetimi: yalnızca şikayet edilen ilanların konuşmaları (KVKK)
   useEffect(() => {
