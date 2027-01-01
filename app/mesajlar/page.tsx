@@ -416,22 +416,12 @@ function MessagesContent() {
     if (!window.confirm("Bu kullanıcıyı engelleyip mesajı yöneticiye şikayet etmek istiyor musunuz?")) return;
     setBlocking(true);
     try {
-      await supabase.from("message_reports").insert({
-        message_id: messageId,
-        reporter_id: userId,
-        reported_user_id: partnerId,
-        reason: "profanity",
-        details: "Kullanıcı tarafından engellendi ve şikayet edildi.",
+      await supabase.rpc("report_and_block", {
+        p_message_id: messageId,
+        p_reported_user_id: partnerId,
+        p_reason: "profanity",
+        p_details: "Kullanıcı tarafından engellendi ve şikayet edildi.",
       });
-      await supabase.from("user_blocks").upsert(
-        { blocker_id: userId, blocked_id: partnerId },
-        { onConflict: "blocker_id,blocked_id" }
-      );
-      // Karşılıklı engelleme: karşı taraf da engellesin
-      await supabase.from("user_blocks").upsert(
-        { blocker_id: partnerId, blocked_id: userId },
-        { onConflict: "blocker_id,blocked_id" }
-      );
       setBlocked(true);
       setNotice("Kullanıcı engellendi ve mesaj yöneticiye şikayet edildi.");
     } catch {
