@@ -226,6 +226,8 @@ export default function AdminPage() {
 
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [reportTotal, setReportTotal] = useState(0);
+  type MessageReportRow = { id: number; message_id: string; reporter_id: string; reported_user_id: string; reason: string; details: string | null; status: string; created_at: string; resolved_at: string | null; resolved_by: string | null };
+  const [messageReports, setMessageReports] = useState<MessageReportRow[]>([]);
   const [reportPage, setReportPage] = useState(0);
 
   const [conversations, setConversations] = useState<ConversationRow[]>([]);
@@ -592,6 +594,21 @@ export default function AdminPage() {
       cancelled = true;
     };
   }, [isAdmin, tab, reportPage, refreshKey]);
+
+  // Mesaj şikayetleri
+  useEffect(() => {
+    if (!isAdmin || tab !== "raporlar") return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("message_reports")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (!cancelled) setMessageReports((data as MessageReportRow[]) || []);
+    })();
+    return () => { cancelled = true; };
+  }, [isAdmin, tab, refreshKey]);
 
   // Mesaj denetimi: yalnızca şikayet edilen ilanların konuşmaları (KVKK)
   useEffect(() => {
@@ -1534,6 +1551,52 @@ export default function AdminPage() {
                         </article>
                       );
                     })}
+                  </div>
+                )}
+              </div>
+
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>Mesaj Şikayetleri</h2>
+                    <p>{messageReports.length} şikayet</p>
+                  </div>
+                </div>
+                {messageReports.length === 0 ? (
+                  <div className="pn-empty"><b>Mesaj şikayeti yok.</b></div>
+                ) : (
+                  <div className="adm-table">
+                    {messageReports.map((r) => (
+                      <article key={r.id} className="adm-row adm-row-report">
+                        <div className="adm-cell">
+                          <div className="adm-row-title">Mesaj {shortId(String(r.message_id))}</div>
+                          <div className="adm-row-meta">
+                            <span>{new Date(r.created_at).toLocaleString("tr-TR")}</span>
+                            <span>Bildiren: {shortId(r.reporter_id)}</span>
+                            <span>Şikayet edilen: {shortId(r.reported_user_id)}</span>
+                            <span>{r.status === "resolved" ? "Sonuçlandı" : "Açık"}</span>
+                          </div>
+                          {r.details && <div className="adm-row-meta"><span>Detay: {r.details}</span></div>}
+                        </div>
+                        <div className="adm-cell adm-actions">
+                          {r.status !== "resolved" && (
+                            <button
+                              type="button"
+                              className="adm-btn primary"
+                              onClick={async () => {
+                                await supabase
+                                  .from("message_reports")
+                                  .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId })
+                                  .eq("id", r.id);
+                                setMessageReports((prev) => prev.map((x) => (x.id === r.id ? { ...x, status: "resolved" } : x)));
+                              }}
+                            >
+                              <Check size={14} /> Sonuçlandır
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    ))}
                   </div>
                 )}
               </div>

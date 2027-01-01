@@ -13,6 +13,7 @@ import {
   Send,
 } from "lucide-react";
 import { currencySign, formatPrice } from "@/lib/listings";
+import { containsProfanity } from "@/lib/profanity";
 
 type Conversation = {
   id: string;
@@ -58,6 +59,8 @@ function MessagesContent() {
   );
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [blocking, setBlocking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const knownConvIds = useRef<Set<string>>(new Set());
@@ -321,6 +324,25 @@ function MessagesContent() {
     }
   }, [activeConv]);
 
+  /* Aktif sohbetin karşı tarafı engellenmiş mi kontrol et */
+  useEffect(() => {
+    if (!activeConv || !userId) {
+      const t = setTimeout(() => setBlocked(false), 0);
+      return () => clearTimeout(t);
+    }
+    const partnerId = activeConv.buyer_id === userId ? activeConv.seller_id : activeConv.buyer_id;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("user_blocks")
+        .select("id")
+        .or(`and(blocker_id.eq.${userId},blocked_id.eq.${partnerId}),and(blocker_id.eq.${partnerId},blocked_id.eq.${userId})`)
+        .limit(1);
+      if (!cancelled) setBlocked(!!(data && data.length > 0));
+    })();
+    return () => { cancelled = true; };
+  }, [activeConv, userId]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [visibleMessages]);
@@ -329,8 +351,18 @@ function MessagesContent() {
     e.preventDefault();
     const text = newMessage.trim();
     if (!text || !activeConv || !userId || sending) return;
+    if (blocked) {
+      setNotice("Bu kullanıcı engellendi. Mesaj gönderilemez.");
+      return;
+    }
     setSending(true);
     setNewMessage("");
+    if (containsProfanity(text)) {
+      setNotice("Mesajınız uygunsuz ifade içerebilir. Lütfen düzenleyin.");
+      setNewMessage(text);
+      setSending(false);
+      return;
+    }
 
     const { data: inserted, error } = await supabase
       .from("messages")
@@ -377,6 +409,36 @@ function MessagesContent() {
       }
     }
     setSending(false);
+  };
+
+  const handleBlockAndReport = async (messageId: string, partnerId: string) => {
+    if (!userId || blocking) return;
+    if (!window.confirm("Bu kullanıcıyı engelleyip mesajı yöneticiye şikayet etmek istiyor musunuz?")) return;
+    setBlocking(true);
+    try {
+      await supabase.from("message_reports").insert({
+        message_id: messageId,
+        reporter_id: userId,
+        reported_user_id: partnerId,
+        reason: "profanity",
+        details: "Kullanıcı tarafından engellendi ve şikayet edildi.",
+      });
+      await supabase.from("user_blocks").upsert(
+        { blocker_id: userId, blocked_id: partnerId },
+        { onConflict: "blocker_id,blocked_id" }
+      );
+      // Karşılıklı engelleme: karşı taraf da engellesin
+      await supabase.from("user_blocks").upsert(
+        { blocker_id: partnerId, blocked_id: userId },
+        { onConflict: "blocker_id,blocked_id" }
+      );
+      setBlocked(true);
+      setNotice("Kullanıcı engellendi ve mesaj yöneticiye şikayet edildi.");
+    } catch {
+      setNotice("İşlem başarısız. Lütfen tekrar deneyin.");
+    } finally {
+      setBlocking(false);
+    }
   };
 
   if (loading) {
@@ -474,9 +536,14 @@ function MessagesContent() {
                 ) : (
                   visibleMessages.map((m) => {
                     const mine = m.sender_id === userId;
+                    const profane = !mine && containsProfanity(m.content);
+                    const partnerId = activeConv ? (activeConv.buyer_id === userId ? activeConv.seller_id : activeConv.buyer_id) : "";
                     return (
                       <div key={m.id} className={`msj-row${mine ? " mine" : ""}`}>
                         <div className="msj-bubble">
+                          {profane && (
+                            <p className="msj-warn">⚠️ Bu mesaj uygunsuz ifade içerebilir.</p>
+                          )}
                           <p>{m.content}</p>
                           <time>
                             {new Date(m.created_at).toLocaleTimeString("tr-TR", {
@@ -484,6 +551,16 @@ function MessagesContent() {
                               minute: "2-digit",
                             })}
                           </time>
+                          {!mine && !blocked && (
+                            <button
+                              type="button"
+                              className="msj-report-btn"
+                              disabled={blocking}
+                              onClick={() => handleBlockAndReport(m.id, partnerId)}
+                            >
+                              Şikayet et / Engelle
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -492,15 +569,21 @@ function MessagesContent() {
                 <div ref={bottomRef} />
               </div>
 
+              {blocked && (
+                <div className="msj-notice" role="status">
+                  Bu kullanıcı engellendi. Mesaj gönderilemez.
+                </div>
+              )}
               <form className="msj-form" onSubmit={handleSend}>
                 <input
                   type="text"
-                  placeholder="Mesajınızı yazın..."
+                  placeholder={blocked ? "Engellenen kullanıcıya mesaj gönderilemez" : "Mesajınızı yazın..."}
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   aria-label="Mesaj"
+                  disabled={blocked}
                 />
-                <button type="submit" disabled={sending || !newMessage.trim()}>
+                <button type="submit" disabled={sending || blocked || !newMessage.trim()}>
                   <Send size={15} /> Gönder
                 </button>
               </form>

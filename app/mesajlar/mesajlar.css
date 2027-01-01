@@ -127,6 +127,9 @@
 .msj-row.mine .msj-bubble { background: var(--navy); border-color: var(--navy); color: #fff; border-radius: 14px 14px 4px 14px; }
 .msj-bubble p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 .msj-bubble time { display: block; margin-top: 4px; font-size: 10.5px; opacity: .65; text-align: right; }
+.msj-warn { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; color: #b42318; }
+.msj-report-btn { margin-top: 6px; padding: 4px 8px; border: 1px solid #e4e8ee; background: #fff; border-radius: 6px; font-size: 11px; font-weight: 700; color: #b42318; cursor: pointer; }
+.msj-report-btn:disabled { opacity: .5; cursor: not-allowed; }
 .msj-form { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); background: #fff; }
 .msj-form input {
   flex: 1;
