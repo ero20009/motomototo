@@ -71,7 +71,8 @@ export async function fetchHomeListings(
   let q = supabase
     .from("listings")
     .select(HOME_LISTING_COLUMNS)
-    .in("status", ["active", "sold"]);
+    .in("status", ["active", "sold"])
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
 
   if (filters.ids) {
     if (filters.ids.length === 0) return [];

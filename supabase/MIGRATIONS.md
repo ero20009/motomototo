@@ -32,6 +32,8 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 28. `migrations/0028_fix_conversation_trigger.sql` (sohbet oluşturma trigger düzeltmesi)
 29. `migrations/0029_security_tightening.sql` (sohbet yalnızca yayındaki ilanlarda, kendi kendine mesaj engeli; görüntülenme yalnızca yayındaki ilanlarda)
 30. `migrations/0030_user_favorites.sql` (favorilerin hesaba bağlı saklanması)
+31. `migrations/0031_listing_expiry.sql` (ilan süresi dolumu, 90 gün)
+32. `migrations/0032_rate_limit_listings.sql` (ilan oluşturma hız sınırlaması)
 
 Notlar:
 - Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0025 ve 0026'yı çalıştırın.

@@ -116,6 +116,7 @@ const getListing = cache(async (id: string): Promise<ListingResult> => {
       .from("listings")
       .select("id, category, brand, model, year, mileage, city, price, currency")
       .eq("status", "active")
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
       .eq("category", listing.category)
       .neq("id", listing.id)
       .order("created_at", { ascending: false })
