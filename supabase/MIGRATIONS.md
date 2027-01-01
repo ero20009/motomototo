@@ -27,8 +27,9 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 23. `migrations/0023_security_fixes.sql`
 24. `migrations/0024_restore_anon_grants.sql`
 25. `migrations/0025_privacy_fixes.sql`
-26. `migrations/0026_restore_write_grants.sql
-0027_report_delete_grant.sql` (canlıda eksik yazma izinleri ve görüntülenme sayacı kolonu)
+26. `migrations/0026_restore_write_grants.sql` (canlıda eksik yazma izinleri ve görüntülenme sayacı kolonu)
+27. `migrations/0027_report_delete_grant.sql` (yönetici şikâyet silme yetkisi)
+28. `migrations/0028_fix_conversation_trigger.sql` (sohbet oluşturma trigger düzeltmesi)
 
 Notlar:
 - Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0025 ve 0026'yı çalıştırın.

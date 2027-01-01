@@ -93,7 +93,7 @@ function MessagesContent() {
           .maybeSingle();
 
         if (listing && listing.user_id !== user.id) {
-          await supabase.from("conversations").upsert(
+          const { error: convInsertErr } = await supabase.from("conversations").upsert(
             {
               listing_id: listing.id,
               buyer_id: user.id,
@@ -102,6 +102,9 @@ function MessagesContent() {
             },
             { onConflict: "listing_id,buyer_id" }
           );
+          if (convInsertErr) {
+            setNotice("Sohbet başlatılamadı. Lütfen tekrar deneyin.");
+          }
         }
       }
 
