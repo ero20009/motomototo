@@ -31,6 +31,7 @@ Dosyalar `supabase/migrations` klasörüne taşındı. Sırayla çalıştırın.
 27. `migrations/0027_report_delete_grant.sql` (yönetici şikâyet silme yetkisi)
 28. `migrations/0028_fix_conversation_trigger.sql` (sohbet oluşturma trigger düzeltmesi)
 29. `migrations/0029_security_tightening.sql` (sohbet yalnızca yayındaki ilanlarda, kendi kendine mesaj engeli; görüntülenme yalnızca yayındaki ilanlarda)
+30. `migrations/0030_user_favorites.sql` (favorilerin hesaba bağlı saklanması)
 
 Notlar:
 - Eski migration'ları tek başına yeniden çalıştırmayın; son durum için 0025 ve 0026'yı çalıştırın.
