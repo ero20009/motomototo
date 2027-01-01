@@ -156,7 +156,7 @@
 .adm-stat span { display: block; font-size: 12px; font-weight: 600; color: #6b7787; margin-bottom: 6px; }
 .adm-stat b { display: block; font-size: 24px; font-weight: 800; color: #0f1b2d; letter-spacing: -.6px; line-height: 1; }
 
-.adm-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.adm-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
 .adm-sub { font-size: 13px; font-weight: 700; color: #0f1b2d; margin: 18px 0 8px; }
 .adm-mini-list { display: flex; flex-direction: column; }
 .adm-mini-list > div {
@@ -408,7 +408,8 @@ a.adm-row-title:hover { text-decoration: underline; }
   .adm-side-title { display: none; }
   .adm-tab { width: auto; white-space: nowrap; padding: 9px 12px; }
   .adm-tab-badge { margin-left: 4px; }
-  .adm-top-inner { padding: 0 14px; }
+  .adm-top-inner { padding: 0 14px; flex-wrap: wrap; height: auto; min-height: 64px; gap: 8px; }
   .adm-brand-text small { display: none; }
+  .adm-top-inner .adm-user { min-width: 0; }
   .adm-user span { display: none; }
 }
