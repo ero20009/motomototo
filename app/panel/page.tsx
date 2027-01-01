@@ -503,6 +503,30 @@ export default function PanelPage() {
     router.push("/");
   };
 
+  const exportMyData = async () => {
+    if (!userId) return;
+    const [profileRes, listingsRes, favsRes] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+      supabase.from("listings").select("*").eq("user_id", userId),
+      supabase.from("user_favorites").select("listing_id").eq("user_id", userId),
+    ]);
+    const data = {
+      exported_at: new Date().toISOString(),
+      profile: profileRes.data,
+      listings: listingsRes.data || [],
+      favorites: favsRes.data || [],
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `motomototo-verilerim-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId || profileSaving) return;
@@ -1000,6 +1024,28 @@ export default function PanelPage() {
               {memberSince && (
                 <p className="pn-note">Üyelik tarihi: {formatDate(memberSince)}</p>
               )}
+            </div>
+          )}
+
+          {tab === "profil" && (
+            <div className="pn-card">
+              <div className="pn-head">
+                <div>
+                  <h2>Verilerim ve hesap</h2>
+                  <p>Verilerinizi indirin veya hesap silme talebi oluşturun.</p>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button type="button" className="pn-btn secondary" onClick={exportMyData}>
+                  Verilerimi indir (JSON)
+                </button>
+                <a className="pn-btn secondary" href="mailto:destek@motomototo.com.tr?subject=Hesap%20silme%20talebi">
+                  Hesap silme talebi gönder
+                </a>
+              </div>
+              <p className="pn-note" style={{ marginTop: 10 }}>
+                Hesap silme işlemi yönetici onayıyla tamamlanır; verileriniz yasal saklama süresi sonunda silinir.
+              </p>
             </div>
           )}
 
